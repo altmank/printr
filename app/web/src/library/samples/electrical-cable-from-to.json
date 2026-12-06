@@ -1,0 +1,30 @@
+{
+  "schema": "p1l-template/1",
+  "id": "electrical/cable-from-to",
+  "name": "Cable From → To",
+  "description": "Patch and run cables: where it starts, where it ends, its ID and type.",
+  "category": "electrical",
+  "tags": ["cable", "network", "patch", "electrical", "from-to"],
+  "media": { "size": "30x50" },
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "from", "type": "text", "label": "From", "placeholder": "Patch panel A-12", "required": true, "default": "Patch A-12", "maxLength": 24 },
+    { "id": "to", "type": "text", "label": "To", "placeholder": "Office desk 3", "required": true, "default": "Office desk 3", "maxLength": 24 },
+    { "id": "id", "type": "text", "label": "Cable ID", "placeholder": "C-021", "default": "C-021" },
+    { "id": "type", "type": "choice", "label": "Cable type", "options": ["Cat6", "Cat6A", "HDMI", "Power", "Fibre", "USB-C"], "default": "Cat6", "allowCustom": true }
+  ],
+  "elements": [
+    { "id": "from-kicker", "type": "text", "x": 12, "y": 16, "w": 156, "h": 18, "text": "FROM", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "to-kicker", "type": "text", "x": 216, "y": 16, "w": 156, "h": 18, "text": "TO", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "from", "name": "From", "type": "text", "x": 12, "y": 40, "w": 156, "h": 76, "text": "{from}", "font": "barlow-condensed", "size": 44, "weight": 700, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 2, "valign": "middle", "lineHeight": 1.05 },
+    { "id": "arrow", "name": "Arrow", "type": "line", "x1": 176, "y1": 78, "x2": 208, "y2": 78, "stroke": 6, "arrowEnd": "triangle", "arrowSize": 16 },
+    { "id": "to", "name": "To", "type": "text", "x": 216, "y": 40, "w": 156, "h": 76, "text": "{to}", "font": "barlow-condensed", "size": 44, "weight": 700, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 2, "valign": "middle", "lineHeight": 1.05 },
+    { "id": "rule", "type": "line", "x1": 12, "y1": 128, "x2": 372, "y2": 128, "stroke": 3 },
+    { "id": "id-kicker", "type": "text", "x": 12, "y": 144, "w": 220, "h": 18, "text": "CABLE ID", "size": 18, "weight": 700, "letterSpacing": 1, "visibleIf": "id" },
+    { "id": "id", "name": "Cable ID", "type": "text", "x": 12, "y": 168, "w": 220, "h": 52, "text": "{id}", "font": "jetbrains-mono", "size": 48, "weight": 800, "fit": "shrink", "minSize": 24, "valign": "middle", "visibleIf": "id" },
+    { "id": "type-pill", "name": "Type pill", "type": "text", "x": 252, "y": 172, "w": 120, "h": 40, "text": "{type|upper}", "size": 24, "weight": 800, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 12], "fit": "shrink", "minSize": 18, "visibleIf": "type" }
+  ],
+  "samples": [
+    { "name": "Rack to AP", "values": { "from": "Rack U14 port 22", "to": "Ceiling AP hallway", "id": "C-104", "type": "Cat6A" } }
+  ]
+}

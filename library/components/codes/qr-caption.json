@@ -1,0 +1,170 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "codes/qr-caption",
+  "name": "QR + Caption",
+  "description": "A whole-module QR code with a small caption under it; the caption collapses when empty.",
+  "tags": [
+    "qr",
+    "code",
+    "link",
+    "caption"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 128,
+    "h": 152
+  },
+  "minSize": {
+    "w": 96,
+    "h": 96
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "data",
+      "label": "QR data",
+      "type": "text",
+      "default": "BIN-0042",
+      "placeholder": "https://… or an ID",
+      "required": true
+    },
+    {
+      "id": "caption",
+      "label": "Caption",
+      "type": "text",
+      "default": "BIN-0042",
+      "maxLength": 24,
+      "help": "Leave empty for none"
+    },
+    {
+      "id": "module",
+      "label": "Module size",
+      "type": "choice",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Largest that fits"
+        },
+        {
+          "value": "3",
+          "label": "3 dots"
+        },
+        {
+          "value": "4",
+          "label": "4 dots"
+        },
+        {
+          "value": "5",
+          "label": "5 dots"
+        }
+      ],
+      "default": "auto",
+      "help": "Dots per QR module; 3 is the smallest that scans reliably"
+    }
+  ],
+  "zones": [
+    {
+      "id": "box",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "qr_auto",
+      "type": "qr",
+      "zone": "box",
+      "grow": 1,
+      "data": "{data}",
+      "quietZone": 2,
+      "visibleIf": "module!=3&module!=4&module!=5"
+    },
+    {
+      "id": "qr_3",
+      "type": "qr",
+      "zone": "box",
+      "grow": 1,
+      "data": "{data}",
+      "quietZone": 2,
+      "module": 3,
+      "visibleIf": "module=3"
+    },
+    {
+      "id": "qr_4",
+      "type": "qr",
+      "zone": "box",
+      "grow": 1,
+      "data": "{data}",
+      "quietZone": 2,
+      "module": 4,
+      "visibleIf": "module=4"
+    },
+    {
+      "id": "qr_5",
+      "type": "qr",
+      "zone": "box",
+      "grow": 1,
+      "data": "{data}",
+      "quietZone": 2,
+      "module": 5,
+      "visibleIf": "module=5"
+    },
+    {
+      "id": "caption",
+      "type": "text",
+      "zone": "box",
+      "text": "{caption}",
+      "weight": 700,
+      "size": 18,
+      "h": 20,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "data": "BIN-0042",
+        "caption": "BIN-0042",
+        "module": "auto"
+      }
+    },
+    {
+      "name": "URL, 3-dot",
+      "values": {
+        "data": "https://example.com/inventory/item/42",
+        "caption": "Scan for details",
+        "module": "3"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "data": "https://example.com/manuals/workshop/compressor-model-x200-service-guide.pdf",
+        "caption": "Compressor X200 service manual",
+        "module": "auto"
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+  max-width: 1360px;
+  padding: var(--sp-4) var(--page-pad) var(--sp-12);
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.heroTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+.heroText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.title {
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  color: var(--ink-2);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+}
+
+.search {
+  width: 100%;
+  max-width: 520px;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+}
+.templates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line);
+}
+.groupTitle {
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: var(--sp-6);
+    padding-top: calc(var(--sp-3) + var(--safe-top));
+  }
+  .hero {
+    gap: var(--sp-3);
+  }
+  .heroTop {
+    align-items: center;
+    min-height: var(--ctl);
+  }
+  .title {
+    font-size: var(--text-xl);
+    line-height: var(--lh-xl);
+  }
+  .search {
+    max-width: none;
+  }
+  .sections {
+    gap: var(--sp-8);
+  }
+}
+
+/* Drop target for label files (desktop drag and drop). */
+.drop {
+  position: fixed;
+  inset: var(--sp-3);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-xl);
+  background: color-mix(in srgb, var(--accent-soft) 85%, transparent);
+  color: var(--accent);
+  font-size: var(--text-md);
+  font-weight: 600;
+  pointer-events: none;
+  animation: dropIn var(--dur-1) var(--ease-out);
+}
+.drop svg {
+  width: 32px;
+  height: 32px;
+}
+@keyframes dropIn {
+  from {
+    opacity: 0;
+  }
+}

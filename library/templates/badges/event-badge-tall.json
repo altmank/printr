@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "badges/event-badge-tall",
+  "name": "Event Badge Tall",
+  "description": "Tall lanyard badge with event, big name, role and QR",
+  "tags": ["badge", "event", "name", "lanyard", "conference", "name tag"],
+  "category": "badges",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "zones": [
+    { "id": "band", "name": "Event band", "x": 0, "right": 0, "y": 8, "h": 88 },
+    { "id": "main", "name": "Name, role and QR", "x": 12, "right": 12, "y": 112, "bottom": 12, "stack": { "direction": "column", "gap": 16, "align": "stretch" } }
+  ],
+  "fields": [
+    { "id": "first_name", "label": "First name", "type": "text", "default": "Priya", "placeholder": "Priya", "required": true, "maxLength": 14 },
+    { "id": "last_name", "label": "Last name", "type": "text", "default": "Raman", "placeholder": "Raman", "maxLength": 28 },
+    { "id": "role", "label": "Role", "type": "choice", "options": ["ATTENDEE", "SPEAKER", "STAFF", "CREW"], "allowCustom": true, "default": "SPEAKER" },
+    { "id": "event", "label": "Event", "type": "text", "default": "Makers Fair 2027", "placeholder": "Makers Fair 2027", "required": true, "maxLength": 32 },
+    { "id": "url", "label": "QR link", "type": "text", "default": "", "placeholder": "priya.example.com", "help": "A short link to a contact page", "maxLength": 60 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "event", "type": "text", "zone": "band", "text": "{event|upper}", "size": 40, "weight": 800, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.05, "letterSpacing": 1, "align": "center", "valign": "middle", "invert": true, "padding": [0, 16] },
+    { "id": "first_name", "type": "text", "zone": "main", "grow": 1, "text": "{first_name}", "font": "archivo-black", "size": 200, "fit": "fill", "minSize": 32, "maxSize": 200, "maxLines": 1, "letterSpacing": -2, "align": "center", "valign": "middle" },
+    { "id": "last_name", "type": "text", "zone": "main", "h": 56, "text": "{last_name}", "size": 48, "weight": 700, "fit": "shrink", "minSize": 28, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle" },
+    {
+      "id": "foot", "type": "group", "zone": "main",
+      "stack": { "direction": "row", "gap": 16, "align": "center", "justify": "center" },
+      "children": [
+        {
+          "id": "role_pill", "type": "group", "w": 144, "h": 56, "visibleIf": "role",
+          "children": [
+            { "id": "role_frame", "type": "rect", "x": 0, "y": 0, "w": 144, "h": 56, "fill": "none", "stroke": 4, "radius": "pill" },
+            { "id": "role", "type": "text", "x": 0, "y": 0, "w": 144, "h": 56, "text": "{role|upper}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "align": "center", "valign": "middle", "padding": [0, 12] }
+          ]
+        },
+        { "id": "qr", "type": "qr", "w": 136, "h": 136, "data": "{url}", "ecc": "M", "quietZone": 2, "visibleIf": "url" }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "first_name": "Priya", "last_name": "Raman", "role": "SPEAKER", "event": "Makers Fair 2027", "url": "priya.example.com" } },
+    { "name": "Long values", "values": { "first_name": "Maximiliane", "last_name": "Achterberg-Hollis", "role": "VOLUNTEER", "event": "Open Hardware Summit 2027", "url": "https://hw-summit.example.org/p/mvha" } },
+    { "name": "Minimal", "values": { "first_name": "Sam", "last_name": "", "role": "", "event": "Repair Café", "url": "" } }
+  ]
+}

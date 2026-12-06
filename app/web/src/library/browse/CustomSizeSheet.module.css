@@ -1,0 +1,173 @@
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: var(--sp-5);
+  align-items: stretch;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.dims {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+.dims .field {
+  flex: 1;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1_5);
+  min-width: 0;
+}
+.fieldLabel {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: 550;
+}
+.times {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  margin-bottom: calc((var(--ctl) - var(--icon)) / 2);
+  color: var(--ink-3);
+}
+.note {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 180px;
+  padding: var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
+}
+.paper {
+  --h: 150px;
+  width: min(100%, var(--h) * var(--ar));
+  aspect-ratio: var(--ar);
+  border-radius: var(--r-xs);
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+.previewMeta {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.rolls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+.rollList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1_5);
+}
+.roll {
+  display: inline-flex;
+  align-items: center;
+  height: var(--ctl);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--text-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.roll:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.rollOn,
+.rollOn:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rollPick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1_5);
+  height: 100%;
+  padding: 0 var(--sp-1) 0 var(--sp-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.rollRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctl-sm);
+  height: 100%;
+  border: 0;
+  border-radius: var(--r-full);
+  background: transparent;
+  color: var(--ink-3);
+}
+.rollRemove:hover {
+  color: var(--danger);
+}
+.rollRemove svg,
+.suggestion svg {
+  width: var(--icon);
+  height: var(--icon);
+}
+.suggestion {
+  gap: var(--sp-1_5);
+  padding: 0 var(--sp-3) 0 var(--sp-2);
+  border-style: dashed;
+}
+.rollTag {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+.rollOn .rollTag {
+  color: inherit;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+}
+
+@media (max-width: 720px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .preview {
+    min-height: 140px;
+    order: -1;
+  }
+  .paper {
+    --h: 110px;
+  }
+  .footer > * {
+    flex: 1;
+  }
+}

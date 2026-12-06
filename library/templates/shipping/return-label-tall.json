@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "shipping/return-label-tall",
+  "name": "Return Label Tall",
+  "description": "Tall return parcel label with address and RMA barcode",
+  "tags": ["shipping", "return", "rma", "parcel", "barcode", "returns", "mail"],
+  "category": "shipping",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "layout": "layouts/tall-header-body-footer",
+  "zones": [
+    { "id": "header", "name": "Band", "x": 0, "right": 0, "y": 8, "h": 64 },
+    { "id": "main", "name": "Return to and RMA barcode", "x": 12, "right": 12, "y": 84, "bottom": 80, "stack": { "direction": "column", "gap": 12, "align": "stretch" } },
+    { "id": "footer", "name": "Order and reason", "h": 64 }
+  ],
+  "fields": [
+    { "id": "to_address", "label": "Return address", "type": "multiline", "default": "Returns Dept.\nFernhill Outfitters\nUnit 5, Marsh Lane\nSpringfield", "placeholder": "Returns Dept.\nUnit 5, Marsh Lane", "required": true, "maxLines": 5, "maxLength": 150 },
+    { "id": "rma", "label": "RMA no.", "type": "text", "default": "RMA-204817", "placeholder": "RMA-204817", "required": true, "help": "Printed as a barcode; short numbers scan best", "maxLength": 16 },
+    { "id": "order", "label": "Order no.", "type": "text", "default": "FO-58213", "placeholder": "FO-58213", "maxLength": 20 },
+    { "id": "reason", "label": "Reason", "type": "choice", "options": ["Wrong size", "Damaged", "Not as described", "Arrived late", "Changed my mind", "Other"], "allowCustom": true, "default": "Wrong size" },
+    { "id": "from", "label": "From", "type": "multiline", "default": "", "placeholder": "Jane Doe, 123 Example St\nSpringfield", "maxLines": 2, "maxLength": 80 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "band", "type": "text", "zone": "header", "text": "RETURN", "font": "archivo-black", "size": 44, "letterSpacing": 2, "align": "center", "valign": "middle", "invert": true },
+    {
+      "id": "return_block", "type": "group", "zone": "main", "h": 200, "grow": 1,
+      "stack": { "direction": "column", "gap": 6, "align": "stretch" },
+      "children": [
+        { "id": "to_kicker", "type": "text", "h": 20, "text": "RETURN TO", "size": 18, "weight": 800, "letterSpacing": 1, "valign": "top" },
+        { "id": "to_address", "type": "text", "grow": 1, "text": "{to_address}", "size": 40, "weight": 700, "fit": "fill", "minSize": 16, "maxSize": 40, "wrap": false, "maxLines": 5, "ellipsis": true, "lineHeight": 1.15, "valign": "top" },
+        {
+          "id": "from_block", "type": "group", "visibleIf": "from",
+          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "children": [
+            { "id": "from_kicker", "type": "text", "h": 18, "text": "FROM", "size": 16, "weight": 700, "letterSpacing": 1, "valign": "top" },
+            { "id": "from_text", "type": "text", "h": 44, "text": "{from}", "size": 22, "weight": 600, "fit": "shrink", "minSize": 16, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.05, "valign": "top" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "code_block", "type": "group", "zone": "main", "h": 104, "grow": 0.3,
+      "stack": { "direction": "column", "gap": 6, "align": "stretch" },
+      "children": [
+        { "id": "code_rule", "type": "rect", "h": 3, "fill": "black" },
+        { "id": "rma_kicker", "type": "text", "h": 18, "text": "RMA NO.", "size": 18, "weight": 800, "letterSpacing": 1, "valign": "top" },
+        { "id": "rma", "type": "barcode", "grow": 1, "format": "code128", "data": "{rma}", "showText": true, "textFont": "jetbrains-mono", "textSize": 22 }
+      ]
+    },
+    { "id": "footer_rule", "type": "rect", "zone": "footer", "fill": "none", "stroke": 3, "sides": ["top"] },
+    {
+      "id": "footer_row", "type": "group", "zone": "footer", "padding": [8, 0, 0, 0],
+      "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+      "children": [
+        {
+          "id": "order_col", "type": "group", "grow": 1, "visibleIf": "order",
+          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "children": [
+            { "id": "order_kicker", "type": "text", "h": 20, "text": "ORDER", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
+            { "id": "order", "type": "text", "h": 32, "text": "{order}", "font": "jetbrains-mono", "size": 26, "weight": 700, "fit": "shrink", "minSize": 16, "maxLines": 1, "ellipsis": true, "valign": "top" }
+          ]
+        },
+        {
+          "id": "reason_col", "type": "group", "grow": 1, "visibleIf": "reason",
+          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "children": [
+            { "id": "reason_kicker", "type": "text", "h": 20, "text": "REASON", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
+            { "id": "reason", "type": "text", "h": 32, "text": "{reason}", "size": 22, "weight": 700, "fit": "shrink", "minSize": 15, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.05, "valign": "top" }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "to_address": "Returns Dept.\nFernhill Outfitters\nUnit 5, Marsh Lane\nSpringfield", "rma": "RMA-204817", "order": "FO-58213", "reason": "Wrong size", "from": "" } },
+    { "name": "Long values", "values": { "to_address": "Customer Returns Centre\nBramblewood Home & Garden\nBay 12, Larkspur Park\nGreat Hollingbourne\nSpringfield", "rma": "RMA-20480317", "order": "BHG-1129-77410", "reason": "Not as described", "from": "Jane Doe, 123 Example St\nSpringfield" } },
+    { "name": "Minimal", "values": { "to_address": "Returns\n123 Example St\nSpringfield", "rma": "R-1042", "order": "", "reason": "", "from": "" } }
+  ]
+}

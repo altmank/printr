@@ -1,0 +1,11 @@
+{
+  "schema": "p1l-layout/1",
+  "id": "layouts/header-body",
+  "name": "Header + body",
+  "description": "A 48-dot header band over a body. Inset 12, gutter 8.",
+  "media": { "size": "30x50" },
+  "zones": [
+    { "id": "header", "name": "Header", "x": 12, "y": 12, "w": 360, "h": 48 },
+    { "id": "body", "name": "Body", "x": 12, "y": 68, "w": 360, "h": 160 }
+  ]
+}

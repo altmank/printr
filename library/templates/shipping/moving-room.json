@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "shipping/moving-room",
+  "name": "Moving Box Room",
+  "description": "Moving box with the room in giant type and box count",
+  "tags": ["moving", "box", "room", "house", "shipping", "removal", "house move", "carton"],
+  "category": "shipping",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/badge",
+  "zones": [
+    { "id": "band", "h": 40 },
+    { "id": "name", "y": 56, "h": 172 }
+  ],
+  "fields": [
+    {
+      "id": "room", "label": "Room", "type": "choice", "default": "KITCHEN", "required": true, "allowCustom": true, "placeholder": "KITCHEN",
+      "options": ["KITCHEN", "LIVING", "DINING", "BEDROOM 1", "BEDROOM 2", "BEDROOM 3", "BATH", "OFFICE", "KIDS", "LAUNDRY", "GARAGE", "LOFT"]
+    },
+    { "id": "box", "label": "Box number", "type": "counter", "start": 1, "step": 1, "help": "Goes up by one per copy" },
+    { "id": "total", "label": "Total boxes", "type": "number", "min": 1, "max": 999, "help": "Leave empty to print just the box number" },
+    { "id": "contents", "label": "Contents", "type": "text", "default": "", "placeholder": "Pans, baking trays", "maxLength": 34 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "count", "type": "text", "zone": "band", "text": "BOX {box}{total|pre: OF }", "weight": 800, "size": 28, "fit": "shrink", "minSize": 20, "maxLines": 1, "letterSpacing": 1, "align": "center", "valign": "middle", "invert": true },
+    {
+      "id": "body", "type": "group", "zone": "name",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "room", "type": "text", "grow": 1, "text": "{room|upper}", "font": "archivo-black", "weight": 900, "size": 104, "fit": "fill", "minSize": 32, "maxSize": 104, "wrap": true, "maxLines": 2, "lineHeight": 1.0, "letterSpacing": -1, "align": "center", "valign": "middle" },
+        { "id": "contents", "type": "text", "h": 32, "text": "{contents}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "room": "KITCHEN", "box": 3, "total": 12, "contents": "Pans, baking trays" } },
+    { "name": "Long values", "values": { "room": "BEDROOM 3", "box": 117, "total": 124, "contents": "Winter coats, boots, spare duvet" } },
+    { "name": "Minimal", "values": { "room": "BATH", "box": 1, "total": "", "contents": "" } }
+  ]
+}

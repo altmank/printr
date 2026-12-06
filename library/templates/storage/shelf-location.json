@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "storage/shelf-location",
+  "name": "Shelf Location",
+  "description": "Aisle, bay and shelf code, readable across the room",
+  "tags": ["storage", "shelf", "location", "aisle", "warehouse", "rack", "bay"],
+  "category": "storage",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/header-body",
+  "zones": [
+    { "id": "header", "x": 0, "right": 0 }
+  ],
+  "fields": [
+    { "id": "code", "label": "Location code", "type": "text", "default": "A-03-2", "placeholder": "A-03-2", "required": true, "help": "Aisle, bay and shelf", "maxLength": 12 },
+    { "id": "zone", "label": "Area", "type": "text", "default": "Garage", "placeholder": "Garage", "maxLength": 24 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "band", "type": "rect", "name": "Band", "zone": "header", "fill": "black" },
+    { "id": "pin", "type": "icon", "zone": "header", "anchor": "left", "x": 12, "w": 32, "h": 32, "icon": "lucide:map-pin", "strokeWidth": 2.5, "color": "white" },
+    { "id": "kicker", "type": "text", "zone": "header", "text": "LOCATION", "weight": 800, "size": 24, "letterSpacing": 1, "color": "white", "align": "left", "valign": "middle", "textBox": "cap", "padding": [0, 12, 0, 52] },
+    {
+      "id": "stack", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "code", "type": "text", "text": "{code}", "font": "jetbrains-mono", "weight": 800, "size": 140, "fit": "fill", "minSize": 40, "maxSize": 150, "maxLines": 1, "ellipsis": true, "letterSpacing": -2, "align": "center", "valign": "middle", "textBox": "cap", "grow": 1 },
+        { "id": "zone", "type": "text", "text": "{zone}", "weight": 700, "size": 32, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "code": "A-03-2", "zone": "Garage" } },
+    { "name": "Long values", "values": { "code": "MEZZ-B-12-04", "zone": "Workshop mezzanine, north" } },
+    { "name": "Minimal", "values": { "code": "B-1", "zone": "" } }
+  ]
+}

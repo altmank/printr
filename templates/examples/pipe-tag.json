@@ -1,0 +1,30 @@
+{
+  "$schema": "../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "examples/pipe-tag",
+  "name": "Pipe tag",
+  "description": "Line ID in big type over a note, with a QR code of the line ID.",
+  "tags": ["pipe", "plumbing", "qr"],
+  "category": "industrial",
+  "media": { "size": "30x50", "margin": 8 },
+  "fields": [
+    { "id": "line", "label": "Line ID", "type": "text", "default": "L-001", "required": true },
+    { "id": "note", "label": "Note", "type": "text", "default": "Hot water", "placeholder": "e.g. Hot water" }
+  ],
+  "zones": [
+    { "id": "title", "x": 8, "y": 8, "w": 368, "h": 116 },
+    { "id": "info", "x": 8, "y": 140, "w": 264, "h": 92 },
+    { "id": "code", "x": 284, "y": 140, "w": 92, "h": 92 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "line-id", "type": "text", "zone": "title", "text": "{line}", "weight": 800, "size": 120, "fit": "shrink", "align": "center", "valign": "middle" },
+    { "id": "rule", "type": "line", "x1": 0, "y1": 132, "x2": 384, "y2": 132, "stroke": 2 },
+    { "id": "note-text", "type": "text", "zone": "info", "text": "{note|upper}", "weight": 600, "size": 44, "fit": "shrink", "wrap": true, "valign": "middle", "visibleIf": "note" },
+    { "id": "qr", "type": "qr", "zone": "code", "data": "{line}", "ecc": "M" }
+  ],
+  "samples": [
+    { "name": "Long values", "values": { "line": "CW-RETURN-0042", "note": "Chilled water return, level 3 plant room" } },
+    { "name": "No note", "values": { "line": "G-7", "note": "" } }
+  ]
+}

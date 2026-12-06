@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "bands/flow-arrow",
+  "name": "Flow Arrow",
+  "description": "A black arrow band with knocked-out text; pointing left, right or both ways (pipe markers).",
+  "tags": ["arrow", "flow", "pipe", "direction", "band"],
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "size": { "w": 360, "h": 64 },
+  "minSize": { "w": 160, "h": 40 },
+  "stretch": "both",
+  "params": [
+    { "id": "text", "label": "Text", "type": "text", "default": "HOT WATER", "placeholder": "HOT WATER", "required": true, "maxLength": 24 },
+    { "id": "direction", "label": "Direction", "type": "choice", "options": [{ "value": "right", "label": "Right" }, { "value": "left", "label": "Left" }, { "value": "both", "label": "Both ways" }, { "value": "none", "label": "No arrow" }], "default": "right" }
+  ],
+  "zones": [
+    { "id": "end_left", "x": 0, "w": 48, "y": 0, "bottom": 0 },
+    { "id": "body", "x": 46, "right": 46, "y": 0, "bottom": 0 },
+    { "id": "end_right", "right": 0, "w": 48, "y": 0, "bottom": 0 },
+    { "id": "label", "x": 48, "right": 48, "y": 0, "bottom": 0, "padding": [0, 4] }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "body", "type": "rect", "zone": "body", "fill": "black" },
+    { "id": "head_left", "type": "shape", "zone": "end_left", "shape": "polygon", "points": [[1, 0], [0, 0.5], [1, 1]], "fill": "black", "stroke": 0, "visibleIf": "direction=left|direction=both" },
+    { "id": "square_left", "type": "rect", "zone": "end_left", "fill": "black", "visibleIf": "direction=right|direction=none" },
+    { "id": "head_right", "type": "shape", "zone": "end_right", "shape": "polygon", "points": [[0, 0], [1, 0.5], [0, 1]], "fill": "black", "stroke": 0, "visibleIf": "direction=right|direction=both" },
+    { "id": "square_right", "type": "rect", "zone": "end_right", "fill": "black", "visibleIf": "direction=left|direction=none" },
+    { "id": "text", "type": "text", "zone": "label", "text": "{text}", "color": "white", "weight": 800, "size": 40, "letterSpacing": -0.5, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle" }
+  ],
+  "samples": [
+    { "name": "Right", "values": { "text": "HOT WATER", "direction": "right" } },
+    { "name": "Both ways", "values": { "text": "HEATING", "direction": "both" } },
+    { "name": "Left", "values": { "text": "GAS", "direction": "left" } },
+    { "name": "Long values", "values": { "text": "HEATING RETURN TO BOILER", "direction": "right" } }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "bands/header-bar",
+  "name": "Header Bar",
+  "description": "A bold title over a 3-dot rule, with an optional icon at the left; stretches across.",
+  "tags": ["header", "title", "rule"],
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "size": { "w": 360, "h": 48 },
+  "minSize": { "w": 160, "h": 40 },
+  "stretch": "x",
+  "params": [
+    { "id": "title", "label": "Title", "type": "text", "default": "WORKSHOP", "placeholder": "WORKSHOP", "required": true, "maxLength": 32 },
+    {
+      "id": "icon", "label": "Icon", "type": "choice", "default": "", "allowCustom": true, "help": "Any set:name icon, or empty for none",
+      "options": [
+        { "value": "lucide:wrench", "label": "Wrench" }, { "value": "lucide:box", "label": "Box" },
+        { "value": "lucide:package", "label": "Package" }, { "value": "lucide:map-pin", "label": "Location" },
+        { "value": "lucide:zap", "label": "Power" }, { "value": "lucide:droplet", "label": "Water" },
+        { "value": "lucide:snowflake", "label": "Frozen" }, { "value": "lucide:tag", "label": "Tag" }
+      ]
+    },
+    { "id": "align", "label": "Alignment", "type": "choice", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }], "default": "left" }
+  ],
+  "zones": [
+    { "id": "row", "x": 0, "y": 0, "right": 0, "bottom": 8, "stack": { "direction": "row", "gap": 8, "align": "stretch" } },
+    { "id": "rule", "x": 0, "right": 0, "h": 3, "bottom": 1 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "icon", "type": "icon", "zone": "row", "icon": "{icon}", "w": 32, "h": 32, "strokeWidth": 2.5, "visibleIf": "icon" },
+    { "id": "title_left", "type": "text", "zone": "row", "grow": 1, "text": "{title}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle", "visibleIf": "align!=center" },
+    { "id": "title_center", "type": "text", "zone": "row", "grow": 1, "text": "{title}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "visibleIf": "align=center" },
+    { "id": "rule", "type": "rect", "zone": "rule", "fill": "black" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "title": "WORKSHOP", "icon": "", "align": "left" } },
+    { "name": "Icon, centred", "values": { "title": "SPARE PARTS", "icon": "lucide:package", "align": "center" } },
+    { "name": "Long values", "values": { "title": "Spare parts and consumables for the bench", "icon": "lucide:wrench", "align": "left" } }
+  ]
+}

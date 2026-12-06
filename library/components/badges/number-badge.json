@@ -1,0 +1,185 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "badges/number-badge",
+  "name": "Number Badge",
+  "description": "A number in a circle or rounded square, solid or outlined (circuit, step, bay).",
+  "tags": [
+    "number",
+    "badge",
+    "circle",
+    "step",
+    "circuit"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 64,
+    "h": 64
+  },
+  "minSize": {
+    "w": 40,
+    "h": 40
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "number",
+      "label": "Number",
+      "type": "text",
+      "default": "14",
+      "placeholder": "14",
+      "required": true,
+      "maxLength": 4
+    },
+    {
+      "id": "shape",
+      "label": "Shape",
+      "type": "choice",
+      "options": [
+        {
+          "value": "circle",
+          "label": "Circle"
+        },
+        {
+          "value": "square",
+          "label": "Rounded square"
+        }
+      ],
+      "default": "circle"
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "type": "choice",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Solid"
+        },
+        {
+          "value": "outline",
+          "label": "Outline"
+        }
+      ],
+      "default": "solid"
+    }
+  ],
+  "zones": [
+    {
+      "id": "badge",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "id": "num",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "padding": [
+        8,
+        10
+      ]
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "circle_solid",
+      "type": "ellipse",
+      "zone": "badge",
+      "fit": "contain",
+      "fill": "black",
+      "visibleIf": "shape!=square&style!=outline"
+    },
+    {
+      "id": "circle_outline",
+      "type": "ellipse",
+      "zone": "badge",
+      "fit": "contain",
+      "fill": "none",
+      "stroke": 4,
+      "visibleIf": "shape!=square&style=outline"
+    },
+    {
+      "id": "square_solid",
+      "type": "rect",
+      "zone": "badge",
+      "radius": 12,
+      "fill": "black",
+      "visibleIf": "shape=square&style!=outline"
+    },
+    {
+      "id": "square_outline",
+      "type": "rect",
+      "zone": "badge",
+      "radius": 12,
+      "fill": "none",
+      "stroke": 4,
+      "visibleIf": "shape=square&style=outline"
+    },
+    {
+      "id": "number_solid",
+      "type": "text",
+      "zone": "num",
+      "text": "{number}",
+      "weight": 800,
+      "size": 40,
+      "color": "white",
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "align": "center",
+      "valign": "middle",
+      "visibleIf": "style!=outline"
+    },
+    {
+      "id": "number_outline",
+      "type": "text",
+      "zone": "num",
+      "text": "{number}",
+      "weight": 800,
+      "size": 40,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "align": "center",
+      "valign": "middle",
+      "visibleIf": "style=outline"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "number": "14",
+        "shape": "circle",
+        "style": "solid"
+      }
+    },
+    {
+      "name": "Square outline",
+      "values": {
+        "number": "3",
+        "shape": "square",
+        "style": "outline"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "number": "1024",
+        "shape": "circle",
+        "style": "solid"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "signs/handling-mark",
+  "name": "Handling Mark",
+  "description": "One parcel handling pictogram over its word: FRAGILE, THIS WAY UP or KEEP DRY.",
+  "tags": ["shipping", "fragile", "handling", "parcel", "pictogram"],
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "size": { "w": 176, "h": 104 },
+  "minSize": { "w": 120, "h": 80 },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "mark", "label": "Mark", "type": "choice", "default": "fragile",
+      "options": [{ "value": "fragile", "label": "Fragile" }, { "value": "up", "label": "This way up" }, { "value": "dry", "label": "Keep dry" }]
+    }
+  ],
+  "zones": [
+    { "id": "pict", "x": 0, "y": 0, "right": 0, "bottom": 36 },
+    { "id": "word", "x": 0, "right": 0, "h": 32, "bottom": 0 }
+  ],
+  "defaults": { "font": "barlow-condensed" },
+  "elements": [
+    { "id": "fragile_icon", "type": "icon", "zone": "pict", "icon": "mdi:glass-fragile", "visibleIf": "mark=fragile" },
+    { "id": "up_icon_left", "type": "icon", "zone": "pict", "icon": "mdi:arrow-up-bold", "w": 56, "h": 68, "x": -28, "visibleIf": "mark=up" },
+    { "id": "up_icon_right", "type": "icon", "zone": "pict", "icon": "mdi:arrow-up-bold", "w": 56, "h": 68, "x": 28, "visibleIf": "mark=up" },
+    { "id": "dry_icon", "type": "icon", "zone": "pict", "icon": "mdi:umbrella", "visibleIf": "mark=dry" },
+    { "id": "fragile_word", "type": "text", "zone": "word", "text": "FRAGILE", "weight": 800, "size": 28, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "center", "valign": "middle", "visibleIf": "mark=fragile" },
+    { "id": "up_word", "type": "text", "zone": "word", "text": "THIS WAY UP", "weight": 800, "size": 28, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "center", "valign": "middle", "visibleIf": "mark=up" },
+    { "id": "dry_word", "type": "text", "zone": "word", "text": "KEEP DRY", "weight": 800, "size": 28, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "center", "valign": "middle", "visibleIf": "mark=dry" }
+  ],
+  "samples": [
+    { "name": "Fragile", "values": { "mark": "fragile" } },
+    { "name": "This way up", "values": { "mark": "up" } },
+    { "name": "Keep dry", "values": { "mark": "dry" } }
+  ]
+}

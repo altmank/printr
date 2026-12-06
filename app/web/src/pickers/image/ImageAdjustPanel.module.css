@@ -1,0 +1,231 @@
+/* Adjust step: previews + tone controls. Lays out by its own width (container queries), so it works inline too. */
+
+.root {
+  container: adjust / inline-size;
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.viewer {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.frames {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.frame {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--sp-1_5);
+  min-width: 0;
+  margin: 0;
+}
+.frame[data-hidden] {
+  display: none;
+}
+
+.frameHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1_5);
+  min-height: var(--lh-sm);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 550;
+}
+.frameCaption {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+
+.spin {
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--ink-3);
+  animation: spin 900ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  height: clamp(160px, 30dvh, 320px);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.paper {
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+
+.dots {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.error {
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+/* Controls */
+.controls {
+  isolation: isolate; /* keeps control layers under the sticky preview */
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.group {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.groupLabel {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: var(--row);
+}
+.rowLabel {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  transition: color var(--dur-1) var(--ease-out);
+}
+.rowDisabled .rowLabel {
+  color: var(--ink-3);
+}
+.rowNumber {
+  width: 100%;
+}
+
+.footRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.zoom {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--sp-2);
+  margin: 0;
+  min-width: 0;
+}
+.zoomHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.zoomScroll {
+  display: flex;
+  overflow: auto;
+  max-height: 340px;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+  outline: none;
+  overscroll-behavior: contain;
+}
+.zoomScroll:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+.zoomScroll .paper {
+  flex: none;
+  margin: auto;
+}
+
+/* Narrow (phone, inline panels): one frame at a time with a switch, kept in view while the sliders scroll. */
+.viewSwitch {
+  justify-self: stretch;
+}
+
+@container adjust (max-width: 619px) {
+  .viewer {
+    position: sticky;
+    top: calc(var(--sp-2) * -1);
+    z-index: 2;
+    margin-top: calc(var(--sp-2) * -1);
+    padding: var(--sp-2) 0 var(--sp-3);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .frameHead {
+    display: none;
+  }
+  .stage {
+    height: clamp(140px, 27dvh, 280px);
+    padding: var(--sp-2);
+  }
+}
+
+/* Wide: both frames side by side, controls in two columns below. */
+@container adjust (min-width: 620px) {
+  .viewSwitch {
+    display: none;
+  }
+  .frames {
+    grid-template-columns: 1fr 1fr;
+  }
+  .frame[data-hidden] {
+    display: grid;
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sp-6);
+  }
+  .footRow {
+    grid-column: 1;
+  }
+  .zoom {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

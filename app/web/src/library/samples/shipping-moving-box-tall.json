@@ -1,0 +1,40 @@
+{
+  "schema": "p1l-template/1",
+  "id": "shipping/moving-box-tall",
+  "name": "Moving Box",
+  "description": "Tall moving-box label: the room in giant type, box number, a short contents list and a fragile flag.",
+  "category": "shipping",
+  "tags": ["moving", "box", "room", "fragile", "tall"],
+  "media": { "size": "50x80" },
+  "layout": "layouts/tall-header-body",
+  "zones": [
+    { "id": "header", "x": 0, "w": 384 },
+    { "id": "body", "stack": { "direction": "column", "gap": 16 } }
+  ],
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "room", "type": "choice", "label": "Room", "options": ["KITCHEN", "LIVING ROOM", "BEDROOM 1", "BEDROOM 2", "BATHROOM", "OFFICE", "GARAGE"], "default": "KITCHEN", "allowCustom": true, "required": true },
+    { "id": "box", "type": "counter", "label": "Box no.", "start": 1, "step": 1, "pad": 2, "help": "Counts up with each copy" },
+    { "id": "total", "type": "number", "label": "Boxes in total", "min": 1, "max": 999, "step": 1, "unit": "boxes" },
+    { "id": "contents", "type": "multiline", "label": "Contents", "placeholder": "Plates, bowls", "default": "Plates and bowls\nGlasses, wrapped\nKettle and toaster", "maxLines": 5 },
+    { "id": "fragile", "type": "boolean", "label": "Fragile", "default": true }
+  ],
+  "elements": [
+    { "id": "band", "name": "Header band", "type": "text", "zone": "header", "text": "BOX {box}{total|pre:/}", "invert": true, "font": "jetbrains-mono", "size": 40, "weight": 800, "align": "center", "valign": "middle", "fit": "shrink", "minSize": 24 },
+    { "id": "room", "name": "Room", "type": "text", "zone": "body", "h": 200, "text": "{room|upper}", "font": "archivo-black", "weight": 900, "size": 120, "fit": "shrink", "minSize": 56, "wrap": true, "maxLines": 2, "align": "center", "valign": "middle", "lineHeight": 1.0, "letterSpacing": -2 },
+    { "id": "rule", "type": "rect", "zone": "body", "h": 3, "fill": "black", "stroke": 0, "visibleIf": "contents" },
+    { "id": "contents-kicker", "type": "text", "zone": "body", "h": 18, "text": "CONTENTS", "size": 18, "weight": 700, "letterSpacing": 1, "visibleIf": "contents" },
+    { "id": "contents", "name": "Contents", "type": "text", "zone": "body", "grow": 1, "text": "{contents}", "size": 32, "weight": 600, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 5, "valign": "top", "lineHeight": 1.2 },
+    {
+      "id": "fragile", "name": "Fragile flag", "type": "group", "zone": "body", "h": 64, "visibleIf": "fragile",
+      "children": [
+        { "id": "fragile-frame", "type": "rect", "x": 0, "y": 0, "w": 360, "h": 64, "stroke": 4, "radius": 8, "fill": "none" },
+        { "id": "fragile-icon", "type": "icon", "icon": "mdi:glass-fragile", "x": 16, "y": 12, "w": 40, "h": 40 },
+        { "id": "fragile-text", "type": "text", "x": 68, "y": 12, "w": 276, "h": 40, "text": "FRAGILE · THIS WAY UP", "size": 30, "weight": 900, "fit": "shrink", "minSize": 16, "valign": "middle" }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Living room", "values": { "room": "LIVING ROOM", "box": 3, "total": 12, "contents": "Books, top shelf\nBoard games\nSpeaker and cables\nPhoto frames", "fragile": true } }
+  ]
+}

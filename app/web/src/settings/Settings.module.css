@@ -1,0 +1,236 @@
+.screen {
+  min-height: 100dvh;
+  background: var(--bg);
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+}
+.header h1 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.body {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) calc(var(--sp-12) + var(--safe-bottom, 0px));
+}
+.group + .group {
+  margin-top: var(--sp-8);
+}
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-2) var(--sp-1);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.groupIcon {
+  display: inline-flex;
+  color: var(--ink-3);
+}
+.groupIcon svg {
+  width: 16px;
+  height: 16px;
+}
+.card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.row,
+.subRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 56px;
+  padding: var(--sp-3) var(--sp-4);
+}
+.row + .row,
+.row + .subRow,
+.subRow + .row,
+.subRow + .subRow {
+  border-top: 1px solid var(--line);
+}
+.subRow {
+  gap: var(--sp-3);
+  padding-left: var(--sp-6);
+  background: var(--bg-sunken);
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+.rowTitle {
+  color: var(--ink);
+  font-weight: 500;
+}
+.rowHint {
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.rowControl {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+.pair {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.pair > * {
+  width: auto;
+}
+@media (max-width: 720px) {
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pair > * {
+    min-width: 0;
+    width: 100%;
+  }
+}
+.muted {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--text-xs);
+}
+.glyph {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.glyph > span {
+  border: 1.5px solid var(--ink-2);
+  border-radius: 3px;
+  background: var(--paper);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+.chip {
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.rollForm {
+  display: grid;
+  gap: var(--sp-3);
+}
+.rollPreview {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+.rollPreview .glyph {
+  width: 96px;
+  height: 96px;
+  transform: scale(3);
+}
+.formRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.formRow > span:first-child {
+  color: var(--ink-2);
+}
+.warn {
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+@media (max-width: 560px) {
+  .row {
+    flex-wrap: wrap;
+  }
+  .rowControl {
+    width: 100%;
+  }
+  .row:has(> .rowControl > [role='switch']) {
+    flex-wrap: nowrap;
+  }
+  .row:has(> .rowControl > [role='switch']) .rowControl {
+    width: auto;
+  }
+}
+
+.keep {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2);
+}
+.keepActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+@media (max-width: 720px) {
+  .keep {
+    align-items: stretch;
+  }
+}
+
+/* Template sources */
+.source {
+  gap: var(--sp-2);
+}
+.sourceOff .rowTitle {
+  color: var(--ink-3);
+}
+.statusLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1_5);
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}

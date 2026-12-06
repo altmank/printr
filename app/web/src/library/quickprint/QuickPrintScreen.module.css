@@ -1,0 +1,95 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+  height: var(--topbar-h);
+  padding: 0 var(--sp-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: 1;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.badges {
+  display: flex;
+  gap: var(--sp-1);
+  flex: none;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+.starOn {
+  fill: currentColor;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+}
+.panel {
+  height: 100%;
+}
+
+.notFound {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: var(--sp-6);
+}
+
+@media (max-width: 720px) {
+  .header {
+    height: 52px;
+    padding: 0 var(--sp-1);
+    gap: var(--sp-1);
+  }
+  .title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .name {
+    max-width: 100%;
+    font-size: var(--text-md);
+    line-height: var(--lh-md);
+  }
+  .main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .panel {
+    height: auto;
+  }
+}
+
+/* Synced templates: which registry they came from. Quiet, one line. */
+.source {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}

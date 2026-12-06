@@ -1,0 +1,38 @@
+{
+  "schema": "p1l-template/1",
+  "id": "storage/bin-qr",
+  "name": "Bin with QR",
+  "description": "Storage bins and totes: a name you can read from the aisle, where it lives, and a QR to its inventory page.",
+  "category": "storage",
+  "tags": ["storage", "bin", "qr", "inventory", "garage"],
+  "media": { "size": "30x50" },
+  "layout": "layouts/qr-right",
+  "zones": [
+    { "id": "main", "stack": { "direction": "column", "gap": 8, "justify": "space-between" } },
+    { "id": "side", "stack": { "direction": "column", "gap": 8, "align": "center", "justify": "center" } }
+  ],
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "name", "type": "text", "label": "Bin name", "placeholder": "Christmas lights", "required": true, "default": "Christmas lights", "maxLength": 32 },
+    { "id": "location", "type": "text", "label": "Location", "placeholder": "Garage · Shelf B3", "default": "Garage · Shelf B3" },
+    { "id": "code", "type": "text", "label": "Bin code", "placeholder": "B3-07", "default": "B3-07", "help": "Printed under the QR code" },
+    { "id": "url", "type": "text", "label": "QR link", "placeholder": "https://inv.home/b/b3-07", "required": true, "default": "https://inv.home/b/b3-07", "help": "Keep it short: 50 characters or fewer scan best" }
+  ],
+  "elements": [
+    { "id": "name", "name": "Bin name", "type": "text", "zone": "main", "h": 136, "text": "{name}", "size": 64, "weight": 800, "fit": "shrink", "minSize": 32, "wrap": true, "maxLines": 3, "valign": "top", "lineHeight": 1.05 },
+    {
+      "id": "where", "name": "Location", "type": "group", "zone": "main", "h": 64, "visibleIf": "location",
+      "stack": { "direction": "column", "gap": 4 },
+      "children": [
+        { "id": "where-rule", "type": "rect", "h": 3, "fill": "black", "stroke": 0 },
+        { "id": "where-kicker", "type": "text", "h": 18, "text": "LOCATION", "size": 18, "weight": 700, "letterSpacing": 1 },
+        { "id": "where-value", "type": "text", "h": 30, "text": "{location}", "font": "barlow-condensed", "size": 28, "weight": 700, "fit": "shrink", "minSize": 24 }
+      ]
+    },
+    { "id": "qr", "name": "QR code", "type": "qr", "zone": "side", "w": 128, "h": 128, "data": "{url}", "ecc": "M", "module": 4, "quietZone": 2 },
+    { "id": "code", "name": "Bin code", "type": "text", "zone": "side", "w": 128, "h": 24, "text": "{code}", "font": "jetbrains-mono", "size": 24, "weight": 700, "align": "center" }
+  ],
+  "samples": [
+    { "name": "Camping gear", "values": { "name": "Camping stove & gas", "location": "Loft · Bay 2", "code": "L2-04", "url": "https://inv.home/b/l2-04" } }
+  ]
+}

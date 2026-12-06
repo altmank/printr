@@ -1,0 +1,262 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "decor/frame",
+  "name": "Frame",
+  "description": "A label frame: thin 4-dot, double hairline or ticket-notched, with square or rounded corners.",
+  "tags": [
+    "frame",
+    "border",
+    "outline",
+    "ticket"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 368,
+    "h": 224
+  },
+  "minSize": {
+    "w": 64,
+    "h": 64
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "style",
+      "label": "Style",
+      "type": "choice",
+      "options": [
+        {
+          "value": "thin",
+          "label": "Thin"
+        },
+        {
+          "value": "double",
+          "label": "Double"
+        },
+        {
+          "value": "ticket",
+          "label": "Ticket (notched sides)"
+        }
+      ],
+      "default": "thin"
+    },
+    {
+      "id": "radius",
+      "label": "Corners",
+      "type": "choice",
+      "options": [
+        {
+          "value": "0",
+          "label": "Square"
+        },
+        {
+          "value": "8",
+          "label": "Rounded (8)"
+        },
+        {
+          "value": "16",
+          "label": "Round (16)"
+        }
+      ],
+      "default": "0"
+    }
+  ],
+  "zones": [
+    {
+      "id": "box",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "id": "notch_l",
+      "x": -16,
+      "w": 32,
+      "y": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "justify": "center",
+        "align": "center"
+      }
+    },
+    {
+      "id": "mask_l",
+      "x": -20,
+      "w": 20,
+      "y": 0,
+      "bottom": 0
+    },
+    {
+      "id": "notch_r",
+      "right": -16,
+      "w": 32,
+      "y": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "justify": "center",
+        "align": "center"
+      }
+    },
+    {
+      "id": "mask_r",
+      "right": -20,
+      "w": 20,
+      "y": 0,
+      "bottom": 0
+    }
+  ],
+  "elements": [
+    {
+      "id": "thin_r0",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 0,
+      "visibleIf": "style!=double&style!=ticket&radius!=8&radius!=16"
+    },
+    {
+      "id": "double_r0",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 2,
+      "strokeStyle": "double",
+      "strokeGap": 3,
+      "radius": 0,
+      "visibleIf": "style=double&radius!=8&radius!=16"
+    },
+    {
+      "id": "ticket_r0",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 0,
+      "visibleIf": "style=ticket&radius!=8&radius!=16"
+    },
+    {
+      "id": "thin_r8",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 8,
+      "visibleIf": "style!=double&style!=ticket&radius=8"
+    },
+    {
+      "id": "double_r8",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 2,
+      "strokeStyle": "double",
+      "strokeGap": 3,
+      "radius": 8,
+      "visibleIf": "style=double&radius=8"
+    },
+    {
+      "id": "ticket_r8",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 8,
+      "visibleIf": "style=ticket&radius=8"
+    },
+    {
+      "id": "thin_r16",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 16,
+      "visibleIf": "style!=double&style!=ticket&radius=16"
+    },
+    {
+      "id": "double_r16",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 2,
+      "strokeStyle": "double",
+      "strokeGap": 3,
+      "radius": 16,
+      "visibleIf": "style=double&radius=16"
+    },
+    {
+      "id": "ticket_r16",
+      "type": "rect",
+      "zone": "box",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 16,
+      "visibleIf": "style=ticket&radius=16"
+    },
+    {
+      "id": "notch_l",
+      "type": "ellipse",
+      "zone": "notch_l",
+      "w": 32,
+      "h": 32,
+      "fill": "white",
+      "stroke": 4,
+      "visibleIf": "style=ticket"
+    },
+    {
+      "id": "mask_l",
+      "type": "rect",
+      "zone": "mask_l",
+      "fill": "white",
+      "visibleIf": "style=ticket"
+    },
+    {
+      "id": "notch_r",
+      "type": "ellipse",
+      "zone": "notch_r",
+      "w": 32,
+      "h": 32,
+      "fill": "white",
+      "stroke": 4,
+      "visibleIf": "style=ticket"
+    },
+    {
+      "id": "mask_r",
+      "type": "rect",
+      "zone": "mask_r",
+      "fill": "white",
+      "visibleIf": "style=ticket"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Thin",
+      "values": {
+        "style": "thin",
+        "radius": "0"
+      }
+    },
+    {
+      "name": "Double rounded",
+      "values": {
+        "style": "double",
+        "radius": "8"
+      }
+    },
+    {
+      "name": "Ticket",
+      "values": {
+        "style": "ticket",
+        "radius": "16"
+      }
+    }
+  ]
+}

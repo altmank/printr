@@ -1,0 +1,18 @@
+{ "schema": "p1l-template/1", "id": "text", "name": "Text features",
+  "media": { "size": "30x50", "margin": 8 },
+  "fields": [
+    { "id": "title", "label": "Title", "type": "text", "default": "Christmas lights" },
+    { "id": "body", "label": "Body", "type": "text", "default": "Fairy lights, **timers** and extension leads" },
+    { "id": "best", "label": "Best before", "type": "date", "default": "today" }
+  ],
+  "elements": [
+    { "id": "title", "type": "text", "x": 0, "y": 0, "w": 368, "h": 96, "text": "{title}", "weight": 800, "size": 72, "fit": "fill", "minSize": 20, "maxLines": 2, "wrap": true, "lineHeight": 1 },
+    { "id": "body", "type": "text", "x": 0, "y": 104, "w": 240, "h": 64, "text": "{body}", "markup": true, "size": 22, "wrap": true, "maxLines": 2, "ellipsis": true },
+    { "id": "date", "type": "text", "x": 248, "y": 104, "w": 120, "h": 40, "text": "{best|add:6m|DD.MM.YY}", "font": "jetbrains-mono", "weight": 700, "size": 22, "invert": true, "radius": 6, "align": "center" },
+    { "id": "foot", "type": "text", "x": 0, "y": 180, "w": 368, "h": 44, "text": "Condensed caps, spaced", "font": "barlow-condensed", "weight": 700, "size": 30, "letterSpacing": 1, "transform": "upper" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": {} },
+    { "name": "Long", "values": { "title": "Camping and hiking gear for the loft", "body": "Stove, gas canisters, head torches, spare tent pegs and the big blue tarp" } },
+    { "name": "Symbols", "values": { "title": "Fragile ⚠\uFE0F ✓ ★ ①", "body": "Freezer -18 ℃ → **use by** 👍🏽 😀 👩\u200D💻 漢" } }
+  ] }

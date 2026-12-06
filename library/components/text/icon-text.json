@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "text/icon-text",
+  "name": "Icon + Text",
+  "description": "An icon and a line of text, sized together and centred on the text's cap height.",
+  "tags": ["icon", "text", "row", "inline"],
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "size": { "w": 240, "h": 48 },
+  "minSize": { "w": 96, "h": 32 },
+  "stretch": "both",
+  "params": [
+    { "id": "text", "label": "Text", "type": "text", "default": "Garage, shelf 3", "placeholder": "Garage, shelf 3", "required": true, "maxLength": 40 },
+    {
+      "id": "icon", "label": "Icon", "type": "choice", "default": "lucide:map-pin", "allowCustom": true, "help": "Any set:name icon from ICONS.md",
+      "options": [
+        { "value": "lucide:map-pin", "label": "Location" }, { "value": "lucide:user", "label": "Person" },
+        { "value": "lucide:calendar", "label": "Date" }, { "value": "lucide:tag", "label": "Tag" },
+        { "value": "lucide:package", "label": "Package" }, { "value": "lucide:zap", "label": "Power" },
+        { "value": "lucide:thermometer", "label": "Temperature" }, { "value": "lucide:snowflake", "label": "Frozen" }
+      ]
+    },
+    { "id": "size", "label": "Size", "type": "choice", "options": [{ "value": "small", "label": "Small (24)" }, { "value": "body", "label": "Body (32)" }, { "value": "title", "label": "Title (44)" }], "default": "body" }
+  ],
+  "zones": [
+    { "id": "row", "x": 0, "y": 0, "right": 0, "bottom": 0, "stack": { "direction": "row", "gap": 8, "align": "stretch" } }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "icon_small", "type": "icon", "zone": "row", "icon": "{icon}", "w": 28, "h": 28, "strokeWidth": 2.75, "visibleIf": "size=small" },
+    { "id": "icon_body", "type": "icon", "zone": "row", "icon": "{icon}", "w": 32, "h": 32, "strokeWidth": 2.5, "visibleIf": "size=body" },
+    { "id": "icon_title", "type": "icon", "zone": "row", "icon": "{icon}", "w": 44, "h": 44, "strokeWidth": 2, "visibleIf": "size=title" },
+    { "id": "text_small", "type": "text", "zone": "row", "grow": 1, "text": "{text}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "valign": "middle", "visibleIf": "size=small" },
+    { "id": "text_body", "type": "text", "zone": "row", "grow": 1, "text": "{text}", "weight": 700, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "valign": "middle", "visibleIf": "size=body" },
+    { "id": "text_title", "type": "text", "zone": "row", "grow": 1, "text": "{text}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "valign": "middle", "visibleIf": "size=title" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "text": "Garage, shelf 3", "icon": "lucide:map-pin", "size": "body" } },
+    { "name": "Small", "values": { "text": "Opened 5 Dec 2026", "icon": "lucide:calendar", "size": "small" } },
+    { "name": "Title", "values": { "text": "Freezer", "icon": "lucide:snowflake", "size": "title" } },
+    { "name": "Long values", "values": { "text": "Basement storage room, second rack from the door", "icon": "lucide:map-pin", "size": "body" } }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "electronics/parts-bin",
+  "name": "Parts Bin",
+  "description": "Component drawer with value, type, package and count",
+  "tags": ["electronics", "components", "drawer", "resistor", "smd", "capacitor"],
+  "category": "electronics",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "fields": [
+    { "id": "value", "label": "Value", "type": "text", "default": "10 kΩ", "placeholder": "10 kΩ", "required": true, "maxLength": 16 },
+    { "id": "part", "label": "Part", "type": "text", "default": "Resistor 1 %", "placeholder": "Resistor 1 %", "maxLength": 32 },
+    { "id": "package", "label": "Package", "type": "choice", "options": ["0402", "0603", "0805", "1206", "THT", "SOT-23", "SOIC-8"], "allowCustom": true, "default": "0805" },
+    { "id": "qty", "label": "Quantity", "type": "text", "default": "100", "placeholder": "100", "maxLength": 5 },
+    { "id": "url", "label": "Link", "type": "text", "default": "", "placeholder": "lcsc.com/product-detail/C17414.html", "maxLength": 80, "help": "Datasheet or reorder link; printed as a QR code" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "row", "type": "group", "zone": "body",
+      "stack": { "direction": "row", "gap": 12, "align": "stretch" },
+      "children": [
+        {
+          "id": "main", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 6, "align": "stretch", "justify": "center" },
+          "children": [
+            { "id": "value", "type": "text", "grow": 1, "text": "{value}", "weight": 800, "size": 120, "fit": "shrink", "minSize": 32, "maxLines": 1, "letterSpacing": -2, "align": "left", "valign": "middle", "textBox": "cap" },
+            { "id": "part", "type": "text", "h": 32, "text": "{part}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" },
+            { "id": "rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "package|qty" },
+            {
+              "id": "facts", "type": "group", "h": 40, "visibleIf": "package|qty",
+              "stack": { "direction": "row", "gap": 12, "align": "center" },
+              "children": [
+                { "id": "package", "type": "text", "w": 152, "h": 40, "visibleIf": "package", "text": "{package}", "font": "jetbrains-mono", "weight": 800, "size": 24, "fit": "shrink", "minSize": 24, "maxLines": 1, "invert": true, "radius": "pill", "padding": [0, 12], "align": "center", "valign": "middle", "textBox": "cap" },
+                { "id": "qty", "type": "text", "h": 40, "grow": 1, "text": "{qty|pre:×}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "middle" }
+              ]
+            }
+          ]
+        },
+        { "id": "qr", "type": "qr", "w": 128, "visibleIf": "url", "data": "{url}", "ecc": "L", "quietZone": 1 }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "value": "10 kΩ", "part": "Resistor 1 %", "package": "0805", "qty": "100", "url": "" } },
+    { "name": "Long values", "values": { "value": "4.7 µF 50 V", "part": "Ceramic capacitor X7R, 10 %", "package": "SOT-23-5", "qty": "2500", "url": "https://www.lcsc.com/product-detail/C17414.html" } },
+    { "name": "Minimal", "values": { "value": "1N4148", "part": "", "package": "", "qty": "", "url": "" } }
+  ]
+}

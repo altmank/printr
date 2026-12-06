@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "freezer/freezer-bag",
+  "name": "Freezer Bag",
+  "description": "Freezer bag with contents, frozen date and use-by month",
+  "tags": ["freezer", "frozen", "date", "food", "batch", "frozen food", "tub", "use by", "portions"],
+  "category": "freezer",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/header-body-footer",
+  "zones": [
+    { "id": "body", "y": 12 },
+    { "id": "footer", "x": 0, "right": 0 }
+  ],
+  "fields": [
+    { "id": "contents", "label": "Contents", "type": "text", "default": "Beef stew", "placeholder": "Beef stew", "required": true, "maxLength": 36 },
+    { "id": "portions", "label": "Portions", "type": "number", "placeholder": "2", "min": 1, "max": 20, "step": 1 },
+    { "id": "frozen", "label": "Date frozen", "type": "date", "default": "today", "required": true },
+    { "id": "months", "label": "Keeps for", "type": "number", "default": 3, "min": 1, "max": 24, "step": 1, "unit": "months", "required": true, "help": "Use-by = date frozen + these months" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "stack", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        {
+          "id": "contents", "type": "text", "text": "{contents}", "weight": 800, "size": 80, "fit": "fill",
+          "minSize": 28, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05,
+          "align": "center", "valign": "middle", "textBox": "cap", "grow": 1
+        },
+        {
+          "id": "meta", "type": "group", "h": 32,
+          "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "space-between" },
+          "children": [
+            {
+              "id": "frozen", "type": "text", "text": "FROZEN {frozen|D MMM|upper}", "weight": 700, "size": 24,
+              "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "valign": "middle", "grow": 1
+            },
+            {
+              "id": "portions", "type": "text", "visibleIf": "portions", "text": "SERVES {portions}", "weight": 700,
+              "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "align": "right", "valign": "middle"
+            }
+          ]
+        }
+      ]
+    },
+    { "id": "band", "type": "rect", "zone": "footer", "fill": "black" },
+    {
+      "id": "band_row", "type": "group", "zone": "footer", "padding": [0, 12],
+      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "center" },
+      "children": [
+        { "id": "band_icon", "type": "icon", "icon": "mdi:snowflake", "w": 24, "h": 24, "color": "white" },
+        {
+          "id": "use_by", "type": "text", "text": "USE BY {frozen|add:{months}m|MMM YYYY|upper}", "weight": 800,
+          "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "valign": "middle", "color": "white"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "contents": "Beef stew", "portions": 2, "frozen": "2026-12-05", "months": 3 } },
+    { "name": "Long values", "values": { "contents": "Butternut squash & sage soup", "portions": 12, "frozen": "2026-12-28", "months": 12 } },
+    { "name": "Minimal", "values": { "contents": "Peas", "portions": "", "frozen": "2026-12-05", "months": 3 } }
+  ]
+}

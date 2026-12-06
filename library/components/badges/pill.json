@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "badges/pill",
+  "name": "Pill",
+  "description": "Short text in a pill: outlined, or white on black.",
+  "tags": [
+    "pill",
+    "badge",
+    "tag",
+    "status"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 160,
+    "h": 40
+  },
+  "minSize": {
+    "w": 64,
+    "h": 32
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "text",
+      "label": "Text",
+      "type": "text",
+      "default": "NEW",
+      "placeholder": "NEW",
+      "required": true,
+      "maxLength": 16
+    },
+    {
+      "id": "style",
+      "label": "Style",
+      "type": "choice",
+      "options": [
+        {
+          "value": "outline",
+          "label": "Outline"
+        },
+        {
+          "value": "solid",
+          "label": "Solid"
+        }
+      ],
+      "default": "outline"
+    }
+  ],
+  "zones": [
+    {
+      "id": "pill",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0
+    },
+    {
+      "id": "label",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "padding": [
+        0,
+        16
+      ]
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "outline",
+      "type": "rect",
+      "zone": "pill",
+      "radius": "pill",
+      "fill": "none",
+      "stroke": 3,
+      "visibleIf": "style!=solid"
+    },
+    {
+      "id": "solid",
+      "type": "rect",
+      "zone": "pill",
+      "radius": "pill",
+      "fill": "black",
+      "visibleIf": "style=solid"
+    },
+    {
+      "id": "text_outline",
+      "type": "text",
+      "zone": "label",
+      "text": "{text}",
+      "weight": 800,
+      "size": 24,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle",
+      "visibleIf": "style!=solid"
+    },
+    {
+      "id": "text_solid",
+      "type": "text",
+      "zone": "label",
+      "text": "{text}",
+      "weight": 800,
+      "size": 24,
+      "color": "white",
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle",
+      "visibleIf": "style=solid"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Outline",
+      "values": {
+        "text": "NEW",
+        "style": "outline"
+      }
+    },
+    {
+      "name": "Solid",
+      "values": {
+        "text": "VEGAN",
+        "style": "solid"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "text": "GLUTEN FREE",
+        "style": "solid"
+      }
+    }
+  ]
+}

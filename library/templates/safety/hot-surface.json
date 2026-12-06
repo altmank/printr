@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "safety/hot-surface",
+  "name": "Hot Surface",
+  "description": "HOT SURFACE warning for kettles, heaters and printers",
+  "tags": ["safety", "hot", "heat", "burn", "warning", "caution"],
+  "category": "safety",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/icon-left",
+  "zones": [
+    { "id": "icon", "w": 112 },
+    { "id": "text", "x": 132, "w": 240 }
+  ],
+  "fields": [
+    { "id": "message", "label": "Message", "type": "text", "default": "Do not touch", "placeholder": "Do not touch", "maxLength": 40 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "pictogram", "type": "icon", "zone": "icon", "anchor": "center", "w": 112, "h": 112, "icon": "mdi:thermometer-alert" },
+    {
+      "id": "text", "type": "group", "zone": "text",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "hot", "type": "text", "h": 88, "text": "HOT", "font": "archivo-black", "weight": 900, "size": 120, "fit": "fill", "minSize": 48, "maxSize": 120, "maxLines": 1, "letterSpacing": -2, "valign": "middle" },
+        { "id": "surface", "type": "text", "h": 40, "text": "SURFACE", "font": "archivo-black", "weight": 900, "size": 44, "fit": "shrink", "minSize": 32, "maxLines": 1, "letterSpacing": 1, "valign": "middle" },
+        { "id": "message", "type": "text", "h": 56, "text": "{message}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "wrap": true, "maxLines": 2, "lineHeight": 1.15, "ellipsis": true, "valign": "middle", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "message": "Do not touch" } },
+    { "name": "Long values", "values": { "message": "Stays hot for 30 minutes after use" } },
+    { "name": "Minimal", "values": { "message": "" } }
+  ]
+}

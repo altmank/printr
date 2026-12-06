@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "kitchen/leftovers",
+  "name": "Leftovers",
+  "description": "Fridge tub with the dish, cooked date and eat-by date",
+  "tags": ["kitchen", "leftovers", "fridge", "date", "food", "tupperware", "meal", "use by"],
+  "category": "kitchen",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/header-body-footer",
+  "zones": [
+    { "id": "footer", "x": 0, "right": 0 }
+  ],
+  "fields": [
+    { "id": "dish", "label": "Dish", "type": "text", "default": "Chicken curry", "placeholder": "Chicken curry", "required": true, "maxLength": 40 },
+    { "id": "cooked", "label": "Cooked", "type": "date", "default": "today", "required": true },
+    { "id": "days", "label": "Keeps for", "type": "number", "default": 3, "min": 1, "max": 14, "step": 1, "unit": "days", "required": true, "help": "Eat-by date = cooked date + these days" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "head", "type": "group", "zone": "header",
+      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "start" },
+      "children": [
+        { "id": "head_icon", "type": "icon", "icon": "lucide:soup", "w": 32, "h": 32, "strokeWidth": 2.5 },
+        {
+          "id": "cooked", "type": "text", "text": "COOKED {cooked|ddd D MMM|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18,
+          "letterSpacing": 1, "valign": "middle", "h": 40, "grow": 1
+        }
+      ]
+    },
+    { "id": "rule", "type": "rect", "zone": "header", "anchor": "bottom", "w": 360, "h": 3, "fill": "black" },
+    {
+      "id": "dish", "type": "text", "zone": "body", "text": "{dish}", "weight": 800, "size": 64, "fit": "fill",
+      "minSize": 28, "maxSize": 64, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05,
+      "align": "center", "valign": "middle", "textBox": "em"
+    },
+    { "id": "band", "type": "rect", "zone": "footer", "fill": "black" },
+    {
+      "id": "eat_by", "type": "text", "zone": "footer",
+      "text": "EAT BY {cooked|add:{days}d|ddd D MMM|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18,
+      "letterSpacing": 1, "align": "center", "valign": "middle", "color": "white"
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "dish": "Chicken curry", "cooked": "2026-12-05", "days": 3 } },
+    { "name": "Long values", "values": { "dish": "Slow-cooked beef ragù with red wine", "cooked": "2026-12-27", "days": 4 } },
+    { "name": "Minimal", "values": { "dish": "Rice", "cooked": "2026-12-05", "days": 1 } }
+  ]
+}

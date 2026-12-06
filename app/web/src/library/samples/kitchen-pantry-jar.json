@@ -1,0 +1,30 @@
+{
+  "schema": "p1l-template/1",
+  "id": "kitchen/pantry-jar",
+  "name": "Pantry Jar",
+  "description": "Contents label for jars and canisters, with the date opened and a best-by date.",
+  "category": "kitchen",
+  "tags": ["kitchen", "jar", "pantry", "date", "fifo"],
+  "media": { "size": "30x50" },
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "contents", "type": "text", "label": "Contents", "placeholder": "Basmati rice", "required": true, "default": "Basmati rice", "maxLength": 24 },
+    { "id": "detail", "type": "text", "label": "Detail", "placeholder": "Organic, wholegrain", "default": "Organic, wholegrain" },
+    { "id": "opened", "type": "date", "label": "Date opened", "default": "today", "format": "D MMM YYYY" },
+    { "id": "best_by", "type": "date", "label": "Best by", "format": "D MMM YYYY", "help": "Copy it from the pack before it goes in the bin" }
+  ],
+  "elements": [
+    { "id": "frame", "name": "Frame", "type": "rect", "x": 8, "y": 8, "w": 368, "h": 224, "stroke": 4, "radius": 16, "fill": "none" },
+    { "id": "contents", "name": "Contents", "type": "text", "x": 24, "y": 28, "w": 336, "h": 76, "text": "{contents}", "font": "roboto-slab", "weight": 800, "size": 72, "fit": "shrink", "minSize": 32, "align": "center", "valign": "middle", "lineHeight": 1.0 },
+    { "id": "detail", "name": "Detail", "type": "text", "x": 24, "y": 108, "w": 336, "h": 28, "text": "{detail}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "align": "center", "visibleIf": "detail" },
+    { "id": "rule", "name": "Rule", "type": "line", "x1": 24, "y1": 148, "x2": 360, "y2": 148, "stroke": 3 },
+    { "id": "opened-kicker", "type": "text", "x": 24, "y": 160, "w": 160, "h": 16, "text": "OPENED", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "opened-value", "type": "text", "x": 24, "y": 182, "w": 160, "h": 32, "text": "{opened}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24 },
+    { "id": "divider", "type": "line", "x1": 192, "y1": 160, "x2": 192, "y2": 212, "stroke": 2, "visibleIf": "best_by" },
+    { "id": "best-kicker", "type": "text", "x": 204, "y": 160, "w": 156, "h": 16, "text": "BEST BY", "size": 18, "weight": 700, "letterSpacing": 1, "visibleIf": "best_by" },
+    { "id": "best-value", "type": "text", "x": 204, "y": 182, "w": 156, "h": 32, "text": "{best_by}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24, "visibleIf": "best_by" }
+  ],
+  "samples": [
+    { "name": "Jasmine rice", "values": { "contents": "Jasmine rice", "detail": "Thai Hom Mali, 5 kg sack", "opened": "2026-11-28", "best_by": "2027-08-14" } }
+  ]
+}

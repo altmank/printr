@@ -1,0 +1,168 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "safety/warning-generic",
+  "name": "Warning",
+  "description": "Warning label with triangle, signal word and message",
+  "tags": ["safety", "warning", "caution", "hazard", "sign", "danger"],
+  "category": "safety",
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50", "supports": ["40x60"],
+    "margin": 12
+  },
+  "layout": "layouts/icon-left",
+  "fields": [
+    {
+      "id": "signal",
+      "label": "Signal word",
+      "type": "choice",
+      "options": [
+        "WARNING",
+        "CAUTION",
+        "DANGER",
+        "NOTICE"
+      ],
+      "default": "CAUTION",
+      "required": true
+    },
+    {
+      "id": "icon",
+      "label": "Symbol",
+      "type": "choice",
+      "default": "mdi:alert",
+      "options": [
+        {
+          "value": "mdi:alert",
+          "label": "General warning"
+        },
+        {
+          "value": "mdi:flash-triangle",
+          "label": "High voltage"
+        },
+        {
+          "value": "mdi:fire",
+          "label": "Flammable"
+        },
+        {
+          "value": "mdi:thermometer-alert",
+          "label": "Hot surface"
+        },
+        {
+          "value": "mdi:skull-crossbones",
+          "label": "Toxic"
+        },
+        {
+          "value": "mdi:biohazard",
+          "label": "Biohazard"
+        },
+        {
+          "value": "mdi:minus-circle",
+          "label": "No entry"
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "type": "text",
+      "default": "Sharp blade. Unplug before cleaning.",
+      "placeholder": "Sharp blade. Unplug before cleaning.",
+      "required": true,
+      "maxLength": 60
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "symbol",
+      "type": "icon",
+      "zone": "icon",
+      "anchor": "center",
+      "w": 96,
+      "h": 96,
+      "icon": "{icon}"
+    },
+    {
+      "id": "text",
+      "type": "group",
+      "zone": "text",
+      "stack": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "start"
+      },
+      "children": [
+        {
+          "id": "signal",
+          "type": "text",
+          "h": 56,
+          "text": "{signal|upper}",
+          "font": "archivo-black",
+          "weight": 900,
+          "size": 36,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 1,
+          "letterSpacing": 1,
+          "align": "left",
+          "valign": "middle",
+          "invert": true,
+          "padding": [
+            0,
+            12
+          ]
+        },
+        {
+          "id": "message",
+          "type": "text",
+          "grow": 1,
+          "text": "{message}",
+          "weight": 700,
+          "size": 40,
+          "fit": "shrink",
+          "minSize": 20,
+          "wrap": true,
+          "maxLines": 4,
+          "ellipsis": true,
+          "lineHeight": 1.15,
+          "valign": "middle",
+          "textBox": "em"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "signal": "CAUTION",
+        "message": "Sharp blade. Unplug before cleaning.",
+        "icon": "mdi:alert"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "signal": "WARNING",
+        "message": "Battery charging area. Keep flammable items 1 m away.",
+        "icon": "mdi:fire"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "signal": "DANGER",
+        "message": "High voltage",
+        "icon": "mdi:minus-circle"
+      }
+    }
+  ]
+}

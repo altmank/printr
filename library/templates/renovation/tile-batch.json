@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "renovation/tile-batch",
+  "name": "Tile Batch",
+  "description": "Leftover tile box: tile name, batch number, room and how many are left",
+  "tags": ["renovation", "tiles", "batch", "lot", "shade", "spare", "leftover", "bathroom", "flooring"],
+  "category": "renovation",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "fields": [
+    { "id": "name", "label": "Tile name", "type": "text", "default": "Metro white gloss", "placeholder": "Metro white gloss", "required": true, "maxLength": 32 },
+    { "id": "batch", "label": "Batch no.", "type": "text", "default": "B24-0917-3", "placeholder": "B24-0917-3", "required": true, "maxLength": 16, "help": "From the box; also called lot or shade number" },
+    { "id": "room", "label": "Room", "type": "text", "default": "Bathroom", "placeholder": "Bathroom", "maxLength": 20 },
+    { "id": "qty", "label": "Left over", "type": "number", "default": 14, "min": 0, "max": 9999, "step": 0.5 },
+    { "id": "unit", "label": "Unit", "type": "choice", "default": "tiles", "options": ["tiles", "m²", "boxes"] },
+    { "id": "date", "label": "Date fitted", "type": "date", "default": "today" }
+  ],
+  "defaults": { "font": "barlow-condensed" },
+  "elements": [
+    {
+      "id": "main", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "start" },
+      "children": [
+        { "id": "name", "type": "text", "grow": 1, "text": "{name}", "weight": 800, "size": 72, "fit": "fill", "minSize": 28, "maxSize": 88, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "em" },
+        {
+          "id": "batch_row", "type": "group", "h": 44,
+          "stack": { "direction": "row", "gap": 12, "align": "center", "justify": "start" },
+          "children": [
+            { "id": "batch_k", "type": "text", "text": "BATCH", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left", "valign": "middle" },
+            { "id": "batch", "type": "text", "grow": 1, "text": "{batch}", "font": "jetbrains-mono", "weight": 800, "size": 40, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" }
+          ]
+        },
+        { "id": "rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "room|qty|date" },
+        {
+          "id": "stats", "type": "group", "h": 44, "visibleIf": "room|qty|date",
+          "stack": { "direction": "row", "gap": 16, "align": "start", "justify": "start" },
+          "children": [
+            {
+              "id": "room_col", "type": "group", "grow": 1, "visibleIf": "room",
+              "stack": { "direction": "column", "gap": 2, "align": "stretch" },
+              "children": [
+                { "id": "room_k", "type": "text", "h": 18, "text": "ROOM", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
+                { "id": "room", "type": "text", "h": 24, "text": "{room}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left" }
+              ]
+            },
+            {
+              "id": "qty_col", "type": "group", "visibleIf": "qty",
+              "stack": { "direction": "column", "gap": 2, "align": "start" },
+              "children": [
+                { "id": "qty_k", "type": "text", "h": 18, "text": "LEFT", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
+                { "id": "qty", "type": "text", "h": 24, "text": "{qty}{unit|pre: }", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left" }
+              ]
+            },
+            {
+              "id": "date_col", "type": "group", "visibleIf": "date",
+              "stack": { "direction": "column", "gap": 2, "align": "start" },
+              "children": [
+                { "id": "date_k", "type": "text", "h": 18, "text": "FITTED", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
+                { "id": "date", "type": "text", "h": 24, "text": "{date|D MMM YY}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "name": "Metro white gloss", "batch": "B24-0917-3", "room": "Bathroom", "qty": 14, "unit": "tiles", "date": "2026-12-05" } },
+    { "name": "Long values", "values": { "name": "Victorian encaustic floor, grey", "batch": "LOT 2611-0482-C7", "room": "Kitchen splashback", "qty": 1.5, "unit": "m²", "date": "2026-10-14" } },
+    { "name": "Minimal", "values": { "name": "Terracotta hexagon", "batch": "T-1182", "room": "", "qty": "", "unit": "tiles", "date": "" } }
+  ]
+}

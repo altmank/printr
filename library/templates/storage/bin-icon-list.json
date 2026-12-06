@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "storage/bin-icon-list",
+  "name": "Bin Icon List",
+  "description": "Storage bin with an icon, a big name and up to three content lines",
+  "tags": ["storage", "bin", "icon", "contents", "list", "box", "tote", "crate", "drawer", "organiser"],
+  "category": "storage",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/icon-left",
+  "zones": [
+    { "id": "text", "x": 124 }
+  ],
+  "fields": [
+    { "id": "name", "label": "Name", "type": "text", "default": "Craft box", "placeholder": "Craft box", "required": true, "maxLength": 20 },
+    { "id": "icon", "label": "Icon", "type": "choice", "default": "lucide:paintbrush", "required": true, "allowCustom": true, "help": "Or any icon id, e.g. lucide:hammer",
+      "options": [{ "value": "lucide:box", "label": "Box" }, { "value": "lucide:package", "label": "Package" }, { "value": "lucide:wrench", "label": "Wrench" }, { "value": "lucide:hammer", "label": "Hammer" }, { "value": "lucide:screwdriver", "label": "Screwdriver" }, { "value": "lucide:plug", "label": "Plug" }, { "value": "lucide:cable", "label": "Cable" }, { "value": "lucide:battery-full", "label": "Battery" }, { "value": "lucide:lightbulb", "label": "Lightbulb" }, { "value": "lucide:paintbrush", "label": "Paintbrush" }, { "value": "lucide:book-open", "label": "Book" }, { "value": "lucide:shirt", "label": "Shirt" }, { "value": "lucide:toy-brick", "label": "Toy brick" }, { "value": "lucide:heart", "label": "Heart (gifts)" }, { "value": "lucide:cooking-pot", "label": "Cooking pot" }, { "value": "lucide:sprout", "label": "Sprout" }] },
+    { "id": "line1", "label": "Line 1", "type": "text", "default": "Acrylic paints", "placeholder": "Acrylic paints", "maxLength": 24 },
+    { "id": "line2", "label": "Line 2", "type": "text", "default": "Brushes and palettes", "placeholder": "Brushes and palettes", "maxLength": 24 },
+    { "id": "line3", "label": "Line 3", "type": "text", "default": "Glue gun, sticks", "placeholder": "Glue gun, sticks", "maxLength": 24 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "icon", "type": "icon", "zone": "icon", "anchor": "center", "w": 96, "h": 96, "icon": "{icon}", "strokeWidth": 1.5 },
+    {
+      "id": "stack", "type": "group", "zone": "text",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "name", "type": "text", "grow": 1, "text": "{name}", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
+        { "id": "rule", "type": "rect", "h": 2, "fill": "black", "visibleIf": "line1|line2|line3" },
+        { "id": "line1", "type": "text", "text": "{line1}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true },
+        { "id": "line2", "type": "text", "text": "{line2}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true },
+        { "id": "line3", "type": "text", "text": "{line3}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "name": "Craft box", "icon": "lucide:paintbrush", "line1": "Acrylic paints", "line2": "Brushes and palettes", "line3": "Glue gun, sticks" } },
+    { "name": "Long values", "values": { "name": "Winter clothes", "icon": "lucide:shirt", "line1": "Hats, scarves and gloves", "line2": "Thermal base layers x4", "line3": "Ski socks, neck warmers" } },
+    { "name": "Minimal", "values": { "name": "Fuses", "icon": "lucide:box", "line1": "", "line2": "", "line3": "" } }
+  ]
+}

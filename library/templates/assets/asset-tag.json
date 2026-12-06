@@ -1,0 +1,192 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "assets/asset-tag",
+  "name": "Asset Tag",
+  "description": "Property-of tag with a numbered asset ID and QR code",
+  "tags": ["asset", "property", "qr", "serial", "inventory", "equipment", "tracking"],
+  "category": "assets",
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50", "supports": ["40x60"],
+    "margin": 12
+  },
+  "layout": "layouts/qr-right",
+  "fields": [
+    {
+      "id": "asset_id",
+      "label": "Asset number",
+      "type": "counter",
+      "start": 1,
+      "step": 1,
+      "pad": 5,
+      "help": "Goes up by one per copy, after the WS- prefix",
+      "prefix": "WS-"
+    },
+    {
+      "id": "org",
+      "label": "Property of",
+      "type": "text",
+      "default": "Workshop",
+      "placeholder": "Workshop",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "type": "text",
+      "default": "",
+      "placeholder": "ext. 4400",
+      "maxLength": 30
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "main",
+      "type": "group",
+      "zone": "main",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "space-between"
+      },
+      "children": [
+        {
+          "id": "owner",
+          "type": "group",
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch"
+          },
+          "children": [
+            {
+              "id": "owner_kicker",
+              "type": "text",
+              "h": 20,
+              "text": "PROPERTY OF",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15
+            },
+            {
+              "id": "org",
+              "type": "text",
+              "h": 60,
+              "text": "{org}",
+              "weight": 800,
+              "size": 32,
+              "fit": "shrink",
+              "minSize": 18,
+              "wrap": true,
+              "maxLines": 2,
+              "ellipsis": true,
+              "lineHeight": 1.1,
+              "valign": "top",
+              "textBox": "em"
+            }
+          ]
+        },
+        {
+          "id": "asset",
+          "type": "group",
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch"
+          },
+          "children": [
+            {
+              "id": "asset_kicker",
+              "type": "text",
+              "h": 20,
+              "text": "ASSET",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15
+            },
+            {
+              "id": "asset_id",
+              "type": "text",
+              "h": 52,
+              "text": "{asset_id}",
+              "font": "jetbrains-mono",
+              "weight": 800,
+              "size": 48,
+              "fit": "shrink",
+              "minSize": 24,
+              "maxLines": 1,
+              "ellipsis": true,
+              "valign": "middle"
+            },
+            {
+              "id": "contact",
+              "type": "text",
+              "h": 28,
+              "text": "{contact}",
+              "weight": 700,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "ellipsis": true,
+              "valign": "bottom",
+              "hideIfEmpty": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qr",
+      "type": "qr",
+      "zone": "side",
+      "anchor": "center",
+      "w": 128,
+      "h": 128,
+      "data": "{asset_id}",
+      "ecc": "M",
+      "module": 4,
+      "quietZone": 2
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "asset_id": 42,
+        "org": "Workshop",
+        "contact": "ext. 4400"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "asset_id": 31750,
+        "org": "Riverside Community Makerspace",
+        "contact": "tools@riverside-make.org"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "asset_id": 1,
+        "org": "Home",
+        "contact": ""
+      }
+    }
+  ]
+}

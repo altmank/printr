@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "filament/print-part-bag",
+  "name": "Printed Part Bag",
+  "description": "Bag of printed parts with name, count and model QR",
+  "tags": ["3d printing", "parts", "bag", "qr", "maker", "3d printer"],
+  "category": "filament",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "fields": [
+    { "id": "part", "label": "Part", "type": "text", "default": "Cable clip, 6 mm", "placeholder": "Cable clip, 6 mm", "required": true, "maxLength": 48 },
+    { "id": "qty", "label": "Quantity", "type": "text", "default": "12", "placeholder": "12", "maxLength": 5 },
+    { "id": "material", "label": "Material", "type": "choice", "options": ["PLA", "PLA+", "PETG", "ABS", "ASA", "TPU", "Nylon", "PC"], "allowCustom": true, "default": "PETG" },
+    { "id": "url", "label": "Model link", "type": "text", "default": "printables.com/model/104213", "placeholder": "printables.com/model/104213", "maxLength": 80, "help": "Link to the model file; printed as a QR code" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "row", "type": "group", "zone": "body",
+      "stack": { "direction": "row", "gap": 12, "align": "stretch" },
+      "children": [
+        {
+          "id": "main", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+          "children": [
+            { "id": "part", "type": "text", "grow": 1, "text": "{part}", "weight": 800, "size": 40, "fit": "shrink", "minSize": 24, "maxLines": 4, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "align": "left", "valign": "middle" },
+            { "id": "rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "qty|material" },
+            {
+              "id": "facts", "type": "group", "h": 40, "visibleIf": "qty|material",
+              "stack": { "direction": "row", "gap": 12, "align": "center" },
+              "children": [
+                { "id": "qty", "type": "text", "w": 88, "h": 40, "visibleIf": "qty", "text": "×{qty}", "weight": 800, "size": 28, "fit": "shrink", "minSize": 24, "maxLines": 1, "invert": true, "radius": "pill", "padding": [0, 12], "align": "center", "valign": "middle", "textBox": "cap" },
+                { "id": "material", "type": "text", "h": 40, "grow": 1, "text": "{material|upper}", "weight": 800, "size": 28, "letterSpacing": 1, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "side", "type": "group", "w": 128, "visibleIf": "url",
+          "stack": { "direction": "column", "gap": 4, "align": "center", "justify": "center" },
+          "children": [
+            { "id": "qr", "type": "qr", "w": 128, "h": 128, "data": "{url}", "ecc": "L", "quietZone": 1 },
+            { "id": "scan", "type": "text", "h": 20, "text": "MODEL", "weight": 800, "size": 18, "letterSpacing": 1, "align": "center", "valign": "middle" }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "part": "Cable clip, 6 mm", "qty": "12", "material": "PETG", "url": "printables.com/model/104213" } },
+    { "name": "Long values", "values": { "part": "Voron 2.4 Stealthburner front cover, toolhead rev C", "qty": "1000", "material": "ASA", "url": "https://www.printables.com/model/1042137-voron-cover" } },
+    { "name": "Minimal", "values": { "part": "Spare knob", "qty": "", "material": "", "url": "" } }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "kitchen/pantry-jar",
+  "name": "Pantry Jar",
+  "description": "Jar label with contents and a best-before date",
+  "tags": ["kitchen", "pantry", "jar", "date", "food", "spice", "container", "best before", "flour"],
+  "category": "kitchen",
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50", "supports": ["40x60"],
+    "margin": 12
+  },
+  "layout": "layouts/header-body-footer",
+  "zones": [
+    {
+      "id": "header",
+      "y": 12,
+      "h": 128
+    },
+    {
+      "id": "body",
+      "y": 148,
+      "h": 32
+    }
+  ],
+  "fields": [
+    {
+      "id": "contents",
+      "label": "Contents",
+      "type": "text",
+      "default": "Basmati rice",
+      "placeholder": "Basmati rice",
+      "required": true,
+      "maxLength": 30
+    },
+    {
+      "id": "detail",
+      "label": "Detail",
+      "type": "text",
+      "default": "",
+      "placeholder": "Organic, 2 kg bag",
+      "maxLength": 40
+    },
+    {
+      "id": "packed",
+      "label": "Packed",
+      "type": "date",
+      "default": "today"
+    },
+    {
+      "id": "months",
+      "label": "Keeps for",
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "months",
+      "help": "Leave empty to hide best before"
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "contents",
+      "type": "text",
+      "zone": "header",
+      "text": "{contents}",
+      "font": "barlow-condensed",
+      "weight": 800,
+      "size": 110,
+      "fit": "fill",
+      "minSize": 32,
+      "maxSize": 128,
+      "maxLines": 2,
+      "wrap": true,
+      "align": "center",
+      "valign": "middle",
+      "textBox": "cap"
+    },
+    {
+      "id": "detail",
+      "type": "text",
+      "zone": "body",
+      "text": "{detail}",
+      "weight": 600,
+      "size": 28,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle",
+      "hideIfEmpty": true
+    },
+    {
+      "id": "rule",
+      "type": "rect",
+      "zone": "footer",
+      "anchor": "top",
+      "w": 360,
+      "h": 3,
+      "fill": "black"
+    },
+    {
+      "id": "packed",
+      "type": "text",
+      "zone": "footer",
+      "anchor": "bottom-left",
+      "w": 176,
+      "h": 28,
+      "text": "PACKED {packed|D MMM YY|upper}",
+      "weight": 700,
+      "size": 18,
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "valign": "bottom"
+    },
+    {
+      "id": "best",
+      "type": "text",
+      "zone": "footer",
+      "anchor": "bottom-right",
+      "w": 176,
+      "h": 28,
+      "text": "BEST BY {packed|add:{months}m|D MMM YY|upper}",
+      "weight": 800,
+      "size": 18,
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "align": "right",
+      "valign": "bottom",
+      "visibleIf": "months"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "contents": "Basmati rice",
+        "detail": "",
+        "packed": "2026-12-05",
+        "months": 12
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "contents": "Steel-cut Irish oatmeal",
+        "detail": "Organic, from the 5 kg sack at the co-op",
+        "packed": "2026-12-05",
+        "months": 24
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "contents": "Salt",
+        "detail": "",
+        "packed": "2026-12-05",
+        "months": ""
+      }
+    }
+  ]
+}

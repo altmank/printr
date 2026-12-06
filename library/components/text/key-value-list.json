@@ -1,0 +1,330 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "text/key-value-list",
+  "name": "Key / Value List",
+  "description": "Two to four aligned rows of caps key and condensed value; empty rows collapse.",
+  "tags": [
+    "spec",
+    "list",
+    "key",
+    "value",
+    "table"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 240,
+    "h": 112
+  },
+  "minSize": {
+    "w": 160,
+    "h": 112
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "k1",
+      "label": "Key 1",
+      "type": "text",
+      "default": "MATERIAL",
+      "maxLength": 12,
+      "group": "Row 1"
+    },
+    {
+      "id": "v1",
+      "label": "Value 1",
+      "type": "text",
+      "default": "PETG",
+      "maxLength": 32,
+      "group": "Row 1",
+      "help": "Row hides when empty"
+    },
+    {
+      "id": "k2",
+      "label": "Key 2",
+      "type": "text",
+      "default": "COLOUR",
+      "maxLength": 12,
+      "group": "Row 2"
+    },
+    {
+      "id": "v2",
+      "label": "Value 2",
+      "type": "text",
+      "default": "Galaxy black",
+      "maxLength": 32,
+      "group": "Row 2",
+      "help": "Row hides when empty"
+    },
+    {
+      "id": "k3",
+      "label": "Key 3",
+      "type": "text",
+      "default": "WEIGHT",
+      "maxLength": 12,
+      "group": "Row 3"
+    },
+    {
+      "id": "v3",
+      "label": "Value 3",
+      "type": "text",
+      "default": "1 kg",
+      "maxLength": 32,
+      "group": "Row 3",
+      "help": "Row hides when empty"
+    },
+    {
+      "id": "k4",
+      "label": "Key 4",
+      "type": "text",
+      "default": "",
+      "maxLength": 12,
+      "group": "Row 4"
+    },
+    {
+      "id": "v4",
+      "label": "Value 4",
+      "type": "text",
+      "default": "",
+      "maxLength": 32,
+      "group": "Row 4",
+      "help": "Row hides when empty"
+    }
+  ],
+  "zones": [
+    {
+      "id": "list",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "row1",
+      "type": "group",
+      "zone": "list",
+      "h": 24,
+      "visibleIf": "v1",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "k1",
+          "type": "text",
+          "text": "{k1}",
+          "weight": 700,
+          "size": 18,
+          "transform": "upper",
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "w": 88,
+          "valign": "bottom"
+        },
+        {
+          "id": "v1",
+          "type": "text",
+          "text": "{v1}",
+          "weight": 700,
+          "size": 24,
+          "font": "barlow-condensed",
+          "grow": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "row2",
+      "type": "group",
+      "zone": "list",
+      "h": 24,
+      "visibleIf": "v2",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "k2",
+          "type": "text",
+          "text": "{k2}",
+          "weight": 700,
+          "size": 18,
+          "transform": "upper",
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "w": 88,
+          "valign": "bottom"
+        },
+        {
+          "id": "v2",
+          "type": "text",
+          "text": "{v2}",
+          "weight": 700,
+          "size": 24,
+          "font": "barlow-condensed",
+          "grow": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "row3",
+      "type": "group",
+      "zone": "list",
+      "h": 24,
+      "visibleIf": "v3",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "k3",
+          "type": "text",
+          "text": "{k3}",
+          "weight": 700,
+          "size": 18,
+          "transform": "upper",
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "w": 88,
+          "valign": "bottom"
+        },
+        {
+          "id": "v3",
+          "type": "text",
+          "text": "{v3}",
+          "weight": 700,
+          "size": 24,
+          "font": "barlow-condensed",
+          "grow": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "bottom"
+        }
+      ]
+    },
+    {
+      "id": "row4",
+      "type": "group",
+      "zone": "list",
+      "h": 24,
+      "visibleIf": "v4",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "k4",
+          "type": "text",
+          "text": "{k4}",
+          "weight": 700,
+          "size": 18,
+          "transform": "upper",
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "w": 88,
+          "valign": "bottom"
+        },
+        {
+          "id": "v4",
+          "type": "text",
+          "text": "{v4}",
+          "weight": 700,
+          "size": 24,
+          "font": "barlow-condensed",
+          "grow": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "bottom"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "k1": "MATERIAL",
+        "v1": "PETG",
+        "k2": "COLOUR",
+        "v2": "Galaxy black",
+        "k3": "WEIGHT",
+        "v3": "1 kg",
+        "k4": "",
+        "v4": ""
+      }
+    },
+    {
+      "name": "Four rows",
+      "values": {
+        "k1": "SIZE",
+        "v1": "M6 x 20",
+        "k2": "HEAD",
+        "v2": "Socket cap",
+        "k3": "FINISH",
+        "v3": "A2 stainless",
+        "k4": "QTY",
+        "v4": "50"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "k1": "Manufacturer",
+        "v1": "Prusament by Prusa Research a.s.",
+        "k2": "Colour",
+        "v2": "Galaxy black with glitter flakes",
+        "k3": "",
+        "v3": "",
+        "k4": "",
+        "v4": ""
+      }
+    }
+  ]
+}

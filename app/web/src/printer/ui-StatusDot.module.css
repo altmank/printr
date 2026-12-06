@@ -1,0 +1,76 @@
+.dot {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--ink-3);
+  transition: background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.lg {
+  width: 10px;
+  height: 10px;
+}
+
+/* Connected: the only steady green. */
+.success {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+.danger {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+/* No link: disconnected, offline, Bluetooth off… calm grey. */
+.neutral {
+  background: var(--ink-3);
+}
+/* Ready: a known printer whose link is asleep. Hollow ring, never green. */
+.muted {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ink-3);
+}
+
+/* Pulses: an expanding ring in the dot's own colour. */
+.busy::after,
+.pending::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: ring 1.4s var(--ease-out) infinite;
+}
+@keyframes ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+/* Printing: green, pulsing. */
+.busy {
+  background: var(--success);
+}
+/* Connecting / scanning: accent, pulsing. */
+.pending {
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy::after,
+  .pending::after {
+    animation: none;
+    opacity: 0;
+  }
+  .busy {
+    box-shadow: 0 0 0 3px var(--success-soft);
+  }
+  .pending {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+}

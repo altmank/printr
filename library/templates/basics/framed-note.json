@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "basics/framed-note",
+  "name": "Framed Note",
+  "description": "A short note of up to three lines in a rounded frame",
+  "tags": ["basic", "note", "frame", "reminder", "notice", "message", "sticky", "border"],
+  "category": "basics",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "zones": [
+    { "id": "body", "padding": [12, 8] },
+    { "id": "frame", "name": "Frame (STYLE §4: inset 8 x, 12 y)", "x": 8, "y": 12, "right": 8, "bottom": 12 }
+  ],
+  "fields": [
+    { "id": "note", "label": "Note", "type": "multiline", "default": "Do not switch off\nBackup runs overnight", "placeholder": "Do not switch off", "required": true, "maxLength": 90, "maxLines": 3 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "frame", "type": "rect", "name": "Frame", "zone": "frame", "fill": "none", "stroke": 4, "radius": 8 },
+    { "id": "note", "type": "text", "zone": "body", "text": "{note}", "weight": 700, "size": 56, "fit": "fill", "minSize": 24, "maxSize": 48, "maxLines": 3, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "center", "valign": "middle", "textBox": "cap" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "note": "Do not switch off\nBackup runs overnight" } },
+    { "name": "Long values", "values": { "note": "Please rinse your mug and\nleave it on the rack to dry.\nThank you!" } },
+    { "name": "Minimal", "values": { "note": "Back in 5 min" } }
+  ]
+}

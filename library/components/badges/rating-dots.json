@@ -1,0 +1,193 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "badges/rating-dots",
+  "name": "Rating Dots",
+  "description": "A row of filled and empty dots: value out of 3, 4 or 5 (heat, strength, priority).",
+  "tags": [
+    "rating",
+    "dots",
+    "level",
+    "heat",
+    "priority"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 160,
+    "h": 32
+  },
+  "minSize": {
+    "w": 152,
+    "h": 24
+  },
+  "stretch": "x",
+  "params": [
+    {
+      "id": "value",
+      "label": "Value",
+      "type": "number",
+      "default": 3,
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "id": "max",
+      "label": "Out of",
+      "type": "choice",
+      "options": [
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        }
+      ],
+      "default": "5"
+    }
+  ],
+  "zones": [
+    {
+      "id": "row",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "dot1_on",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "black",
+      "visibleIf": "value=1|value=2|value=3|value=4|value=5"
+    },
+    {
+      "id": "dot1_off",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "none",
+      "stroke": 3,
+      "visibleIf": "!value|value=0"
+    },
+    {
+      "id": "dot2_on",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "black",
+      "visibleIf": "value=2|value=3|value=4|value=5"
+    },
+    {
+      "id": "dot2_off",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "none",
+      "stroke": 3,
+      "visibleIf": "!value|value=0|value=1"
+    },
+    {
+      "id": "dot3_on",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "black",
+      "visibleIf": "value=3|value=4|value=5"
+    },
+    {
+      "id": "dot3_off",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "none",
+      "stroke": 3,
+      "visibleIf": "!value|value=0|value=1|value=2"
+    },
+    {
+      "id": "dot4_on",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "black",
+      "visibleIf": "value=4&max=4|value=4&max=5|value=5&max=4|value=5&max=5"
+    },
+    {
+      "id": "dot4_off",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "none",
+      "stroke": 3,
+      "visibleIf": "!value&max=4|!value&max=5|value=0&max=4|value=0&max=5|value=1&max=4|value=1&max=5|value=2&max=4|value=2&max=5|value=3&max=4|value=3&max=5"
+    },
+    {
+      "id": "dot5_on",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "black",
+      "visibleIf": "value=5&max=5"
+    },
+    {
+      "id": "dot5_off",
+      "type": "ellipse",
+      "zone": "row",
+      "w": 24,
+      "h": 24,
+      "fill": "none",
+      "stroke": 3,
+      "visibleIf": "!value&max=5|value=0&max=5|value=1&max=5|value=2&max=5|value=3&max=5|value=4&max=5"
+    }
+  ],
+  "samples": [
+    {
+      "name": "3 of 5",
+      "values": {
+        "value": 3,
+        "max": "5"
+      }
+    },
+    {
+      "name": "1 of 3",
+      "values": {
+        "value": 1,
+        "max": "3"
+      }
+    },
+    {
+      "name": "Full 4",
+      "values": {
+        "value": 4,
+        "max": "4"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.png
+!docs/**/*.png
+!templates/**/*.png
+
+# Local-only material, never tracked
+reference/
+local/
+docs/reverse-engineering.md
+docs/re-excerpts/
+docs/print-debug.md
+!design/**/*.png
+!library/**/*.png
+!app/**/*.png
+
+# JS / app
+node_modules/
+dist/
+.vite/
+playwright-report/
+test-results/
+
+# Orchestration: per-lane live status files (see docs/orchestration.md)
+orchestration/status/
+.claude/settings.local.json
+
+# Release builds (tools/release/release.ps1)
+/out/
+docs/open-questions.md
+
+# Local-only label pricing and vendor analysis
+docs/labels-pricing.md

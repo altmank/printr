@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "filament/filament-spool",
+  "name": "Filament Spool",
+  "description": "Filament spool with material, colour and temperatures",
+  "tags": ["3d printing", "filament", "spool", "temperature", "maker", "3d printer", "pla", "petg"],
+  "category": "filament",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/grid-2x2",
+  "fields": [
+    { "id": "material", "label": "Material", "type": "choice", "options": ["PLA", "PLA+", "PETG", "ABS", "ASA", "TPU", "Nylon", "PC"], "allowCustom": true, "default": "PLA", "required": true },
+    { "id": "colour", "label": "Colour", "type": "text", "default": "Galaxy Black", "placeholder": "Galaxy Black", "maxLength": 28 },
+    { "id": "nozzle", "label": "Nozzle temp", "type": "text", "default": "215 °C", "placeholder": "210 °C", "maxLength": 12 },
+    { "id": "bed", "label": "Bed temp", "type": "text", "default": "60 °C", "placeholder": "60 °C", "maxLength": 12 },
+    { "id": "brand", "label": "Brand", "type": "text", "default": "Prusament", "placeholder": "Prusament", "maxLength": 24 },
+    { "id": "opened", "label": "Date opened", "type": "date", "help": "Leave empty for a sealed spool" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "material", "type": "text", "zone": "a", "padding": [0, 8, 0, 0], "text": "{material|upper}", "font": "archivo-black", "weight": 900, "size": 72, "fit": "shrink", "minSize": 32, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" },
+    {
+      "id": "look", "type": "group", "zone": "b",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "colour", "type": "text", "h": 48, "text": "{colour}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "align": "left", "valign": "middle" },
+        { "id": "brand", "type": "text", "h": 24, "text": "{brand}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" },
+        { "id": "opened", "type": "text", "h": 22, "text": "{opened|D MMM YY|upper|pre:OPENED }", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "left", "valign": "middle" }
+      ]
+    },
+    {
+      "id": "nozzle_cell", "type": "group", "zone": "c", "padding": [0, 8, 0, 0],
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "nozzle_kicker", "type": "text", "h": 20, "text": "NOZZLE", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
+        { "id": "nozzle", "type": "text", "h": 48, "text": "{nozzle}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 24, "maxLines": 1, "align": "left", "valign": "middle", "textBox": "cap" }
+      ]
+    },
+    {
+      "id": "bed_cell", "type": "group", "zone": "d",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "bed_kicker", "type": "text", "h": 20, "text": "BED", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
+        { "id": "bed", "type": "text", "h": 48, "text": "{bed}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 24, "maxLines": 1, "align": "left", "valign": "middle", "textBox": "cap" }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "material": "PLA", "colour": "Galaxy Black", "nozzle": "215 °C", "bed": "60 °C", "brand": "Prusament", "opened": "2026-11-28" } },
+    { "name": "Long values", "values": { "material": "PETG-CF", "colour": "Translucent Ocean Blue", "nozzle": "240–260 °C", "bed": "70–80 °C", "brand": "Polymaker PolyLite", "opened": "2026-10-03" } },
+    { "name": "Minimal", "values": { "material": "TPU", "colour": "Red", "nozzle": "225 °C", "bed": "50 °C", "brand": "", "opened": "" } }
+  ]
+}

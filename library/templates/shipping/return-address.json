@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "shipping/return-address",
+  "name": "Return Address",
+  "description": "Small return-address sticker for parcels and envelopes",
+  "tags": ["shipping", "address", "return", "post", "envelope", "mail"],
+  "category": "shipping",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/icon-left",
+  "zones": [
+    { "id": "icon", "w": 56 },
+    { "id": "text", "x": 76, "w": 296 }
+  ],
+  "fields": [
+    { "id": "name", "label": "Name", "type": "text", "default": "Jane Doe", "placeholder": "Jane Doe", "required": true, "maxLength": 32 },
+    { "id": "line1", "label": "Address line 1", "type": "text", "default": "123 Example St", "placeholder": "123 Example St", "required": true, "maxLength": 36 },
+    { "id": "line2", "label": "Address line 2", "type": "text", "default": "Springfield", "placeholder": "Springfield", "maxLength": 36 },
+    { "id": "line3", "label": "Address line 3", "type": "text", "default": "", "placeholder": "United Kingdom", "maxLength": 36 }
+  ],
+  "defaults": { "font": "barlow-condensed" },
+  "elements": [
+    { "id": "pin", "type": "icon", "zone": "icon", "anchor": "center", "w": 48, "h": 48, "icon": "lucide:map-pin", "strokeWidth": 2 },
+    {
+      "id": "address", "type": "group", "zone": "text",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "kicker", "type": "text", "h": 20, "text": "RETURN TO", "font": "inter", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15 },
+        { "id": "name", "type": "text", "h": 56, "text": "{name}", "weight": 800, "size": 52, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "valign": "middle" },
+        { "id": "line1", "type": "text", "h": 40, "text": "{line1}", "weight": 600, "size": 38, "fit": "shrink", "minSize": 20, "maxLines": 1, "ellipsis": true, "valign": "middle" },
+        { "id": "line2", "type": "text", "h": 40, "text": "{line2}", "weight": 600, "size": 38, "fit": "shrink", "minSize": 20, "maxLines": 1, "ellipsis": true, "valign": "middle", "hideIfEmpty": true },
+        { "id": "line3", "type": "text", "h": 40, "text": "{line3}", "weight": 600, "size": 38, "fit": "shrink", "minSize": 20, "maxLines": 1, "ellipsis": true, "valign": "middle", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "name": "Jane Doe", "line1": "123 Example St", "line2": "Springfield", "line3": "" } },
+    { "name": "Long values", "values": { "name": "Jane Doe-Richardson", "line1": "Flat 4B, 123 Example St", "line2": "Springfield, Example County", "line3": "United States" } },
+    { "name": "Minimal", "values": { "name": "Jane Doe", "line1": "PO Box 2207, Springfield", "line2": "", "line3": "" } }
+  ]
+}

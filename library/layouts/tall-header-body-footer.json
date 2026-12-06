@@ -1,0 +1,37 @@
+{
+  "$schema": "../../app/core/schema/p1l-layout-1.schema.json",
+  "schema": "p1l-layout/1",
+  "id": "layouts/tall-header-body-footer",
+  "name": "Tall: header, body, footer",
+  "description": "50×80 portrait: header, tall body, footer.",
+  "media": {
+    "size": "50x80",
+    "supports": "any"
+  },
+  "zones": [
+    {
+      "id": "header",
+      "name": "Header",
+      "x": 12,
+      "y": 12,
+      "right": 12,
+      "h": 64
+    },
+    {
+      "id": "body",
+      "name": "Body",
+      "x": 12,
+      "y": 84,
+      "right": 12,
+      "bottom": 84
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "x": 12,
+      "right": 12,
+      "h": 64,
+      "bottom": 12
+    }
+  ]
+}

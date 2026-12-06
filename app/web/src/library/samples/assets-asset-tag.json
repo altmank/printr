@@ -1,0 +1,45 @@
+{
+  "schema": "p1l-template/1",
+  "id": "assets/asset-tag",
+  "name": "Asset Tag",
+  "description": "Property-of tag with a numbered serial and a QR of the asset number. Print a run and the serial counts up.",
+  "category": "assets",
+  "tags": ["asset", "serial", "qr", "inventory", "property"],
+  "media": { "size": "30x50" },
+  "layout": "layouts/qr-right",
+  "zones": [
+    { "id": "main", "stack": { "direction": "column", "gap": 8, "justify": "space-between" } },
+    { "id": "side", "stack": { "direction": "column", "gap": 8, "align": "center", "justify": "center" } }
+  ],
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "asset_id", "type": "counter", "label": "Serial", "required": true, "start": 1, "step": 1, "pad": 3, "help": "Counts up with each copy" },
+    { "id": "prefix", "type": "text", "label": "Prefix", "placeholder": "WS", "default": "WS", "maxLength": 6 },
+    { "id": "org", "type": "text", "label": "Owner", "placeholder": "Northside Makerspace", "required": true, "default": "Northside Makerspace", "maxLength": 32 },
+    { "id": "contact", "type": "text", "label": "Contact", "placeholder": "ext. 4400", "default": "ext. 4400", "help": "Printed under the QR code" }
+  ],
+  "elements": [
+    {
+      "id": "owner", "name": "Owner", "type": "group", "zone": "main", "h": 88,
+      "stack": { "direction": "column", "gap": 4 },
+      "children": [
+        { "id": "owner-kicker", "type": "text", "h": 18, "text": "PROPERTY OF", "size": 18, "weight": 700, "letterSpacing": 1 },
+        { "id": "owner-name", "type": "text", "h": 64, "text": "{org}", "size": 32, "weight": 800, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 2, "valign": "top", "lineHeight": 1.1 }
+      ]
+    },
+    {
+      "id": "serial", "name": "Serial", "type": "group", "zone": "main", "h": 84,
+      "stack": { "direction": "column", "gap": 4 },
+      "children": [
+        { "id": "serial-rule", "type": "rect", "h": 3, "fill": "black", "stroke": 0 },
+        { "id": "serial-kicker", "type": "text", "h": 18, "text": "ASSET NO.", "size": 18, "weight": 700, "letterSpacing": 1 },
+        { "id": "serial-value", "type": "text", "h": 52, "text": "{prefix|suf:-}{asset_id}", "font": "jetbrains-mono", "size": 48, "weight": 800, "fit": "shrink", "minSize": 24, "valign": "middle" }
+      ]
+    },
+    { "id": "qr", "name": "QR code", "type": "qr", "zone": "side", "w": 128, "h": 128, "data": "{prefix|suf:-}{asset_id}", "ecc": "M", "module": 4, "quietZone": 2 },
+    { "id": "contact", "name": "Contact", "type": "text", "zone": "side", "w": 128, "h": 20, "text": "{contact|upper}", "size": 18, "weight": 700, "letterSpacing": 1, "align": "center", "fit": "shrink", "minSize": 15 }
+  ],
+  "samples": [
+    { "name": "Workshop run", "values": { "asset_id": 42, "prefix": "WS", "org": "Northside Makerspace", "contact": "ext. 4400" } }
+  ]
+}

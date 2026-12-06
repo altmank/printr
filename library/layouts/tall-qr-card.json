@@ -1,0 +1,37 @@
+{
+  "$schema": "../../app/core/schema/p1l-layout-1.schema.json",
+  "schema": "p1l-layout/1",
+  "id": "layouts/tall-qr-card",
+  "name": "Tall: QR card",
+  "description": "50×80 portrait card: title block, big QR, footer.",
+  "media": {
+    "size": "50x80",
+    "supports": "any"
+  },
+  "zones": [
+    {
+      "id": "top",
+      "name": "Top",
+      "x": 12,
+      "y": 12,
+      "right": 12,
+      "h": "37%"
+    },
+    {
+      "id": "qr",
+      "name": "QR",
+      "x": 12,
+      "y": "40%",
+      "right": 12,
+      "bottom": 84
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "x": 12,
+      "right": 12,
+      "h": 64,
+      "bottom": 12
+    }
+  ]
+}

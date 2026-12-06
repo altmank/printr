@@ -1,0 +1,7 @@
+{ "schema": "p1l-component/1", "id": "tag", "name": "Pill tag",
+  "params": [ { "id": "label", "label": "Label", "type": "text", "default": "NEW" } ],
+  "size": { "w": 120, "h": 40 }, "stretch": "x",
+  "elements": [
+    { "id": "bg", "type": "rect", "x": 0, "y": 0, "w": 120, "h": 40, "radius": "pill", "fill": "black" },
+    { "id": "txt", "type": "text", "x": 8, "y": 4, "w": 104, "h": 32, "text": "{label|upper}", "weight": 800, "size": 22, "fit": "shrink", "align": "center", "color": "white" }
+  ] }

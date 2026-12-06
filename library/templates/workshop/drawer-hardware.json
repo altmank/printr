@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "workshop/drawer-hardware",
+  "name": "Hardware Drawer",
+  "description": "Screw and bolt drawer with size, head type and material",
+  "tags": ["workshop", "screws", "bolts", "drawer", "fixings", "hardware", "screw", "nut", "washer", "fastener"],
+  "category": "workshop",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/icon-left",
+  "zones": [
+    { "id": "icon", "w": 64 },
+    { "id": "text", "x": 88 }
+  ],
+  "fields": [
+    { "id": "size", "label": "Size", "type": "text", "default": "M4 × 12", "placeholder": "M4 × 12", "required": true, "maxLength": 12 },
+    { "id": "type", "label": "Type", "type": "choice", "default": "Machine screw", "required": true, "allowCustom": true,
+      "options": ["Machine screw", "Wood screw", "Bolt", "Nut", "Washer", "Rivet", "Anchor"] },
+    { "id": "head", "label": "Head", "type": "choice", "default": "Pan", "allowCustom": true,
+      "options": ["Pan", "Countersunk", "Hex", "Socket", "Button", "Flange"], "help": "Leave empty for nuts and washers" },
+    { "id": "material", "label": "Material", "type": "text", "default": "A2 stainless", "placeholder": "A2 stainless", "maxLength": 24 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "icon", "type": "icon", "zone": "icon", "anchor": "center", "w": 64, "h": 64, "icon": "lucide:bolt", "strokeWidth": 1.5 },
+    {
+      "id": "stack", "type": "group", "zone": "text",
+      "stack": { "direction": "column", "gap": 10, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "size", "type": "text", "h": 104, "text": "{size}", "font": "inter", "weight": 900, "size": 112, "fit": "fill", "minSize": 40, "maxSize": 112, "maxLines": 1, "ellipsis": true, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" },
+        { "id": "kind", "type": "text", "text": "{head|suf: head }{type}", "transform": "title", "font": "barlow-condensed", "weight": 700, "size": 30, "fit": "shrink", "minSize": 22, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.1, "align": "left", "valign": "middle" },
+        { "id": "material", "type": "text", "text": "{material}", "font": "barlow-condensed", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "size": "M4 × 12", "type": "Machine screw", "head": "Pan", "material": "A2 stainless" } },
+    { "name": "Long values", "values": { "size": "M10 × 120", "type": "Self-tapping screw", "head": "Countersunk", "material": "Zinc-plated hardened steel" } },
+    { "name": "Minimal", "values": { "size": "M8", "type": "Nut", "head": "", "material": "" } }
+  ]
+}

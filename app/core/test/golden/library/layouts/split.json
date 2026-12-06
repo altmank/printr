@@ -1,0 +1,7 @@
+{ "schema": "p1l-layout/1", "id": "split", "name": "Header and two columns",
+  "media": { "size": "30x50", "margin": 8 },
+  "zones": [
+    { "id": "head", "x": 0, "y": 0, "w": "100%", "h": 64 },
+    { "id": "left", "x": 0, "y": 72, "w": "60%", "bottom": 0 },
+    { "id": "right", "x": "62%", "y": 72, "right": 0, "bottom": 0 }
+  ] }

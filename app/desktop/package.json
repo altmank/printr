@@ -1,0 +1,15 @@
+{
+  "name": "printr-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PrintR desktop app (Tauri 2). The UI is app/web; native BLE is src-tauri/src/ble.rs.",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:exe": "tauri build --no-bundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

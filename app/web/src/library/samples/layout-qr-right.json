@@ -1,0 +1,11 @@
+{
+  "schema": "p1l-layout/1",
+  "id": "layouts/qr-right",
+  "name": "QR right",
+  "description": "Main content at the left, a 128-wide QR panel at the right.",
+  "media": { "size": "30x50" },
+  "zones": [
+    { "id": "main", "name": "Main", "x": 12, "y": 12, "w": 224, "h": 216 },
+    { "id": "side", "name": "QR panel", "x": 244, "y": 12, "w": 128, "h": 216 }
+  ]
+}

@@ -1,0 +1,25 @@
+{ "schema": "p1l-template/1", "id": "layout", "name": "Layout, stacks, components",
+  "media": { "size": "30x50", "margin": 8 },
+  "layout": "split",
+  "fields": [
+    { "id": "name", "label": "Name", "type": "text", "default": "Basmati rice" },
+    { "id": "note", "label": "Note", "type": "text" },
+    { "id": "heat", "label": "Heat", "type": "number", "default": 2 },
+    { "id": "tag", "label": "Tag", "type": "text", "default": "new" }
+  ],
+  "elements": [
+    { "id": "name", "type": "text", "zone": "head", "text": "{name}", "weight": 800, "size": 48, "fit": "shrink", "minSize": 18, "valign": "middle" },
+    { "id": "col", "type": "group", "zone": "left", "stack": { "direction": "column", "gap": 6, "align": "stretch" },
+      "children": [
+        { "id": "note", "type": "text", "text": "{note|pre:Note: }", "size": 20 },
+        { "id": "hot", "type": "text", "text": "HOT", "weight": 900, "size": 28, "visibleIf": "heat>=3" },
+        { "id": "mild", "type": "text", "text": "mild", "size": 24, "visibleIf": "heat<3" },
+        { "id": "rule", "type": "rect", "h": 2, "fill": "black" },
+        { "id": "tag", "type": "component", "ref": "tag", "h": 40, "params": { "label": "{tag}" } }
+      ] },
+    { "id": "icon", "type": "icon", "zone": "right", "icon": "tabler:flame", "anchor": "center", "w": 96, "h": 96 }
+  ],
+  "samples": [
+    { "name": "Mild", "values": {} },
+    { "name": "Hot with note", "values": { "name": "Scotch bonnet chilli flakes", "note": "use sparingly", "heat": 5, "tag": "fresh stock" } }
+  ] }

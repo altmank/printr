@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "electrical/breaker-circuit",
+  "name": "Breaker Circuit",
+  "description": "Breaker panel label: circuit number, what it feeds, rating",
+  "tags": ["electrical", "breaker", "circuit", "panel", "fuse-box", "fuse", "consumer unit", "mcb"],
+  "category": "electrical",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/icon-left",
+  "zones": [
+    { "id": "icon", "name": "Number box", "w": 128 },
+    { "id": "text", "x": 148 }
+  ],
+  "fields": [
+    { "id": "circuit", "label": "Circuit no.", "type": "text", "default": "14", "placeholder": "14", "required": true, "maxLength": 4 },
+    { "id": "load", "label": "Feeds", "type": "text", "default": "Kitchen sockets", "placeholder": "Kitchen sockets", "required": true, "maxLength": 40 },
+    { "id": "amps", "label": "Rating", "type": "choice", "default": "32 A", "allowCustom": true, "options": ["6 A", "10 A", "16 A", "20 A", "32 A"] },
+    { "id": "panel", "label": "Panel", "type": "text", "default": "DB-1", "placeholder": "DB-1", "maxLength": 10 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "box", "type": "rect", "name": "Number box", "zone": "icon", "fill": "none", "stroke": 6, "radius": 0 },
+    { "id": "circuit", "type": "text", "zone": "icon", "text": "{circuit}", "weight": 900, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 120, "maxLines": 1, "letterSpacing": -2, "align": "center", "valign": "middle", "textBox": "cap", "padding": 16 },
+    {
+      "id": "stack", "type": "group", "zone": "text",
+      "stack": { "direction": "column", "gap": 16, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "load", "type": "text", "text": "{load}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 24, "maxLines": 3, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "align": "left", "valign": "middle" },
+        {
+          "id": "stats", "type": "group", "visibleIf": "amps|panel",
+          "stack": { "direction": "row", "gap": 16, "align": "start", "justify": "start" },
+          "children": [
+            {
+              "id": "amps_col", "type": "group", "visibleIf": "amps",
+              "stack": { "direction": "column", "gap": 4, "align": "start" },
+              "children": [
+                { "id": "amps_k", "type": "text", "text": "RATING", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
+                { "id": "amps", "type": "text", "text": "{amps}", "weight": 800, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left" }
+              ]
+            },
+            {
+              "id": "panel_col", "type": "group", "visibleIf": "panel", "grow": 1,
+              "stack": { "direction": "column", "gap": 4, "align": "start" },
+              "children": [
+                { "id": "panel_k", "type": "text", "text": "PANEL", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
+                { "id": "panel", "type": "text", "text": "{panel}", "font": "jetbrains-mono", "weight": 800, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "circuit": "14", "load": "Kitchen sockets", "amps": "32 A", "panel": "DB-1" } },
+    { "name": "Long values", "values": { "circuit": "114", "load": "Garage, garden lights and EV charger", "amps": "40 A", "panel": "DB-GARAGE" } },
+    { "name": "Minimal", "values": { "circuit": "3", "load": "Lights upstairs", "amps": "", "panel": "" } }
+  ]
+}

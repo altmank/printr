@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "text/owner-line",
+  "name": "Owner Line",
+  "description": "PROPERTY OF kicker over the owner's name, with an optional phone number at the right.",
+  "tags": [
+    "owner",
+    "property",
+    "name",
+    "phone",
+    "return"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 360,
+    "h": 64
+  },
+  "minSize": {
+    "w": 200,
+    "h": 56
+  },
+  "stretch": "x",
+  "params": [
+    {
+      "id": "owner",
+      "label": "Owner",
+      "type": "text",
+      "default": "Jane Doe",
+      "placeholder": "Jane Doe",
+      "required": true,
+      "maxLength": 32
+    },
+    {
+      "id": "phone",
+      "label": "Phone",
+      "type": "text",
+      "default": "",
+      "placeholder": "555-0100",
+      "maxLength": 20,
+      "help": "Leave empty to hide"
+    },
+    {
+      "id": "kicker",
+      "label": "Kicker",
+      "type": "text",
+      "default": "PROPERTY OF",
+      "maxLength": 20
+    }
+  ],
+  "zones": [
+    {
+      "id": "top",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "h": 20
+    },
+    {
+      "id": "row",
+      "x": 0,
+      "y": 24,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "row",
+        "gap": 12,
+        "align": "stretch"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "kicker",
+      "type": "text",
+      "zone": "top",
+      "text": "{kicker}",
+      "weight": 700,
+      "size": 18,
+      "transform": "upper",
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "valign": "bottom"
+    },
+    {
+      "id": "owner",
+      "type": "text",
+      "zone": "row",
+      "text": "{owner}",
+      "weight": 800,
+      "size": 32,
+      "grow": 1,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "valign": "middle"
+    },
+    {
+      "id": "phone",
+      "type": "text",
+      "zone": "row",
+      "text": "{phone}",
+      "weight": 700,
+      "size": 24,
+      "w": 168,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "align": "right",
+      "valign": "middle"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "owner": "Jane Doe",
+        "phone": "",
+        "kicker": "PROPERTY OF"
+      }
+    },
+    {
+      "name": "With phone",
+      "values": {
+        "owner": "Jane Doe",
+        "phone": "555-0100",
+        "kicker": "PROPERTY OF"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "owner": "Northside Community Tool Library",
+        "phone": "555-0123 ext. 12",
+        "kicker": "If found, please return to"
+      }
+    }
+  ]
+}

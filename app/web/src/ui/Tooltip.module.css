@@ -1,0 +1,32 @@
+.content {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 5px var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  box-shadow: var(--shadow-2);
+  z-index: 100;
+  user-select: none;
+  animation: fade var(--dur-1) var(--ease-out);
+}
+.kbd {
+  color: color-mix(in srgb, var(--bg) 60%, transparent);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@media (pointer: coarse) {
+  .content {
+    display: none;
+  }
+}

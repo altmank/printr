@@ -1,0 +1,35 @@
+{
+  "name": "@p1l/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "P1L label engine: template schema, layout, 1-bit render, printer encoder, BLE transports.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "gen:schema": "node scripts/gen-schema.ts",
+    "gen:coverage": "node scripts/gen-coverage.ts",
+    "render": "node src/node/cli.ts",
+    "registry": "node src/node/registry-build.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.161",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/tabler": "^1.2.47",
+    "@iconify/utils": "^3.1.7",
+    "@napi-rs/canvas": "^1.2.1",
+    "bwip-js": "^4.11.4",
+    "qrcode-generator": "^2.0.4",
+    "zod": "^4.6.7"
+  }
+}

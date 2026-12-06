@@ -1,0 +1,345 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "badges/checkbox-row",
+  "name": "Checkbox Row",
+  "description": "Two to four check boxes with labels, each optionally ticked; empty items collapse.",
+  "tags": [
+    "checkbox",
+    "tick",
+    "list",
+    "status"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 360,
+    "h": 32
+  },
+  "minSize": {
+    "w": 240,
+    "h": 28
+  },
+  "stretch": "x",
+  "params": [
+    {
+      "id": "item1",
+      "label": "Item 1",
+      "type": "text",
+      "default": "Washed",
+      "maxLength": 14,
+      "group": "Box 1",
+      "help": "Box hides when empty"
+    },
+    {
+      "id": "check1",
+      "label": "Tick 1",
+      "type": "boolean",
+      "default": true,
+      "group": "Box 1"
+    },
+    {
+      "id": "item2",
+      "label": "Item 2",
+      "type": "text",
+      "default": "Dried",
+      "maxLength": 14,
+      "group": "Box 2",
+      "help": "Box hides when empty"
+    },
+    {
+      "id": "check2",
+      "label": "Tick 2",
+      "type": "boolean",
+      "default": true,
+      "group": "Box 2"
+    },
+    {
+      "id": "item3",
+      "label": "Item 3",
+      "type": "text",
+      "default": "Ironed",
+      "maxLength": 14,
+      "group": "Box 3",
+      "help": "Box hides when empty"
+    },
+    {
+      "id": "check3",
+      "label": "Tick 3",
+      "type": "boolean",
+      "default": false,
+      "group": "Box 3"
+    },
+    {
+      "id": "item4",
+      "label": "Item 4",
+      "type": "text",
+      "default": "",
+      "maxLength": 14,
+      "group": "Box 4",
+      "help": "Box hides when empty"
+    },
+    {
+      "id": "check4",
+      "label": "Tick 4",
+      "type": "boolean",
+      "default": false,
+      "group": "Box 4"
+    }
+  ],
+  "zones": [
+    {
+      "id": "row",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "row",
+        "gap": 12,
+        "align": "stretch"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "barlow-condensed"
+  },
+  "elements": [
+    {
+      "id": "box1",
+      "type": "group",
+      "zone": "row",
+      "grow": 1,
+      "visibleIf": "item1",
+      "stack": {
+        "direction": "row",
+        "gap": 6,
+        "align": "center"
+      },
+      "children": [
+        {
+          "id": "ticked1",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": true,
+          "visibleIf": "check1"
+        },
+        {
+          "id": "empty1",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": false,
+          "visibleIf": "!check1"
+        },
+        {
+          "id": "label1",
+          "type": "text",
+          "text": "{item1}",
+          "weight": 700,
+          "size": 24,
+          "grow": 1,
+          "h": 28,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "box2",
+      "type": "group",
+      "zone": "row",
+      "grow": 1,
+      "visibleIf": "item2",
+      "stack": {
+        "direction": "row",
+        "gap": 6,
+        "align": "center"
+      },
+      "children": [
+        {
+          "id": "ticked2",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": true,
+          "visibleIf": "check2"
+        },
+        {
+          "id": "empty2",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": false,
+          "visibleIf": "!check2"
+        },
+        {
+          "id": "label2",
+          "type": "text",
+          "text": "{item2}",
+          "weight": 700,
+          "size": 24,
+          "grow": 1,
+          "h": 28,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "box3",
+      "type": "group",
+      "zone": "row",
+      "grow": 1,
+      "visibleIf": "item3",
+      "stack": {
+        "direction": "row",
+        "gap": 6,
+        "align": "center"
+      },
+      "children": [
+        {
+          "id": "ticked3",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": true,
+          "visibleIf": "check3"
+        },
+        {
+          "id": "empty3",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": false,
+          "visibleIf": "!check3"
+        },
+        {
+          "id": "label3",
+          "type": "text",
+          "text": "{item3}",
+          "weight": 700,
+          "size": 24,
+          "grow": 1,
+          "h": 28,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "box4",
+      "type": "group",
+      "zone": "row",
+      "grow": 1,
+      "visibleIf": "item4",
+      "stack": {
+        "direction": "row",
+        "gap": 6,
+        "align": "center"
+      },
+      "children": [
+        {
+          "id": "ticked4",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": true,
+          "visibleIf": "check4"
+        },
+        {
+          "id": "empty4",
+          "type": "shape",
+          "shape": "checkbox",
+          "w": 24,
+          "h": 24,
+          "stroke": 3,
+          "checked": false,
+          "visibleIf": "!check4"
+        },
+        {
+          "id": "label4",
+          "type": "text",
+          "text": "{item4}",
+          "weight": 700,
+          "size": 24,
+          "grow": 1,
+          "h": 28,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "item1": "Washed",
+        "check1": true,
+        "item2": "Dried",
+        "check2": true,
+        "item3": "Ironed",
+        "check3": false,
+        "item4": "",
+        "check4": false
+      }
+    },
+    {
+      "name": "Four, none ticked",
+      "values": {
+        "item1": "Mon",
+        "check1": false,
+        "item2": "Tue",
+        "check2": false,
+        "item3": "Wed",
+        "check3": false,
+        "item4": "Thu",
+        "check4": false
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "item1": "Inspected",
+        "check1": true,
+        "item2": "Pressure tested",
+        "check2": true,
+        "item3": "Signed off",
+        "check3": false,
+        "item4": "",
+        "check4": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "text/stat-pair",
+  "name": "Stat Pair",
+  "description": "Two icon + kicker + value stats side by side, split by a hair rule (nozzle/bed, min/max).",
+  "tags": [
+    "stats",
+    "spec",
+    "temperature",
+    "pair"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 360,
+    "h": 56
+  },
+  "minSize": {
+    "w": 240,
+    "h": 48
+  },
+  "stretch": "x",
+  "params": [
+    {
+      "id": "icon1",
+      "label": "Icon 1",
+      "type": "choice",
+      "options": [
+        {
+          "value": "mdi:printer-3d-nozzle-heat",
+          "label": "Nozzle"
+        },
+        {
+          "value": "mdi:printer-3d",
+          "label": "Printer / bed"
+        },
+        {
+          "value": "lucide:thermometer",
+          "label": "Temperature"
+        },
+        {
+          "value": "lucide:snowflake",
+          "label": "Cold"
+        },
+        {
+          "value": "lucide:zap",
+          "label": "Power"
+        },
+        {
+          "value": "lucide:droplet",
+          "label": "Water"
+        },
+        {
+          "value": "lucide:calendar",
+          "label": "Date"
+        },
+        {
+          "value": "lucide:package",
+          "label": "Package"
+        }
+      ],
+      "default": "mdi:printer-3d-nozzle-heat",
+      "allowCustom": true,
+      "group": "Stat 1",
+      "help": "Any set:name icon, or empty for none"
+    },
+    {
+      "id": "label1",
+      "label": "Label 1",
+      "type": "text",
+      "default": "NOZZLE",
+      "maxLength": 12,
+      "group": "Stat 1"
+    },
+    {
+      "id": "value1",
+      "label": "Value 1",
+      "type": "text",
+      "default": "210 °C",
+      "maxLength": 16,
+      "group": "Stat 1"
+    },
+    {
+      "id": "icon2",
+      "label": "Icon 2",
+      "type": "choice",
+      "options": [
+        {
+          "value": "mdi:printer-3d-nozzle-heat",
+          "label": "Nozzle"
+        },
+        {
+          "value": "mdi:printer-3d",
+          "label": "Printer / bed"
+        },
+        {
+          "value": "lucide:thermometer",
+          "label": "Temperature"
+        },
+        {
+          "value": "lucide:snowflake",
+          "label": "Cold"
+        },
+        {
+          "value": "lucide:zap",
+          "label": "Power"
+        },
+        {
+          "value": "lucide:droplet",
+          "label": "Water"
+        },
+        {
+          "value": "lucide:calendar",
+          "label": "Date"
+        },
+        {
+          "value": "lucide:package",
+          "label": "Package"
+        }
+      ],
+      "default": "mdi:printer-3d",
+      "allowCustom": true,
+      "group": "Stat 2",
+      "help": "Any set:name icon, or empty for none"
+    },
+    {
+      "id": "label2",
+      "label": "Label 2",
+      "type": "text",
+      "default": "BED",
+      "maxLength": 12,
+      "group": "Stat 2"
+    },
+    {
+      "id": "value2",
+      "label": "Value 2",
+      "type": "text",
+      "default": "60 °C",
+      "maxLength": 16,
+      "group": "Stat 2"
+    }
+  ],
+  "zones": [
+    {
+      "id": "left",
+      "x": 0,
+      "y": 0,
+      "w": "50%",
+      "bottom": 0,
+      "padding": [
+        0,
+        12,
+        0,
+        0
+      ],
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center"
+      }
+    },
+    {
+      "id": "sep",
+      "x": "50%",
+      "w": 2,
+      "y": 4,
+      "bottom": 4
+    },
+    {
+      "id": "right",
+      "right": 0,
+      "y": 0,
+      "w": "50%",
+      "bottom": 0,
+      "padding": [
+        0,
+        0,
+        0,
+        14
+      ],
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "icon1",
+      "type": "icon",
+      "zone": "left",
+      "icon": "{icon1}",
+      "w": 40,
+      "h": 40,
+      "strokeWidth": 2.25,
+      "visibleIf": "icon1"
+    },
+    {
+      "id": "stat1",
+      "type": "group",
+      "zone": "left",
+      "grow": 1,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "label1",
+          "type": "text",
+          "text": "{label1}",
+          "weight": 700,
+          "size": 18,
+          "transform": "upper",
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "h": 20,
+          "valign": "bottom"
+        },
+        {
+          "id": "value1",
+          "type": "text",
+          "text": "{value1}",
+          "weight": 800,
+          "size": 28,
+          "grow": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "top"
+        }
+      ]
+    },
+    {
+      "id": "sep",
+      "type": "rect",
+      "zone": "sep",
+      "fill": "black"
+    },
+    {
+      "id": "icon2",
+      "type": "icon",
+      "zone": "right",
+      "icon": "{icon2}",
+      "w": 40,
+      "h": 40,
+      "strokeWidth": 2.25,
+      "visibleIf": "icon2"
+    },
+    {
+      "id": "stat2",
+      "type": "group",
+      "zone": "right",
+      "grow": 1,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "label2",
+          "type": "text",
+          "text": "{label2}",
+          "weight": 700,
+          "size": 18,
+          "transform": "upper",
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "h": 20,
+          "valign": "bottom"
+        },
+        {
+          "id": "value2",
+          "type": "text",
+          "text": "{value2}",
+          "weight": 800,
+          "size": 28,
+          "grow": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "top"
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "icon1": "mdi:printer-3d-nozzle-heat",
+        "label1": "NOZZLE",
+        "value1": "210 °C",
+        "icon2": "mdi:printer-3d",
+        "label2": "BED",
+        "value2": "60 °C"
+      }
+    },
+    {
+      "name": "Min / max",
+      "values": {
+        "icon1": "lucide:snowflake",
+        "label1": "MIN",
+        "value1": "-18 °C",
+        "icon2": "lucide:thermometer",
+        "label2": "MAX",
+        "value2": "4 °C"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "icon1": "lucide:zap",
+        "label1": "Input voltage",
+        "value1": "100-240 V AC",
+        "icon2": "lucide:droplet",
+        "label2": "Flow rate",
+        "value2": "12.5 litres/min"
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+/* Pickers showcase on #/ui. Tokens only. */
+.panelFrame {
+  height: 600px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.loading {
+  margin: auto;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* Drag-in demo */
+.dragDemo {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: var(--sp-6);
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .dragDemo { grid-template-columns: 1fr; }
+}
+.tray {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+.trayItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: grab;
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.trayItem:hover { border-color: var(--line-strong); box-shadow: var(--shadow-1); }
+.trayItem:active { cursor: grabbing; transform: scale(0.98); }
+.trayItem:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.trayThumb { width: 100%; }
+.trayName { font-size: var(--text-sm); font-weight: 600; }
+.trayMeta { font-size: var(--text-xs); color: var(--ink-3); }
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.dropLabel {
+  position: relative;
+  max-width: 576px;
+  width: 100%;
+  border-radius: var(--r-sm);
+  outline: 2px dashed transparent;
+  outline-offset: 6px;
+  transition: outline-color var(--dur-1) var(--ease-out);
+}
+.dropLabel[data-over] { outline-color: var(--accent); }
+.dropHint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+.stageBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 576px;
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+/* Printer chips */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+.chipCell {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+.chipCell figcaption {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trayItem, .dropLabel { transition: none; }
+}

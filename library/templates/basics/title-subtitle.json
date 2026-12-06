@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "basics/title-subtitle",
+  "name": "Title & Subtitle",
+  "description": "A big title over a smaller subtitle",
+  "tags": ["basic", "title", "general", "quick", "text", "heading", "simple"],
+  "category": "basics",
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50", "supports": ["40x60"],
+    "margin": 12
+  },
+  "layout": "layouts/full",
+  "fields": [
+    {
+      "id": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Cables",
+      "placeholder": "Cables",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "subtitle",
+      "label": "Subtitle",
+      "type": "text",
+      "default": "USB-C and chargers",
+      "placeholder": "USB-C and chargers",
+      "maxLength": 60
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
+      "children": [
+        {
+          "id": "title",
+          "type": "text",
+          "text": "{title}",
+          "weight": 800,
+          "size": 120,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 150,
+          "maxLines": 2,
+          "wrap": true,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 3
+        },
+        {
+          "id": "subtitle",
+          "type": "text",
+          "text": "{subtitle}",
+          "weight": 600,
+          "size": 32,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "align": "center",
+          "hideIfEmpty": true,
+          "grow": 1
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "title": "Cables",
+        "subtitle": "USB-C and chargers"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "title": "Christmas decorations",
+        "subtitle": "Lights, baubles, the tree stand and spare fuses"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "title": "Misc",
+        "subtitle": ""
+      }
+    }
+  ]
+}

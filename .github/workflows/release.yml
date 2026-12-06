@@ -1,0 +1,187 @@
+# Builds PrintR releases: Windows NSIS installer + signed Android APK + SHA256SUMS, attached to a GitHub release.
+# Trigger: push a tag vX.Y.Z, or run it by hand (Actions → release → Run workflow) with a version.
+# Local equivalent: tools/release/release.ps1.
+#
+# Secrets (Android signing): ANDROID_KEYSTORE_B64 (base64 of the .jks), ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS,
+# ANDROID_KEY_PASSWORD.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version without the v, e.g. 0.1.0 (tag v<version> is created on this commit if missing)'
+        required: true
+      draft:
+        description: 'Create the release as a draft'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+  PNPM_VERSION: '11'
+  VERSION: ${{ inputs.version || github.ref_name }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - id: v
+        shell: bash
+        run: |
+          v="${VERSION#v}"
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::bad version '$VERSION' (want X.Y.Z or vX.Y.Z)"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            app/core/pnpm-lock.yaml
+            app/web/pnpm-lock.yaml
+            app/desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/desktop/src-tauri -> target
+      - name: Set version
+        run: node tools/release/set-version.mjs ${{ needs.version.outputs.version }}
+      - name: Install
+        shell: bash
+        run: for d in app/core app/web app/desktop; do pnpm -C "$d" install --frozen-lockfile; done
+      - name: Build installer
+        run: pnpm -C app/desktop tauri build --bundles nsis
+      - name: Collect
+        shell: bash
+        run: |
+          v=${{ needs.version.outputs.version }}
+          mkdir -p dist-release
+          cp app/desktop/src-tauri/target/release/bundle/nsis/*_${v}_*-setup.exe "dist-release/PrintR-${v}-windows-x64-setup.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist-release/*
+          if-no-files-found: error
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            app/core/pnpm-lock.yaml
+            app/web/pnpm-lock.yaml
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-36 build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Set version
+        run: node tools/release/set-version.mjs ${{ needs.version.outputs.version }}
+      - name: Install
+        run: for d in app/core app/web; do pnpm -C "$d" install --frozen-lockfile; done
+      - name: Web build + Capacitor sync
+        working-directory: app/web
+        run: |
+          pnpm exec vite build --outDir android/web-dist --emptyOutDir
+          printf '{"commit":"%s","builtAt":"%s"}\n' "${GITHUB_SHA::7}" "$(date -u +%FT%T)" > android/web-dist/build-info.json
+          pnpm exec cap sync android
+      - name: Keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          [ -n "$ANDROID_KEYSTORE_B64" ] || { echo "::error::secret ANDROID_KEYSTORE_B64 is not set"; exit 1; }
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Gradle assembleRelease (signed)
+        working-directory: app/web/android
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --console=plain \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS"
+      - name: Verify + collect
+        run: |
+          v=${{ needs.version.outputs.version }}
+          apk=app/web/android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | head -3
+          mkdir -p dist-release && cp "$apk" "dist-release/PrintR-${v}-android.apk"
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist-release/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, windows, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist-release
+        run: sha256sum PrintR-* > SHA256SUMS && cat SHA256SUMS
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DRAFT: ${{ github.event_name == 'workflow_dispatch' && inputs.draft }}
+        run: |
+          v=${{ needs.version.outputs.version }}
+          tag="v$v"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist-release/* --clobber
+          else
+            cat > notes.md <<NOTES
+          PrintR $v: label designer and printer app for the REEKON P1L thermal label printer.
+
+          - **Windows**: run \`PrintR-$v-windows-x64-setup.exe\`. It installs per user and adds Start-menu and desktop shortcuts. It prints over Bluetooth LE directly; no pairing needed.
+          - **Android** (7.0+): install \`PrintR-$v-android.apk\`. Allow "install unknown apps" for your browser or file manager the first time.
+          - Checksums are in \`SHA256SUMS\`.
+          NOTES
+            flags=()
+            [ "$DRAFT" = "true" ] && flags+=(--draft)
+            gh release create "$tag" dist-release/* --target "$GITHUB_SHA" --title "PrintR $v" --notes-file notes.md "${flags[@]}"
+          fi

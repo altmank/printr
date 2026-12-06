@@ -1,0 +1,46 @@
+/* Card grids. Cells are equal width; each card's stage has a fixed aspect, so wide, tall and square labels share rows. */
+
+.grid {
+  --card-min: var(--card-grid-min);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-min), 1fr));
+  gap: var(--sp-6) var(--sp-5);
+}
+.compact {
+  --card-min: var(--card-grid-min-sm);
+  gap: var(--sp-5) var(--sp-4);
+}
+.cell {
+  min-width: 0;
+}
+
+/* One scrolling line, snapping per card, bleeding to the screen edge. */
+.row {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--row-card, var(--card-shelf-w));
+  gap: var(--sp-3);
+  margin: 0 calc(-1 * var(--page-pad, var(--sp-4)));
+  padding: var(--sp-1) var(--page-pad, var(--sp-4)) var(--sp-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--page-pad, var(--sp-4));
+  scrollbar-width: none;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+.row > .cell {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 720px) {
+  .row {
+    --row-card: var(--card-shelf-w-sm);
+  }
+  .grid {
+    --card-min: var(--card-grid-min-xs);
+    gap: var(--sp-5) var(--sp-3);
+  }
+}

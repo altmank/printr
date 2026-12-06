@@ -1,0 +1,3 @@
+# Temporary subagent test harnesses (never commit)
+_harness*
+__harness/

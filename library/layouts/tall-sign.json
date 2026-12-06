@@ -1,0 +1,45 @@
+{
+  "$schema": "../../app/core/schema/p1l-layout-1.schema.json",
+  "schema": "p1l-layout/1",
+  "id": "layouts/tall-sign",
+  "name": "Tall: sign",
+  "description": "50×80 portrait sign: band, pictogram, message, footer.",
+  "media": {
+    "size": "50x80",
+    "supports": "any"
+  },
+  "zones": [
+    {
+      "id": "band",
+      "name": "Band",
+      "x": 0,
+      "y": 8,
+      "right": 0,
+      "h": 88
+    },
+    {
+      "id": "icon",
+      "name": "Icon",
+      "x": 12,
+      "y": 108,
+      "right": 12,
+      "h": "37%"
+    },
+    {
+      "id": "message",
+      "name": "Message",
+      "x": 12,
+      "y": "56%",
+      "right": 12,
+      "bottom": 84
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "x": 12,
+      "right": 12,
+      "h": 64,
+      "bottom": 12
+    }
+  ]
+}

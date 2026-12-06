@@ -1,0 +1,178 @@
+{
+ "schema": "p1l-template/1",
+ "id": "overflow",
+ "name": "Text overflow in every fit mode",
+ "description": "Each box is one fit mode (none, wrap, shrink, fill, grow, ellipsis) with the same text. Text must stay inside its box, never slice a line, and keep its start visible.",
+ "media": {
+  "size": "30x50",
+  "margin": 8
+ },
+ "fields": [
+  {
+   "id": "t",
+   "label": "Text",
+   "type": "multiline"
+  }
+ ],
+ "elements": [
+  {
+   "id": "none-box",
+   "type": "rect",
+   "x": 0,
+   "y": 0,
+   "w": 120,
+   "h": 108,
+   "stroke": 1
+  },
+  {
+   "id": "none",
+   "type": "text",
+   "x": 0,
+   "y": 0,
+   "w": 120,
+   "h": 108,
+   "text": "{t}",
+   "size": 28,
+   "padding": 3
+  },
+  {
+   "id": "wrap-box",
+   "type": "rect",
+   "x": 124,
+   "y": 0,
+   "w": 120,
+   "h": 108,
+   "stroke": 1
+  },
+  {
+   "id": "wrap",
+   "type": "text",
+   "x": 124,
+   "y": 0,
+   "w": 120,
+   "h": 108,
+   "text": "{t}",
+   "size": 28,
+   "padding": 3,
+   "wrap": true
+  },
+  {
+   "id": "shrink-box",
+   "type": "rect",
+   "x": 248,
+   "y": 0,
+   "w": 120,
+   "h": 108,
+   "stroke": 1
+  },
+  {
+   "id": "shrink",
+   "type": "text",
+   "x": 248,
+   "y": 0,
+   "w": 120,
+   "h": 108,
+   "text": "{t}",
+   "size": 28,
+   "padding": 3,
+   "fit": "shrink",
+   "wrap": true,
+   "minSize": 10
+  },
+  {
+   "id": "fill-box",
+   "type": "rect",
+   "x": 0,
+   "y": 116,
+   "w": 120,
+   "h": 108,
+   "stroke": 1
+  },
+  {
+   "id": "fill",
+   "type": "text",
+   "x": 0,
+   "y": 116,
+   "w": 120,
+   "h": 108,
+   "text": "{t}",
+   "size": 28,
+   "padding": 3,
+   "fit": "fill",
+   "wrap": true,
+   "minSize": 10
+  },
+  {
+   "id": "grow-box",
+   "type": "rect",
+   "x": 124,
+   "y": 116,
+   "w": 120,
+   "h": 108,
+   "stroke": 1
+  },
+  {
+   "id": "grow",
+   "type": "text",
+   "x": 124,
+   "y": 116,
+   "w": 120,
+   "h": 108,
+   "text": "{t}",
+   "size": 28,
+   "padding": 3,
+   "fit": "grow"
+  },
+  {
+   "id": "ellipsis-box",
+   "type": "rect",
+   "x": 248,
+   "y": 116,
+   "w": 120,
+   "h": 108,
+   "stroke": 1
+  },
+  {
+   "id": "ellipsis",
+   "type": "text",
+   "x": 248,
+   "y": 116,
+   "w": 120,
+   "h": 108,
+   "text": "{t}",
+   "size": 28,
+   "padding": 3,
+   "wrap": true,
+   "ellipsis": true,
+   "maxLines": 2,
+   "fit": "shrink",
+   "minSize": 16
+  }
+ ],
+ "samples": [
+  {
+   "name": "Long paragraph",
+   "values": {
+    "t": "Spare fuses, cable ties and the wall plugs for the garage shelves, sorted by size and kept dry"
+   }
+  },
+  {
+   "name": "Many lines",
+   "values": {
+    "t": "Bolts\nNuts\nWashers\nScrews\nHinges\nBrackets\nSprings\nRivets\nPins"
+   }
+  },
+  {
+   "name": "Unbreakable word",
+   "values": {
+    "t": "Donaudampfschifffahrtsgesellschaft"
+   }
+  },
+  {
+   "name": "Empty",
+   "values": {
+    "t": ""
+   }
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "signs/warning-banner",
+  "name": "Warning Banner",
+  "description": "A signal word between two warning triangles, on a solid black band or in a hatched frame.",
+  "tags": ["warning", "safety", "signal", "band", "hazard"],
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "size": { "w": 384, "h": 56 },
+  "minSize": { "w": 200, "h": 40 },
+  "stretch": "both",
+  "params": [
+    { "id": "signal", "label": "Signal word", "type": "choice", "options": ["WARNING", "CAUTION", "DANGER", "NOTICE"], "allowCustom": true, "default": "CAUTION", "required": true },
+    { "id": "style", "label": "Style", "type": "choice", "options": [{ "value": "solid", "label": "Solid band" }, { "value": "hatch", "label": "Hatched frame" }], "default": "solid" }
+  ],
+  "zones": [
+    { "id": "band", "x": 0, "y": 0, "right": 0, "bottom": 0 },
+    { "id": "content", "x": 12, "y": 0, "right": 12, "bottom": 0, "stack": { "direction": "row", "gap": 12, "align": "stretch" } },
+    { "id": "hatch_left", "x": 0, "w": 56, "y": 0, "bottom": 0 },
+    { "id": "hatch_right", "right": 0, "w": 56, "y": 0, "bottom": 0 },
+    { "id": "inner", "x": 56, "right": 56, "y": 0, "bottom": 0, "padding": [0, 8], "stack": { "direction": "row", "gap": 8, "align": "stretch" } }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "solid_bg", "type": "rect", "zone": "band", "fill": "black", "visibleIf": "style!=hatch" },
+    { "id": "solid_icon_left", "type": "icon", "zone": "content", "icon": "mdi:alert", "w": 40, "h": 40, "color": "white", "visibleIf": "style!=hatch" },
+    { "id": "solid_text", "type": "text", "zone": "content", "grow": 1, "text": "{signal}", "transform": "upper", "color": "white", "weight": 800, "size": 40, "letterSpacing": -0.5, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "visibleIf": "style!=hatch" },
+    { "id": "solid_icon_right", "type": "icon", "zone": "content", "icon": "mdi:alert", "w": 40, "h": 40, "color": "white", "visibleIf": "style!=hatch" },
+    { "id": "hatch_fill_left", "type": "rect", "zone": "hatch_left", "fill": { "pattern": "hatch", "width": 6, "gap": 6, "angle": 45 }, "visibleIf": "style=hatch" },
+    { "id": "hatch_fill_right", "type": "rect", "zone": "hatch_right", "fill": { "pattern": "hatch", "width": 6, "gap": 6, "angle": 45 }, "visibleIf": "style=hatch" },
+    { "id": "hatch_border", "type": "rect", "zone": "band", "fill": "none", "stroke": 4, "visibleIf": "style=hatch" },
+    { "id": "hatch_icon_left", "type": "icon", "zone": "inner", "icon": "mdi:alert", "w": 36, "h": 36, "visibleIf": "style=hatch" },
+    { "id": "hatch_text", "type": "text", "zone": "inner", "grow": 1, "text": "{signal}", "transform": "upper", "weight": 800, "size": 36, "letterSpacing": -0.5, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "visibleIf": "style=hatch" },
+    { "id": "hatch_icon_right", "type": "icon", "zone": "inner", "icon": "mdi:alert", "w": 36, "h": 36, "visibleIf": "style=hatch" }
+  ],
+  "samples": [
+    { "name": "Solid", "values": { "signal": "CAUTION", "style": "solid" } },
+    { "name": "Hatched", "values": { "signal": "WARNING", "style": "hatch" } },
+    { "name": "Long values", "values": { "signal": "AUTHORISED PERSONNEL ONLY", "style": "hatch" } }
+  ]
+}

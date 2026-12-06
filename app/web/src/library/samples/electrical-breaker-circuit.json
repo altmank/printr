@@ -1,0 +1,33 @@
+{
+  "schema": "p1l-template/1",
+  "id": "electrical/breaker-circuit",
+  "name": "Breaker Circuit",
+  "description": "Panel directory: a big circuit number in a badge, what it feeds, its rating and panel.",
+  "category": "electrical",
+  "tags": ["breaker", "circuit", "panel", "fuse", "electrical"],
+  "media": { "size": "30x50" },
+  "layout": "layouts/icon-left",
+  "zones": [
+    { "id": "icon", "w": 120 },
+    { "id": "text", "x": 140, "w": 232, "padding": 0, "stack": { "direction": "column", "gap": 8, "justify": "center" } }
+  ],
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "circuit", "type": "text", "label": "Circuit no.", "placeholder": "14", "required": true, "default": "14", "maxLength": 4 },
+    { "id": "load", "type": "text", "label": "What it feeds", "placeholder": "Kitchen sockets", "required": true, "default": "Kitchen sockets", "maxLength": 32 },
+    { "id": "amps", "type": "choice", "label": "Rating", "options": ["10 A", "16 A", "20 A", "32 A"], "default": "16 A", "allowCustom": true },
+    { "id": "panel", "type": "text", "label": "Panel", "placeholder": "DB-1", "default": "DB-1" }
+  ],
+  "elements": [
+    { "id": "badge", "name": "Badge frame", "type": "rect", "zone": "icon", "stroke": 6, "radius": 8, "fill": "none" },
+    { "id": "cct-kicker", "type": "text", "zone": "icon", "w": 120, "h": 18, "anchor": "top", "y": 20, "text": "CCT", "size": 18, "weight": 800, "letterSpacing": 2, "align": "center" },
+    { "id": "circuit", "name": "Circuit no.", "type": "text", "zone": "icon", "w": 104, "h": 112, "anchor": "center", "text": "{circuit}", "font": "archivo-black", "weight": 900, "size": 96, "fit": "shrink", "minSize": 32, "align": "center", "valign": "middle", "lineHeight": 1.0 },
+    { "id": "amps", "name": "Rating", "type": "text", "zone": "icon", "w": 120, "h": 24, "anchor": "bottom", "y": -20, "text": "{amps}", "size": 24, "weight": 800, "align": "center", "visibleIf": "amps" },
+    { "id": "load", "name": "What it feeds", "type": "text", "zone": "text", "h": 104, "text": "{load}", "font": "barlow-condensed", "size": 52, "weight": 700, "fit": "shrink", "minSize": 28, "wrap": true, "maxLines": 2, "valign": "middle", "lineHeight": 1.05 },
+    { "id": "rule", "type": "rect", "zone": "text", "h": 3, "fill": "black", "stroke": 0, "visibleIf": "panel" },
+    { "id": "panel", "name": "Panel", "type": "text", "zone": "text", "h": 21, "text": "PANEL {panel|upper}", "size": 18, "weight": 700, "letterSpacing": 1, "visibleIf": "panel" }
+  ],
+  "samples": [
+    { "name": "Garage", "values": { "circuit": "7", "load": "Garage sockets & EV charger", "amps": "32 A", "panel": "DB-2" } }
+  ]
+}

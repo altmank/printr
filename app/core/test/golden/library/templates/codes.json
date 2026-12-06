@@ -1,0 +1,13 @@
+{ "schema": "p1l-template/1", "id": "codes", "name": "Codes, icons and images",
+  "media": { "size": "30x50", "margin": 8 },
+  "fields": [ { "id": "url", "label": "Link", "type": "text", "default": "https://example.com/bins/G-03-B" } ],
+  "elements": [
+    { "id": "qr", "type": "qr", "x": 0, "y": 0, "w": 112, "h": 112, "data": "{url}", "ecc": "M" },
+    { "id": "dm", "type": "barcode", "format": "datamatrix", "x": 0, "y": 120, "w": 96, "h": 96, "data": "G-03-B" },
+    { "id": "ean", "type": "barcode", "format": "ean13", "x": 120, "y": 0, "w": 248, "h": 96, "data": "400638133393", "showText": true },
+    { "id": "c128", "type": "barcode", "format": "code128", "x": 120, "y": 104, "w": 248, "h": 56, "data": "PIPE-L-001", "showText": true },
+    { "id": "i1", "type": "icon", "icon": "lucide:package", "x": 120, "y": 168, "w": 56, "h": 56 },
+    { "id": "i2", "type": "icon", "icon": "mdi:fire", "x": 184, "y": 168, "w": 56, "h": 56, "invert": true, "radius": 8, "padding": 6 },
+    { "id": "img", "type": "image", "x": 248, "y": 168, "w": 120, "h": 56, "fit": "contain", "dither": "atkinson",
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='56'><defs><linearGradient id='g'><stop offset='0' stop-color='white'/><stop offset='1' stop-color='black'/></linearGradient></defs><rect width='120' height='56' fill='url(%23g)'/><circle cx='28' cy='28' r='20' fill='black'/></svg>" }
+  ] }

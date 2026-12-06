@@ -1,0 +1,45 @@
+{
+  "$schema": "../../app/core/schema/p1l-layout-1.schema.json",
+  "schema": "p1l-layout/1",
+  "id": "layouts/grid-2x2",
+  "name": "Grid 2×2",
+  "description": "Four equal cells.",
+  "media": {
+    "size": "30x50",
+    "supports": "any"
+  },
+  "zones": [
+    {
+      "id": "a",
+      "name": "Top left",
+      "x": 12,
+      "y": 12,
+      "w": "46%",
+      "h": "43%"
+    },
+    {
+      "id": "b",
+      "name": "Top right",
+      "right": 12,
+      "y": 12,
+      "w": "46%",
+      "h": "43%"
+    },
+    {
+      "id": "c",
+      "name": "Bottom left",
+      "x": 12,
+      "bottom": 12,
+      "w": "46%",
+      "h": "43%"
+    },
+    {
+      "id": "d",
+      "name": "Bottom right",
+      "right": 12,
+      "bottom": 12,
+      "w": "46%",
+      "h": "43%"
+    }
+  ]
+}

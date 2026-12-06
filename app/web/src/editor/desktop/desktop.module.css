@@ -1,0 +1,165 @@
+/* Desktop designer: top bar, rail, left panel, canvas, inspector. */
+
+.root {
+  display: grid;
+  grid-template-columns: var(--rail-w) var(--panel-w) minmax(0, 1fr) var(--inspector-w);
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    'top top top top'
+    'rail panel canvas inspector';
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+.panelClosed {
+  grid-template-columns: var(--rail-w) 0 minmax(0, 1fr) var(--inspector-w);
+}
+
+/* Top bar */
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: 0 var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.topLeft,
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.topRight {
+  flex: none;
+}
+.name {
+  flex: 0 1 auto;
+}
+.media {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.zoom {
+  min-width: 72px;
+  color: var(--ink-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.cluster {
+  display: flex;
+  gap: var(--sp-0_5);
+}
+.divider {
+  width: 1px;
+  height: var(--sp-5);
+  margin: 0 var(--sp-1);
+  background: var(--line);
+}
+.menuIconSpacer {
+  width: var(--icon);
+  flex: none;
+}
+
+/* Tool rail */
+.rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+.railFoot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  margin-top: auto;
+}
+
+/* Left panel */
+.panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  animation: panelIn var(--dur-3) var(--ease-out);
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+.tabs {
+  display: flex;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  position: relative;
+  height: var(--ctl-lg);
+  padding: 0 var(--sp-2);
+  border: none;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 550;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.tab:hover {
+  color: var(--ink);
+}
+.tab:active {
+  color: var(--ink);
+  background: var(--surface-3);
+}
+.tab[data-state='active'] {
+  color: var(--ink);
+}
+.tab[data-state='active']::after {
+  content: '';
+  position: absolute;
+  right: var(--sp-2);
+  bottom: -1px;
+  left: var(--sp-2);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.tabBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  outline: none;
+}
+
+/* Canvas and inspector */
+.canvas {
+  grid-area: canvas;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-sunken);
+}
+.inspector {
+  grid-area: inspector;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}

@@ -1,0 +1,280 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "shipping/handle-with-care",
+  "name": "Handle With Care",
+  "description": "Handling marks: fragile, this side up, keep dry",
+  "tags": ["shipping", "fragile", "handling", "box", "moving", "parcel", "carton", "glass"],
+  "category": "shipping",
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50", "supports": ["40x60"],
+    "margin": 12
+  },
+  "layout": "layouts/badge",
+  "zones": [
+    {
+      "id": "band",
+      "h": 48
+    },
+    {
+      "id": "name",
+      "y": 64,
+      "h": 164
+    }
+  ],
+  "fields": [
+    {
+      "id": "fragile",
+      "label": "Fragile",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "up",
+      "label": "This side up",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "dry",
+      "label": "Keep dry",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "note",
+      "label": "Note",
+      "type": "text",
+      "default": "",
+      "placeholder": "Glassware inside",
+      "maxLength": 32
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "band",
+      "type": "text",
+      "zone": "band",
+      "text": "HANDLE WITH CARE",
+      "weight": 800,
+      "size": 32,
+      "fit": "shrink",
+      "minSize": 24,
+      "align": "center",
+      "valign": "middle",
+      "letterSpacing": 1,
+      "invert": true
+    },
+    {
+      "id": "body",
+      "type": "group",
+      "zone": "name",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
+      "children": [
+        {
+          "id": "marks",
+          "type": "group",
+          "h": 116,
+          "stack": {
+            "direction": "row",
+            "gap": 0,
+            "align": "start",
+            "justify": "space-evenly"
+          },
+          "children": [
+            {
+              "id": "mark_fragile",
+              "type": "group",
+              "w": 112,
+              "h": 116,
+              "visibleIf": "fragile",
+              "stack": {
+                "direction": "column",
+                "gap": 8,
+                "align": "center"
+              },
+              "children": [
+                {
+                  "id": "icon_fragile",
+                  "type": "icon",
+                  "w": 64,
+                  "h": 64,
+                  "icon": "mdi:glass-fragile"
+                },
+                {
+                  "id": "word_fragile",
+                  "type": "text",
+                  "w": 112,
+                  "h": 44,
+                  "text": "FRAGILE",
+                  "weight": 800,
+                  "size": 22,
+                  "fit": "shrink",
+                  "minSize": 16,
+                  "wrap": true,
+                  "maxLines": 2,
+                  "lineHeight": 1.05,
+                  "align": "center",
+                  "valign": "top"
+                }
+              ]
+            },
+            {
+              "id": "mark_up",
+              "type": "group",
+              "w": 112,
+              "h": 116,
+              "visibleIf": "up",
+              "stack": {
+                "direction": "column",
+                "gap": 8,
+                "align": "center"
+              },
+              "children": [
+                {
+                  "id": "arrows",
+                  "type": "group",
+                  "w": 96,
+                  "h": 64,
+                  "stack": {
+                    "direction": "row",
+                    "gap": 0,
+                    "align": "center",
+                    "justify": "center"
+                  },
+                  "children": [
+                    {
+                      "id": "arrow_1",
+                      "type": "icon",
+                      "w": 48,
+                      "h": 64,
+                      "icon": "mdi:arrow-up-bold"
+                    },
+                    {
+                      "id": "arrow_2",
+                      "type": "icon",
+                      "w": 48,
+                      "h": 64,
+                      "icon": "mdi:arrow-up-bold"
+                    }
+                  ]
+                },
+                {
+                  "id": "word_up",
+                  "type": "text",
+                  "w": 112,
+                  "h": 44,
+                  "text": "THIS SIDE UP",
+                  "weight": 800,
+                  "size": 22,
+                  "fit": "shrink",
+                  "minSize": 16,
+                  "wrap": true,
+                  "maxLines": 2,
+                  "lineHeight": 1.05,
+                  "align": "center",
+                  "valign": "top"
+                }
+              ]
+            },
+            {
+              "id": "mark_dry",
+              "type": "group",
+              "w": 112,
+              "h": 116,
+              "visibleIf": "dry",
+              "stack": {
+                "direction": "column",
+                "gap": 8,
+                "align": "center"
+              },
+              "children": [
+                {
+                  "id": "icon_dry",
+                  "type": "icon",
+                  "w": 64,
+                  "h": 64,
+                  "icon": "mdi:umbrella"
+                },
+                {
+                  "id": "word_dry",
+                  "type": "text",
+                  "w": 112,
+                  "h": 44,
+                  "text": "KEEP DRY",
+                  "weight": 800,
+                  "size": 22,
+                  "fit": "shrink",
+                  "minSize": 16,
+                  "wrap": true,
+                  "maxLines": 2,
+                  "lineHeight": 1.05,
+                  "align": "center",
+                  "valign": "top"
+                }
+              ]
+            }
+          ],
+          "visibleIf": "fragile|up|dry"
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "h": 32,
+          "text": "{note}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "hideIfEmpty": true
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "fragile": true,
+        "up": true,
+        "dry": false,
+        "note": ""
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "fragile": true,
+        "up": true,
+        "dry": true,
+        "note": "Grandma's china, packed in paper"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "fragile": true,
+        "up": false,
+        "dry": false,
+        "note": ""
+      }
+    }
+  ]
+}

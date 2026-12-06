@@ -1,0 +1,39 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "safety/contact-in-emergency",
+  "name": "Emergency Contact",
+  "description": "Who to call in an emergency, for machines and rooms",
+  "tags": ["safety", "emergency", "contact", "phone", "machine", "ice"],
+  "category": "safety",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/header-body",
+  "zones": [
+    { "id": "header", "x": 0, "y": 8, "right": 0, "h": 40 },
+    { "id": "body", "y": 56, "h": 172 }
+  ],
+  "fields": [
+    { "id": "phone", "label": "Phone", "type": "text", "default": "555-0100", "placeholder": "555-0100", "required": true, "maxLength": 20 },
+    { "id": "name", "label": "Name", "type": "text", "default": "Jane Doe", "placeholder": "Jane Doe", "required": true, "maxLength": 32 },
+    { "id": "role", "label": "Role", "type": "text", "default": "Workshop supervisor", "placeholder": "Workshop supervisor", "maxLength": 40 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "band", "type": "text", "zone": "header", "text": "IN AN EMERGENCY CALL", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "align": "left", "valign": "middle", "invert": true, "padding": [0, 12] },
+    {
+      "id": "body", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "name", "type": "text", "h": 48, "text": "{name}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 20, "maxLines": 1, "ellipsis": true, "valign": "middle" },
+        { "id": "role", "type": "text", "h": 28, "text": "{role}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "valign": "middle", "hideIfEmpty": true },
+        { "id": "phone", "type": "text", "h": 72, "text": "{phone}", "weight": 800, "size": 72, "fit": "fill", "minSize": 28, "maxSize": 72, "maxLines": 1, "letterSpacing": -1, "valign": "middle" }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "phone": "555-0100", "name": "Jane Doe", "role": "Workshop supervisor" } },
+    { "name": "Long values", "values": { "phone": "555-0199 ext. 2040", "name": "Dr. John Doe-Clarke", "role": "Facilities manager (out of hours)" } },
+    { "name": "Minimal", "values": { "phone": "999", "name": "Front desk", "role": "" } }
+  ]
+}

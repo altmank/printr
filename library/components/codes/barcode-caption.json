@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "codes/barcode-caption",
+  "name": "Barcode + Caption",
+  "description": "A Code 128 barcode with its human-readable text in mono below (or custom text).",
+  "tags": [
+    "barcode",
+    "code128",
+    "sku",
+    "caption"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 360,
+    "h": 80
+  },
+  "minSize": {
+    "w": 160,
+    "h": 72
+  },
+  "stretch": "x",
+  "params": [
+    {
+      "id": "data",
+      "label": "Barcode data",
+      "type": "text",
+      "default": "SKU-10427",
+      "placeholder": "SKU-10427",
+      "required": true,
+      "maxLength": 24
+    },
+    {
+      "id": "text",
+      "label": "Caption",
+      "type": "text",
+      "default": "",
+      "placeholder": "Defaults to the data",
+      "maxLength": 32,
+      "help": "Leave empty to print the data"
+    }
+  ],
+  "zones": [
+    {
+      "id": "box",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "bars",
+      "type": "barcode",
+      "zone": "box",
+      "grow": 1,
+      "format": "code128",
+      "data": "{data}",
+      "showText": false,
+      "quietZone": 4
+    },
+    {
+      "id": "caption_text",
+      "type": "text",
+      "zone": "box",
+      "text": "{text}",
+      "weight": 700,
+      "size": 20,
+      "visibleIf": "text",
+      "font": "jetbrains-mono",
+      "h": 24,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle",
+      "letterSpacing": 1
+    },
+    {
+      "id": "caption_data",
+      "type": "text",
+      "zone": "box",
+      "text": "{data}",
+      "weight": 700,
+      "size": 20,
+      "visibleIf": "!text",
+      "font": "jetbrains-mono",
+      "h": 24,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle",
+      "letterSpacing": 1
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "data": "SKU-10427",
+        "text": ""
+      }
+    },
+    {
+      "name": "Custom caption",
+      "values": {
+        "data": "4006381333931",
+        "text": "PENCIL HB x12"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "data": "WS-2026-000147-B",
+        "text": "Workshop drill, cordless 18 V"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "renovation/behind-this-wall",
+  "name": "Behind This Wall",
+  "description": "Warns of cables or pipes in a wall, with their route and the date",
+  "tags": ["renovation", "wall", "cables", "pipes", "wiring", "do not drill", "plastering", "warning", "hidden"],
+  "category": "renovation",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "zones": [
+    { "id": "frame", "name": "Frame", "x": 8, "y": 8, "right": 8, "bottom": 8 },
+    { "id": "body", "x": 24, "y": 20, "right": 24, "bottom": 20 }
+  ],
+  "fields": [
+    { "id": "what", "label": "In the wall", "type": "choice", "default": "cables", "required": true, "options": [{ "value": "cables", "label": "Cables" }, { "value": "pipes", "label": "Pipes" }, { "value": "both", "label": "Cables and pipes" }] },
+    { "id": "note", "label": "Route", "type": "text", "default": "Vertical 300 mm left of socket", "placeholder": "Vertical 300 mm left of socket", "maxLength": 64 },
+    { "id": "date", "label": "Date", "type": "date", "default": "today" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "frame", "type": "rect", "zone": "frame", "fill": "none", "stroke": 6, "radius": 0 },
+    {
+      "id": "main", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "start" },
+      "children": [
+        {
+          "id": "head", "type": "group", "grow": 1,
+          "stack": { "direction": "row", "gap": 12, "align": "center", "justify": "start" },
+          "children": [
+            { "id": "icon", "type": "icon", "w": 80, "h": 80, "icon": "{what|map:cables=mdi:flash-triangle;pipes=mdi:pipe;*=mdi:alert}" },
+            { "id": "signal", "type": "text", "grow": 1, "text": "{what|map:cables=CABLES\nIN WALL;pipes=PIPES\nIN WALL;*=CABLES &\nPIPES\nIN WALL}", "font": "archivo-black", "weight": 900, "size": 56, "fit": "fill", "minSize": 24, "maxSize": 64, "maxLines": 3, "wrap": true, "lineHeight": 1.0, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" }
+          ]
+        },
+        { "id": "rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "note|date" },
+        { "id": "note", "type": "text", "text": "{note}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 20, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "left", "valign": "middle", "textBox": "em" },
+        { "id": "date", "type": "text", "h": 20, "text": "MARKED {date|D MMM YYYY|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "left", "valign": "middle", "visibleIf": "date" }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "what": "cables", "note": "Vertical 300 mm left of socket", "date": "2026-12-05" } },
+    { "name": "Long values", "values": { "what": "both", "note": "Up to ceiling 150 mm right of door frame, then to the light", "date": "2026-11-21" } },
+    { "name": "Minimal", "values": { "what": "pipes", "note": "", "date": "" } }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "assets/inspection-tag",
+  "name": "Inspection Tag",
+  "description": "Inspected and next-due tag with PASS or FAIL",
+  "tags": ["inspection", "safety", "date", "pat", "maintenance", "pat test", "ladder", "extinguisher", "service"],
+  "category": "assets",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/header-body-footer",
+  "fields": [
+    { "id": "item", "label": "Item", "type": "text", "default": "Step ladder 2.4 m", "placeholder": "Step ladder 2.4 m", "required": true, "maxLength": 40 },
+    { "id": "inspected", "label": "Inspected", "type": "date", "default": "today", "required": true },
+    { "id": "next_due", "label": "Next due", "type": "date", "help": "Leave empty for 12 months after inspection" },
+    { "id": "result", "label": "Result", "type": "choice", "options": ["PASS", "FAIL"], "default": "PASS", "required": true },
+    { "id": "by", "label": "Inspected by", "type": "text", "default": "", "placeholder": "JM", "maxLength": 12 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "head", "type": "group", "zone": "header",
+      "stack": { "direction": "row", "gap": 12, "align": "center" },
+      "children": [
+        { "id": "item", "type": "text", "h": 48, "grow": 1, "text": "{item}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.1, "valign": "middle" },
+        { "id": "result", "type": "text", "w": 96, "h": 40, "text": "{result|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "center", "valign": "middle", "letterSpacing": 1, "invert": true, "radius": "pill", "padding": [0, 12] }
+      ]
+    },
+    { "id": "head_rule", "type": "rect", "zone": "header", "anchor": "bottom", "w": 360, "h": 3, "y": 8, "fill": "black" },
+    {
+      "id": "due", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "due_kicker", "type": "text", "h": 20, "text": "NEXT DUE", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15 },
+        { "id": "due_set", "type": "text", "h": 72, "visibleIf": "next_due", "text": "{next_due|D MMM YYYY|upper}", "weight": 800, "size": 72, "fit": "fill", "minSize": 32, "maxSize": 72, "maxLines": 1, "letterSpacing": -1, "valign": "middle" },
+        { "id": "due_auto", "type": "text", "h": 72, "visibleIf": "!next_due", "text": "{inspected|add:12m|D MMM YYYY|upper}", "weight": 800, "size": 72, "fit": "fill", "minSize": 32, "maxSize": 72, "maxLines": 1, "letterSpacing": -1, "valign": "middle" }
+      ]
+    },
+    { "id": "foot_rule", "type": "rect", "zone": "footer", "anchor": "top", "w": 360, "h": 2, "fill": "black" },
+    { "id": "inspected", "type": "text", "zone": "footer", "anchor": "bottom-left", "w": 212, "h": 28, "text": "INSPECTED {inspected|D MMM YY|upper}", "weight": 700, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "valign": "bottom" },
+    { "id": "by", "type": "text", "zone": "footer", "anchor": "bottom-right", "w": 140, "h": 28, "text": "{by|upper|pre:BY }", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "right", "valign": "bottom" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "item": "Step ladder 2.4 m", "inspected": "2026-12-05", "next_due": "", "result": "PASS", "by": "JM" } },
+    { "name": "Long values", "values": { "item": "CO2 fire extinguisher, 2 kg (kitchen)", "inspected": "2026-12-05", "next_due": "2027-09-30", "result": "FAIL", "by": "A. Rahman" } },
+    { "name": "Minimal", "values": { "item": "Kettle", "inspected": "2026-12-05", "next_due": "", "result": "PASS", "by": "" } }
+  ]
+}

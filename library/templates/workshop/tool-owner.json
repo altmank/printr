@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "workshop/tool-owner",
+  "name": "Tool Owner Tag",
+  "description": "Property-of tag for tools, with a QR that calls you",
+  "tags": ["workshop", "tool", "owner", "property", "loan", "qr", "name", "phone", "ownership"],
+  "category": "workshop",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/qr-right",
+  "zones": [
+    { "id": "wide", "name": "Wide (no phone)", "x": 12, "y": 12, "right": 12, "bottom": 12 }
+  ],
+  "fields": [
+    { "id": "owner", "label": "Owner", "type": "text", "default": "Jane Doe", "placeholder": "Jane Doe", "required": true, "maxLength": 28 },
+    { "id": "phone", "label": "Phone", "type": "text", "default": "555-0100", "placeholder": "555-0100", "help": "The QR code calls this number", "maxLength": 18 },
+    { "id": "tool", "label": "Tool", "type": "text", "default": "Makita DHP482", "placeholder": "Makita DHP482", "maxLength": 28 },
+    { "id": "id", "label": "Tool no.", "type": "text", "default": "T-014", "placeholder": "T-014", "maxLength": 10 }
+  ],
+  "defaults": { "font": "barlow-condensed" },
+  "elements": [
+    {
+      "id": "card", "type": "group", "zone": "main", "visibleIf": "phone|id",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "kicker", "type": "text", "text": "PROPERTY OF", "font": "barlow-condensed", "weight": 700, "size": 18, "letterSpacing": 1, "align": "left" },
+        { "id": "owner", "type": "text", "text": "{owner}", "font": "barlow-condensed", "weight": 800, "size": 72, "fit": "fill", "minSize": 28, "maxSize": 72, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap", "grow": 1 },
+        { "id": "phone", "type": "text", "text": "{phone}", "font": "barlow-condensed", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true },
+        { "id": "tool", "type": "text", "text": "{tool}", "font": "barlow-condensed", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+      ]
+    },
+    {
+      "id": "side", "type": "group", "zone": "side", "visibleIf": "phone|id",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "qr_tel", "type": "qr", "visibleIf": "phone", "h": 128, "data": "tel:{phone}", "ecc": "M", "quietZone": 1 },
+        { "id": "qr_id", "type": "qr", "visibleIf": "!phone&id", "h": 128, "data": "{id}", "ecc": "M", "quietZone": 1 },
+        { "id": "caption", "type": "text", "text": "{id}", "font": "jetbrains-mono", "weight": 700, "size": 18, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true }
+      ]
+    },
+    {
+      "id": "card_wide", "type": "group", "zone": "wide", "visibleIf": "!phone&!id",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "kicker_w", "type": "text", "text": "PROPERTY OF", "font": "barlow-condensed", "weight": 700, "size": 18, "letterSpacing": 1, "align": "left" },
+        { "id": "owner_w", "type": "text", "h": 128, "text": "{owner}", "font": "barlow-condensed", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
+        { "id": "tool_w", "type": "text", "text": "{tool}", "font": "barlow-condensed", "weight": 600, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "owner": "Jane Doe", "phone": "555-0100", "tool": "Makita DHP482", "id": "T-014" } },
+    { "name": "Long values", "values": { "owner": "J. Doe Plumbing & Heating", "phone": "555-0123 ext. 12", "tool": "Milwaukee M18 press tool kit", "id": "ROP-0147" } },
+    { "name": "Minimal", "values": { "owner": "John Doe", "phone": "", "tool": "", "id": "" } }
+  ]
+}

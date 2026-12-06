@@ -1,0 +1,37 @@
+{
+  "$schema": "../../app/core/schema/p1l-layout-1.schema.json",
+  "schema": "p1l-layout/1",
+  "id": "layouts/badge",
+  "name": "Badge",
+  "description": "A full-width band, a big name, and a footer line.",
+  "media": {
+    "size": "30x50",
+    "supports": "any"
+  },
+  "zones": [
+    {
+      "id": "band",
+      "name": "Band",
+      "x": 0,
+      "y": 8,
+      "right": 0,
+      "h": 52
+    },
+    {
+      "id": "name",
+      "name": "Name",
+      "x": 12,
+      "y": 68,
+      "right": 12,
+      "bottom": 60
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "x": 12,
+      "right": 12,
+      "h": 40,
+      "bottom": 12
+    }
+  ]
+}

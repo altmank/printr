@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "signs/hazard-stripes",
+  "name": "Hazard Stripes",
+  "description": "A diagonal-stripe edge band; its height is the instance height, with narrow or wide stripes slanting either way.",
+  "tags": ["hazard", "stripes", "hatch", "edge", "safety"],
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "size": { "w": 384, "h": 24 },
+  "minSize": { "w": 48, "h": 12 },
+  "stretch": "both",
+  "params": [
+    { "id": "stripe", "label": "Stripes", "type": "choice", "options": [{ "value": "narrow", "label": "Narrow (8)" }, { "value": "wide", "label": "Wide (12)" }], "default": "narrow" },
+    { "id": "slant", "label": "Slant", "type": "choice", "options": [{ "value": "standard", "label": "Standard (45°)" }, { "value": "reversed", "label": "Reversed (−45°)" }], "default": "standard" }
+  ],
+  "zones": [
+    { "id": "band", "x": 0, "y": 0, "right": 0, "bottom": 0 }
+  ],
+  "elements": [
+    { "id": "narrow_right", "type": "rect", "zone": "band", "fill": { "pattern": "hatch", "width": 8, "gap": 8, "angle": 45 }, "visibleIf": "stripe!=wide&slant!=reversed" },
+    { "id": "narrow_left", "type": "rect", "zone": "band", "fill": { "pattern": "hatch", "width": 8, "gap": 8, "angle": -45 }, "visibleIf": "stripe!=wide&slant=reversed" },
+    { "id": "wide_right", "type": "rect", "zone": "band", "fill": { "pattern": "hatch", "width": 12, "gap": 12, "angle": 45 }, "visibleIf": "stripe=wide&slant!=reversed" },
+    { "id": "wide_left", "type": "rect", "zone": "band", "fill": { "pattern": "hatch", "width": 12, "gap": 12, "angle": -45 }, "visibleIf": "stripe=wide&slant=reversed" }
+  ],
+  "samples": [
+    { "name": "Narrow", "values": { "stripe": "narrow", "slant": "standard" } },
+    { "name": "Wide, reversed", "values": { "stripe": "wide", "slant": "reversed" } }
+  ]
+}

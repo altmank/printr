@@ -1,0 +1,11 @@
+{
+  "schema": "p1l-layout/1",
+  "id": "layouts/icon-left",
+  "name": "Icon left",
+  "description": "An icon or badge column at the left, text at the right.",
+  "media": { "size": "30x50" },
+  "zones": [
+    { "id": "icon", "name": "Icon", "x": 12, "y": 12, "w": 96, "h": 216 },
+    { "id": "text", "name": "Text", "x": 116, "y": 12, "w": 256, "h": 216, "padding": [0, 0, 0, 8] }
+  ]
+}

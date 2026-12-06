@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "kitchen/preserve-jar",
+  "name": "Preserve Jar",
+  "description": "Homemade jam, chutney or pickle with date made and batch",
+  "tags": ["kitchen", "jam", "chutney", "pickle", "preserve", "homemade", "jar", "marmalade", "canning", "batch"],
+  "category": "kitchen",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "fields": [
+    { "id": "name", "label": "Name", "type": "text", "default": "Damson jam", "placeholder": "Damson jam", "required": true, "maxLength": 24 },
+    { "id": "subtitle", "label": "Flavour", "type": "text", "default": "Plum & ginger", "placeholder": "Plum & ginger", "maxLength": 32 },
+    { "id": "made", "label": "Date made", "type": "date", "default": "today", "required": true },
+    { "id": "batch", "label": "Batch no.", "type": "text", "default": "3", "placeholder": "3", "maxLength": 6 },
+    { "id": "weeks", "label": "Weeks to mature", "type": "number", "min": 1, "max": 52, "step": 1, "unit": "weeks", "help": "Shows a ready-from date. Leave empty to hide" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "stack", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "name", "type": "text", "grow": 1, "text": "{name}", "font": "roboto-slab", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "center", "valign": "middle", "textBox": "em" },
+        { "id": "subtitle", "type": "text", "text": "{subtitle}", "font": "roboto-slab", "weight": 600, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true },
+        { "id": "rule", "type": "rect", "h": 2, "fill": "black" },
+        {
+          "id": "foot", "type": "group", "h": 44,
+          "stack": { "direction": "row", "gap": 12, "align": "center" },
+          "children": [
+            {
+              "id": "dates", "type": "group", "grow": 1,
+              "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+              "children": [
+                { "id": "made", "type": "text", "h": 20, "text": "MADE {made|D MMM YY|upper}", "weight": 700, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "left", "valign": "middle" },
+                { "id": "ready", "type": "text", "h": 20, "visibleIf": "weeks", "text": "READY FROM {made|add:{weeks}w|D MMM YY|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "left", "valign": "middle" }
+              ]
+            },
+            { "id": "batch", "type": "text", "w": 136, "h": 36, "visibleIf": "batch", "text": "BATCH {batch|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 12] }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "name": "Damson jam", "subtitle": "Plum & ginger", "made": "2026-09-14", "batch": "3", "weeks": "" } },
+    { "name": "Long values", "values": { "name": "Green tomato chutney", "subtitle": "With apple, sultanas and chilli", "made": "2026-10-02", "batch": "AUT-26", "weeks": 12 } },
+    { "name": "Minimal", "values": { "name": "Piccalilli", "subtitle": "", "made": "2026-12-05", "batch": "", "weeks": "" } }
+  ]
+}

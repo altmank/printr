@@ -1,0 +1,11 @@
+{
+  "schema": "p1l-template/1",
+  "id": "test/pipe-tag",
+  "name": "Pipe Tag",
+  "description": "Fixture for printr-mcp tests.",
+  "tags": ["pipe", "test"],
+  "media": { "size": "30x50" },
+  "fields": [{ "id": "code", "type": "text", "label": "Code", "default": "L-001" }],
+  "elements": [{ "id": "code", "type": "text", "text": "{code}", "x": 8, "y": 8, "w": 368, "h": 64, "size": 48 }],
+  "samples": [{ "name": "Long values", "values": { "code": "L-001-NORTH-WING" } }]
+}

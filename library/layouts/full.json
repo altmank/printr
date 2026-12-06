@@ -1,0 +1,21 @@
+{
+  "$schema": "../../app/core/schema/p1l-layout-1.schema.json",
+  "schema": "p1l-layout/1",
+  "id": "layouts/full",
+  "name": "Full",
+  "description": "One zone over the whole safe area.",
+  "media": {
+    "size": "30x50",
+    "supports": "any"
+  },
+  "zones": [
+    {
+      "id": "body",
+      "name": "Body",
+      "x": 12,
+      "y": 12,
+      "right": 12,
+      "bottom": 12
+    }
+  ]
+}

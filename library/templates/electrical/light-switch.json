@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "electrical/light-switch",
+  "name": "Light Switch",
+  "description": "Names for a 1 to 3 gang light switch, side by side in columns",
+  "tags": ["electrical", "light", "switch", "gang", "switch plate", "lighting", "room", "lamp"],
+  "category": "electrical",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/full",
+  "fields": [
+    { "id": "switch_1", "label": "Switch 1", "type": "text", "default": "Hall", "placeholder": "Hall", "required": true, "maxLength": 14 },
+    { "id": "switch_2", "label": "Switch 2", "type": "text", "default": "Landing", "placeholder": "Landing", "maxLength": 14 },
+    { "id": "switch_3", "label": "Switch 3", "type": "text", "default": "Porch", "placeholder": "Porch", "maxLength": 14 }
+  ],
+  "defaults": { "font": "barlow-condensed" },
+  "elements": [
+    {
+      "id": "row", "type": "group", "zone": "body",
+      "stack": { "direction": "row", "gap": 12, "align": "stretch", "justify": "start" },
+      "children": [
+        { "id": "switch_1", "type": "text", "grow": 1, "text": "{switch_1}", "transform": "upper", "font": "barlow-condensed", "weight": 800, "size": 72, "fit": "fill", "minSize": 20, "maxSize": 80, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "center", "valign": "middle", "textBox": "cap" },
+        { "id": "div_12", "type": "rect", "w": 2, "fill": "black", "visibleIf": "switch_1&switch_2|switch_1&switch_3" },
+        { "id": "switch_2", "type": "text", "grow": 1, "text": "{switch_2}", "transform": "upper", "font": "barlow-condensed", "weight": 800, "size": 72, "fit": "fill", "minSize": 20, "maxSize": 80, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "center", "valign": "middle", "textBox": "cap" },
+        { "id": "div_23", "type": "rect", "w": 2, "fill": "black", "visibleIf": "switch_2&switch_3" },
+        { "id": "switch_3", "type": "text", "grow": 1, "text": "{switch_3}", "transform": "upper", "font": "barlow-condensed", "weight": 800, "size": 72, "fit": "fill", "minSize": 20, "maxSize": 80, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "center", "valign": "middle", "textBox": "cap" }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "switch_1": "Hall", "switch_2": "Landing", "switch_3": "Porch" } },
+    { "name": "Long values", "values": { "switch_1": "Kitchen spots", "switch_2": "Under cabinet", "switch_3": "Dining pendant" } },
+    { "name": "Two gang", "values": { "switch_1": "Garden", "switch_2": "", "switch_3": "Patio" } },
+    { "name": "Minimal", "values": { "switch_1": "Bathroom", "switch_2": "", "switch_3": "" } }
+  ]
+}

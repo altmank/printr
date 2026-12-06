@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "assets/asset-card-tall",
+  "name": "Asset Card Tall",
+  "description": "Tall asset card with owner, asset ID and a large QR",
+  "tags": ["asset", "qr", "inventory", "it", "serial", "equipment", "tracking"],
+  "category": "assets",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "zones": [
+    { "id": "main", "name": "Owner, ID and QR", "x": 12, "right": 12, "y": 12, "bottom": 84, "stack": { "direction": "column", "gap": 8, "align": "stretch" } },
+    { "id": "footer", "name": "Footer", "x": 12, "right": 12, "h": 64, "bottom": 12 }
+  ],
+  "fields": [
+    { "id": "asset_id", "label": "Asset no.", "type": "counter", "start": 1, "step": 1, "pad": 5, "prefix": "IT-", "required": true, "help": "Counts up per copy" },
+    { "id": "org", "label": "Owner", "type": "text", "default": "Harbor Lane Design", "placeholder": "Harbor Lane Design", "required": true, "maxLength": 40 },
+    { "id": "url", "label": "QR link", "type": "text", "default": "", "placeholder": "assets.example.org/IT-00042", "help": "Leave empty to encode the asset ID", "maxLength": 80 },
+    { "id": "contact", "label": "Contact", "type": "text", "default": "IT desk ext. 4400", "placeholder": "IT desk ext. 4400", "maxLength": 40 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "org_kicker", "type": "text", "zone": "main", "h": 20, "text": "PROPERTY OF", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
+    { "id": "org", "type": "text", "zone": "main", "h": 76, "text": "{org}", "size": 36, "weight": 800, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.05, "valign": "top" },
+    { "id": "top_rule", "type": "rect", "zone": "main", "h": 3, "fill": "black" },
+    { "id": "asset_id", "type": "text", "zone": "main", "h": 88, "text": "{asset_id}", "font": "jetbrains-mono", "weight": 800, "size": 112, "fit": "fill", "minSize": 40, "maxSize": 112, "maxLines": 1, "letterSpacing": -2, "valign": "middle" },
+    { "id": "qr", "type": "qr", "zone": "main", "grow": 1, "data": "{url|or:{asset_id}}", "ecc": "M", "quietZone": 2 },
+    { "id": "footer_rule", "type": "rect", "zone": "footer", "fill": "none", "stroke": 3, "sides": ["top"] },
+    {
+      "id": "contact_block", "type": "group", "zone": "footer", "padding": [12, 0, 0, 0], "visibleIf": "contact",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+      "children": [
+        { "id": "contact_kicker", "type": "text", "h": 20, "text": "IF FOUND, CONTACT", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
+        { "id": "contact", "type": "text", "h": 28, "text": "{contact}", "size": 24, "weight": 700, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "valign": "top" }
+      ]
+    },
+    { "id": "scan_hint", "type": "text", "zone": "footer", "anchor": "bottom", "h": 48, "text": "SCAN FOR ASSET DETAILS", "size": 18, "weight": 700, "letterSpacing": 1, "align": "center", "valign": "middle", "visibleIf": "!contact" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "asset_id": 42, "org": "Harbor Lane Design", "url": "", "contact": "IT desk ext. 4400" } },
+    { "name": "Long values", "values": { "asset_id": 10457, "org": "Westbrook College Engineering", "url": "https://assets.westbrook-cc.example.edu/item/LAB-10457?ref=tag", "contact": "Facilities desk, ext. 4410" } },
+    { "name": "Minimal", "values": { "asset_id": 1, "org": "Studio 9", "url": "", "contact": "" } }
+  ]
+}

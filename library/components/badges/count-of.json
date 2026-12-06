@@ -1,0 +1,131 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "badges/count-of",
+  "name": "Count Of",
+  "description": "A BOX 3 / 12 style counter: caps kicker over the number and an optional total.",
+  "tags": [
+    "count",
+    "box",
+    "counter",
+    "of",
+    "series"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 176,
+    "h": 72
+  },
+  "minSize": {
+    "w": 96,
+    "h": 64
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "n",
+      "label": "Number",
+      "type": "text",
+      "default": "3",
+      "placeholder": "3",
+      "required": true,
+      "maxLength": 6,
+      "help": "Can hold {copy} to count printed copies"
+    },
+    {
+      "id": "total",
+      "label": "Total",
+      "type": "text",
+      "default": "12",
+      "placeholder": "12",
+      "maxLength": 6,
+      "help": "Leave empty for no total; can hold {copies}"
+    },
+    {
+      "id": "kicker",
+      "label": "Kicker",
+      "type": "text",
+      "default": "BOX",
+      "maxLength": 12
+    }
+  ],
+  "zones": [
+    {
+      "id": "box",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "kicker",
+      "type": "text",
+      "zone": "box",
+      "text": "{kicker}",
+      "weight": 700,
+      "size": 18,
+      "transform": "upper",
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "h": 20,
+      "valign": "bottom"
+    },
+    {
+      "id": "count",
+      "type": "text",
+      "zone": "box",
+      "text": "{n}{total|pre: / }",
+      "weight": 800,
+      "size": 44,
+      "grow": 1,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "valign": "top"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "n": "3",
+        "total": "12",
+        "kicker": "BOX"
+      }
+    },
+    {
+      "name": "No total",
+      "values": {
+        "n": "7",
+        "total": "",
+        "kicker": "BIN"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "n": "1024",
+        "total": "2048",
+        "kicker": "PALLET OF CRATES"
+      }
+    }
+  ]
+}

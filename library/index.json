@@ -1,0 +1,1628 @@
+{
+  "$schema": "../app/core/schema/p1l-library-1.schema.json",
+  "schema": "p1l-library/1",
+  "name": "PrintR built-in library",
+  "categories": [
+    {
+      "id": "basics",
+      "name": "Basics",
+      "icon": "lucide:tag",
+      "order": 1
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen & pantry",
+      "icon": "lucide:chef-hat",
+      "order": 2
+    },
+    {
+      "id": "freezer",
+      "name": "Freezer",
+      "icon": "lucide:snowflake",
+      "order": 3
+    },
+    {
+      "id": "storage",
+      "name": "Storage & bins",
+      "icon": "lucide:box",
+      "order": 4
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "icon": "lucide:wrench",
+      "order": 5
+    },
+    {
+      "id": "electrical",
+      "name": "Electrical",
+      "icon": "lucide:zap",
+      "order": 6
+    },
+    {
+      "id": "plumbing",
+      "name": "Plumbing",
+      "icon": "mdi:pipe",
+      "order": 7
+    },
+    {
+      "id": "garden",
+      "name": "Garden",
+      "icon": "lucide:sprout",
+      "order": 8
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "icon": "lucide:folder",
+      "order": 9
+    },
+    {
+      "id": "shipping",
+      "name": "Shipping & moving",
+      "icon": "lucide:package",
+      "order": 10
+    },
+    {
+      "id": "assets",
+      "name": "Asset tags",
+      "icon": "lucide:qr-code",
+      "order": 11
+    },
+    {
+      "id": "safety",
+      "name": "Safety",
+      "icon": "mdi:alert",
+      "order": 12
+    },
+    {
+      "id": "retail",
+      "name": "Retail & prices",
+      "icon": "lucide:receipt",
+      "order": 13
+    },
+    {
+      "id": "badges",
+      "name": "Name badges",
+      "icon": "lucide:id-card",
+      "order": 14
+    },
+    {
+      "id": "filament",
+      "name": "3D printing",
+      "icon": "lucide:disc-3",
+      "order": 15
+    },
+    {
+      "id": "lab",
+      "name": "Lab & samples",
+      "icon": "lucide:flask-conical",
+      "order": 16
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "icon": "lucide:cpu",
+      "order": 17
+    },
+    {
+      "id": "renovation",
+      "name": "Home renovation",
+      "icon": "lucide:paint-roller",
+      "order": 18
+    }
+  ],
+  "templates": [
+    {
+      "id": "basics/big-word",
+      "path": "templates/basics/big-word.json",
+      "name": "Big Word",
+      "category": "basics",
+      "media": "30x50",
+      "tags": [
+        "basic",
+        "word",
+        "big",
+        "sign",
+        "quick",
+        "text",
+        "caps",
+        "headline"
+      ],
+      "thumbnail": "previews/basics/big-word.png",
+      "order": 1
+    },
+    {
+      "id": "basics/framed-note",
+      "path": "templates/basics/framed-note.json",
+      "name": "Framed Note",
+      "category": "basics",
+      "media": "30x50",
+      "tags": [
+        "basic",
+        "note",
+        "frame",
+        "reminder",
+        "notice",
+        "message",
+        "sticky",
+        "border"
+      ],
+      "thumbnail": "previews/basics/framed-note.png",
+      "order": 2
+    },
+    {
+      "id": "basics/icon-label",
+      "path": "templates/basics/icon-label.json",
+      "name": "Icon Label",
+      "category": "basics",
+      "media": "30x50",
+      "tags": [
+        "basic",
+        "icon",
+        "bin",
+        "door",
+        "drawer",
+        "symbol",
+        "pictogram",
+        "cupboard"
+      ],
+      "thumbnail": "previews/basics/icon-label.png",
+      "order": 3
+    },
+    {
+      "id": "basics/title-subtitle",
+      "path": "templates/basics/title-subtitle.json",
+      "name": "Title & Subtitle",
+      "category": "basics",
+      "media": "30x50",
+      "tags": [
+        "basic",
+        "title",
+        "general",
+        "quick",
+        "text",
+        "heading",
+        "simple"
+      ],
+      "thumbnail": "previews/basics/title-subtitle.png",
+      "order": 4
+    },
+    {
+      "id": "kitchen/leftovers",
+      "path": "templates/kitchen/leftovers.json",
+      "name": "Leftovers",
+      "category": "kitchen",
+      "media": "30x50",
+      "tags": [
+        "kitchen",
+        "leftovers",
+        "fridge",
+        "date",
+        "food",
+        "tupperware",
+        "meal",
+        "use by"
+      ],
+      "thumbnail": "previews/kitchen/leftovers.png",
+      "order": 1
+    },
+    {
+      "id": "kitchen/opened-on",
+      "path": "templates/kitchen/opened-on.json",
+      "name": "Opened On",
+      "category": "kitchen",
+      "media": "30x50",
+      "tags": [
+        "kitchen",
+        "opened",
+        "use by",
+        "date",
+        "jar",
+        "bottle",
+        "sauce",
+        "fridge",
+        "once opened"
+      ],
+      "thumbnail": "previews/kitchen/opened-on.png",
+      "order": 2
+    },
+    {
+      "id": "kitchen/pantry-jar",
+      "path": "templates/kitchen/pantry-jar.json",
+      "name": "Pantry Jar",
+      "category": "kitchen",
+      "media": "30x50",
+      "tags": [
+        "kitchen",
+        "pantry",
+        "jar",
+        "date",
+        "food",
+        "spice",
+        "container",
+        "best before",
+        "flour"
+      ],
+      "featured": true,
+      "thumbnail": "previews/kitchen/pantry-jar.png",
+      "order": 3
+    },
+    {
+      "id": "kitchen/preserve-jar",
+      "path": "templates/kitchen/preserve-jar.json",
+      "name": "Preserve Jar",
+      "category": "kitchen",
+      "media": "30x50",
+      "tags": [
+        "kitchen",
+        "jam",
+        "chutney",
+        "pickle",
+        "preserve",
+        "homemade",
+        "jar",
+        "marmalade",
+        "canning",
+        "batch"
+      ],
+      "thumbnail": "previews/kitchen/preserve-jar.png",
+      "order": 4
+    },
+    {
+      "id": "kitchen/spice-jar",
+      "path": "templates/kitchen/spice-jar.json",
+      "name": "Spice Jar",
+      "category": "kitchen",
+      "media": "30x50",
+      "tags": [
+        "kitchen",
+        "spice",
+        "jar",
+        "pantry",
+        "herbs",
+        "seasoning",
+        "chilli",
+        "food"
+      ],
+      "thumbnail": "previews/kitchen/spice-jar.png",
+      "order": 5
+    },
+    {
+      "id": "kitchen/pantry-notes-tall",
+      "path": "templates/kitchen/pantry-notes-tall.json",
+      "name": "Pantry Notes Tall",
+      "category": "kitchen",
+      "media": "50x80",
+      "tags": [
+        "kitchen",
+        "pantry",
+        "jar",
+        "notes",
+        "date",
+        "food",
+        "recipe",
+        "container",
+        "best before"
+      ],
+      "thumbnail": "previews/kitchen/pantry-notes-tall.png",
+      "order": 6
+    },
+    {
+      "id": "freezer/freezer-bag",
+      "path": "templates/freezer/freezer-bag.json",
+      "name": "Freezer Bag",
+      "category": "freezer",
+      "media": "30x50",
+      "tags": [
+        "freezer",
+        "frozen",
+        "date",
+        "food",
+        "batch",
+        "frozen food",
+        "tub",
+        "use by",
+        "portions"
+      ],
+      "featured": true,
+      "thumbnail": "previews/freezer/freezer-bag.png",
+      "order": 1
+    },
+    {
+      "id": "freezer/meal-prep",
+      "path": "templates/freezer/meal-prep.json",
+      "name": "Meal Prep",
+      "category": "freezer",
+      "media": "30x50",
+      "tags": [
+        "freezer",
+        "meal-prep",
+        "batch",
+        "reheat",
+        "food",
+        "meal",
+        "lunch",
+        "tub"
+      ],
+      "thumbnail": "previews/freezer/meal-prep.png",
+      "order": 2
+    },
+    {
+      "id": "storage/bin-icon-list",
+      "path": "templates/storage/bin-icon-list.json",
+      "name": "Bin Icon List",
+      "category": "storage",
+      "media": "30x50",
+      "tags": [
+        "storage",
+        "bin",
+        "icon",
+        "contents",
+        "list",
+        "box",
+        "tote",
+        "crate",
+        "drawer",
+        "organiser"
+      ],
+      "thumbnail": "previews/storage/bin-icon-list.png",
+      "order": 1
+    },
+    {
+      "id": "storage/bin-qr",
+      "path": "templates/storage/bin-qr.json",
+      "name": "Bin with QR",
+      "category": "storage",
+      "media": "30x50",
+      "tags": [
+        "storage",
+        "bin",
+        "qr",
+        "inventory",
+        "box",
+        "tote",
+        "crate",
+        "garage",
+        "attic"
+      ],
+      "featured": true,
+      "thumbnail": "previews/storage/bin-qr.png",
+      "order": 2
+    },
+    {
+      "id": "storage/cable-box",
+      "path": "templates/storage/cable-box.json",
+      "name": "Cable Box",
+      "category": "storage",
+      "media": "30x50",
+      "tags": [
+        "storage",
+        "cable",
+        "leads",
+        "usb",
+        "hdmi",
+        "charger",
+        "wires",
+        "box",
+        "adaptor",
+        "cords"
+      ],
+      "thumbnail": "previews/storage/cable-box.png",
+      "order": 3
+    },
+    {
+      "id": "storage/drawer-mini",
+      "path": "templates/storage/drawer-mini.json",
+      "name": "Mini Drawer",
+      "category": "storage",
+      "media": "30x50",
+      "tags": [
+        "storage",
+        "drawer",
+        "organiser",
+        "small parts",
+        "screws",
+        "cabinet",
+        "bin",
+        "hardware"
+      ],
+      "thumbnail": "previews/storage/drawer-mini.png",
+      "order": 4
+    },
+    {
+      "id": "storage/inventory-item",
+      "path": "templates/storage/inventory-item.json",
+      "name": "Inventory Item",
+      "category": "storage",
+      "media": "30x50",
+      "tags": [
+        "storage",
+        "inventory",
+        "sku",
+        "stock",
+        "qr",
+        "reorder",
+        "part",
+        "warehouse"
+      ],
+      "thumbnail": "previews/storage/inventory-item.png",
+      "order": 5
+    },
+    {
+      "id": "storage/shelf-location",
+      "path": "templates/storage/shelf-location.json",
+      "name": "Shelf Location",
+      "category": "storage",
+      "media": "30x50",
+      "tags": [
+        "storage",
+        "shelf",
+        "location",
+        "aisle",
+        "warehouse",
+        "rack",
+        "bay"
+      ],
+      "thumbnail": "previews/storage/shelf-location.png",
+      "order": 6
+    },
+    {
+      "id": "storage/shelf-sign-tall",
+      "path": "templates/storage/shelf-sign-tall.json",
+      "name": "Shelf Sign Tall",
+      "category": "storage",
+      "media": "50x80",
+      "tags": [
+        "storage",
+        "shelf",
+        "sign",
+        "bin",
+        "location",
+        "rack",
+        "aisle",
+        "warehouse"
+      ],
+      "thumbnail": "previews/storage/shelf-sign-tall.png",
+      "order": 7
+    },
+    {
+      "id": "workshop/battery-pack",
+      "path": "templates/workshop/battery-pack.json",
+      "name": "Battery Pack",
+      "category": "workshop",
+      "media": "30x50",
+      "tags": [
+        "workshop",
+        "battery",
+        "power tool",
+        "cordless",
+        "drill",
+        "charger",
+        "volts",
+        "amp hours",
+        "pack"
+      ],
+      "thumbnail": "previews/workshop/battery-pack.png",
+      "order": 1
+    },
+    {
+      "id": "workshop/drawer-hardware",
+      "path": "templates/workshop/drawer-hardware.json",
+      "name": "Hardware Drawer",
+      "category": "workshop",
+      "media": "30x50",
+      "tags": [
+        "workshop",
+        "screws",
+        "bolts",
+        "drawer",
+        "fixings",
+        "hardware",
+        "screw",
+        "nut",
+        "washer",
+        "fastener"
+      ],
+      "thumbnail": "previews/workshop/drawer-hardware.png",
+      "order": 2
+    },
+    {
+      "id": "workshop/project-box",
+      "path": "templates/workshop/project-box.json",
+      "name": "Project Box",
+      "category": "workshop",
+      "media": "30x50",
+      "tags": [
+        "workshop",
+        "project",
+        "job",
+        "box",
+        "status",
+        "client",
+        "tote",
+        "diy",
+        "work in progress"
+      ],
+      "thumbnail": "previews/workshop/project-box.png",
+      "order": 3
+    },
+    {
+      "id": "workshop/tool-owner",
+      "path": "templates/workshop/tool-owner.json",
+      "name": "Tool Owner Tag",
+      "category": "workshop",
+      "media": "30x50",
+      "tags": [
+        "workshop",
+        "tool",
+        "owner",
+        "property",
+        "loan",
+        "qr",
+        "name",
+        "phone",
+        "ownership"
+      ],
+      "thumbnail": "previews/workshop/tool-owner.png",
+      "order": 4
+    },
+    {
+      "id": "workshop/tool-shadow",
+      "path": "templates/workshop/tool-shadow.json",
+      "name": "Tool Spot",
+      "category": "workshop",
+      "media": "30x50",
+      "tags": [
+        "workshop",
+        "tool",
+        "pegboard",
+        "shelf",
+        "shadow-board",
+        "organiser",
+        "garage"
+      ],
+      "thumbnail": "previews/workshop/tool-shadow.png",
+      "order": 5
+    },
+    {
+      "id": "workshop/toolbox-inventory-tall",
+      "path": "templates/workshop/toolbox-inventory-tall.json",
+      "name": "Toolbox Inventory Tall",
+      "category": "workshop",
+      "media": "50x80",
+      "tags": [
+        "workshop",
+        "toolbox",
+        "inventory",
+        "checklist",
+        "kit",
+        "case",
+        "contents"
+      ],
+      "thumbnail": "previews/workshop/toolbox-inventory-tall.png",
+      "order": 6
+    },
+    {
+      "id": "electrical/breaker-circuit",
+      "path": "templates/electrical/breaker-circuit.json",
+      "name": "Breaker Circuit",
+      "category": "electrical",
+      "media": "30x50",
+      "tags": [
+        "electrical",
+        "breaker",
+        "circuit",
+        "panel",
+        "fuse-box",
+        "fuse",
+        "consumer unit",
+        "mcb"
+      ],
+      "featured": true,
+      "thumbnail": "previews/electrical/breaker-circuit.png",
+      "order": 1
+    },
+    {
+      "id": "electrical/cable-flag",
+      "path": "templates/electrical/cable-flag.json",
+      "name": "Cable Flag",
+      "category": "electrical",
+      "media": "30x50",
+      "tags": [
+        "electrical",
+        "cable",
+        "flag",
+        "network",
+        "wrap",
+        "wire",
+        "cord",
+        "tag"
+      ],
+      "thumbnail": "previews/electrical/cable-flag.png",
+      "order": 2
+    },
+    {
+      "id": "electrical/cable-from-to",
+      "path": "templates/electrical/cable-from-to.json",
+      "name": "Cable From → To",
+      "category": "electrical",
+      "media": "30x50",
+      "tags": [
+        "electrical",
+        "cable",
+        "network",
+        "patch",
+        "from-to",
+        "wire",
+        "ethernet",
+        "cat6"
+      ],
+      "thumbnail": "previews/electrical/cable-from-to.png",
+      "order": 3
+    },
+    {
+      "id": "electrical/cable-id",
+      "path": "templates/electrical/cable-id.json",
+      "name": "Cable ID",
+      "category": "electrical",
+      "media": "30x50",
+      "tags": [
+        "electrical",
+        "cable",
+        "charger",
+        "usb",
+        "lead",
+        "cord",
+        "wrap",
+        "owner",
+        "adapter"
+      ],
+      "thumbnail": "previews/electrical/cable-id.png",
+      "order": 4
+    },
+    {
+      "id": "electrical/light-switch",
+      "path": "templates/electrical/light-switch.json",
+      "name": "Light Switch",
+      "category": "electrical",
+      "media": "30x50",
+      "tags": [
+        "electrical",
+        "light",
+        "switch",
+        "gang",
+        "switch plate",
+        "lighting",
+        "room",
+        "lamp"
+      ],
+      "thumbnail": "previews/electrical/light-switch.png",
+      "order": 5
+    },
+    {
+      "id": "electrical/outlet-label",
+      "path": "templates/electrical/outlet-label.json",
+      "name": "Outlet / Device",
+      "category": "electrical",
+      "media": "30x50",
+      "tags": [
+        "electrical",
+        "outlet",
+        "socket",
+        "faceplate",
+        "circuit",
+        "plug",
+        "receptacle",
+        "switch"
+      ],
+      "thumbnail": "previews/electrical/outlet-label.png",
+      "order": 6
+    },
+    {
+      "id": "plumbing/boiler-service",
+      "path": "templates/plumbing/boiler-service.json",
+      "name": "Boiler Service",
+      "category": "plumbing",
+      "media": "30x50",
+      "tags": [
+        "plumbing",
+        "boiler",
+        "service",
+        "gas safe",
+        "heating",
+        "annual",
+        "engineer",
+        "reminder",
+        "maintenance"
+      ],
+      "thumbnail": "previews/plumbing/boiler-service.png",
+      "order": 1
+    },
+    {
+      "id": "plumbing/pipe-flow",
+      "path": "templates/plumbing/pipe-flow.json",
+      "name": "Pipe Marker",
+      "category": "plumbing",
+      "media": "30x50",
+      "tags": [
+        "plumbing",
+        "pipe",
+        "flow",
+        "water",
+        "heating",
+        "gas",
+        "boiler"
+      ],
+      "thumbnail": "previews/plumbing/pipe-flow.png",
+      "order": 2
+    },
+    {
+      "id": "plumbing/shutoff-here",
+      "path": "templates/plumbing/shutoff-here.json",
+      "name": "Shutoff Here",
+      "category": "plumbing",
+      "media": "30x50",
+      "tags": [
+        "plumbing",
+        "shutoff",
+        "emergency",
+        "valve",
+        "water",
+        "gas",
+        "stopcock",
+        "isolation"
+      ],
+      "thumbnail": "previews/plumbing/shutoff-here.png",
+      "order": 3
+    },
+    {
+      "id": "plumbing/valve-tag",
+      "path": "templates/plumbing/valve-tag.json",
+      "name": "Valve Tag",
+      "category": "plumbing",
+      "media": "30x50",
+      "tags": [
+        "plumbing",
+        "valve",
+        "tag",
+        "heating",
+        "maintenance",
+        "isolation",
+        "radiator",
+        "boiler"
+      ],
+      "thumbnail": "previews/plumbing/valve-tag.png",
+      "order": 4
+    },
+    {
+      "id": "garden/plant-marker",
+      "path": "templates/garden/plant-marker.json",
+      "name": "Plant Marker",
+      "category": "garden",
+      "media": "30x50",
+      "tags": [
+        "garden",
+        "plant",
+        "marker",
+        "sown",
+        "harvest",
+        "pot",
+        "bed",
+        "vegetable",
+        "herb",
+        "stake"
+      ],
+      "thumbnail": "previews/garden/plant-marker.png",
+      "order": 1
+    },
+    {
+      "id": "garden/seed-packet",
+      "path": "templates/garden/seed-packet.json",
+      "name": "Seed Packet",
+      "category": "garden",
+      "media": "30x50",
+      "tags": [
+        "garden",
+        "seeds",
+        "packet",
+        "variety",
+        "saved",
+        "envelope",
+        "saved seed"
+      ],
+      "thumbnail": "previews/garden/seed-packet.png",
+      "order": 2
+    },
+    {
+      "id": "office/binder-section",
+      "path": "templates/office/binder-section.json",
+      "name": "Binder / Archive Box",
+      "category": "office",
+      "media": "30x50",
+      "tags": [
+        "office",
+        "archive",
+        "binder",
+        "box",
+        "retention",
+        "file",
+        "records"
+      ],
+      "thumbnail": "previews/office/binder-section.png",
+      "order": 1
+    },
+    {
+      "id": "office/file-folder",
+      "path": "templates/office/file-folder.json",
+      "name": "File Folder",
+      "category": "office",
+      "media": "30x50",
+      "tags": [
+        "office",
+        "folder",
+        "file",
+        "filing",
+        "archive",
+        "document"
+      ],
+      "thumbnail": "previews/office/file-folder.png",
+      "order": 2
+    },
+    {
+      "id": "office/it-asset",
+      "path": "templates/office/it-asset.json",
+      "name": "IT Device",
+      "category": "office",
+      "media": "30x50",
+      "tags": [
+        "office",
+        "it",
+        "asset",
+        "laptop",
+        "qr",
+        "computer",
+        "device",
+        "inventory"
+      ],
+      "thumbnail": "previews/office/it-asset.png",
+      "order": 3
+    },
+    {
+      "id": "shipping/box-contents",
+      "path": "templates/shipping/box-contents.json",
+      "name": "Box Contents",
+      "category": "shipping",
+      "media": "30x50",
+      "tags": [
+        "shipping",
+        "box",
+        "contents",
+        "moving",
+        "storage",
+        "carton",
+        "packing"
+      ],
+      "thumbnail": "previews/shipping/box-contents.png",
+      "order": 1
+    },
+    {
+      "id": "shipping/handle-with-care",
+      "path": "templates/shipping/handle-with-care.json",
+      "name": "Handle With Care",
+      "category": "shipping",
+      "media": "30x50",
+      "tags": [
+        "shipping",
+        "fragile",
+        "handling",
+        "box",
+        "moving",
+        "parcel",
+        "carton",
+        "glass"
+      ],
+      "thumbnail": "previews/shipping/handle-with-care.png",
+      "order": 2
+    },
+    {
+      "id": "shipping/moving-room",
+      "path": "templates/shipping/moving-room.json",
+      "name": "Moving Box Room",
+      "category": "shipping",
+      "media": "30x50",
+      "tags": [
+        "moving",
+        "box",
+        "room",
+        "house",
+        "shipping",
+        "removal",
+        "house move",
+        "carton"
+      ],
+      "thumbnail": "previews/shipping/moving-room.png",
+      "order": 3
+    },
+    {
+      "id": "shipping/open-first",
+      "path": "templates/shipping/open-first.json",
+      "name": "Open First",
+      "category": "shipping",
+      "media": "30x50",
+      "tags": [
+        "moving",
+        "box",
+        "essentials",
+        "first",
+        "shipping",
+        "removal",
+        "carton"
+      ],
+      "thumbnail": "previews/shipping/open-first.png",
+      "order": 4
+    },
+    {
+      "id": "shipping/return-address",
+      "path": "templates/shipping/return-address.json",
+      "name": "Return Address",
+      "category": "shipping",
+      "media": "30x50",
+      "tags": [
+        "shipping",
+        "address",
+        "return",
+        "post",
+        "envelope",
+        "mail"
+      ],
+      "thumbnail": "previews/shipping/return-address.png",
+      "order": 5
+    },
+    {
+      "id": "shipping/return-label-tall",
+      "path": "templates/shipping/return-label-tall.json",
+      "name": "Return Label Tall",
+      "category": "shipping",
+      "media": "50x80",
+      "tags": [
+        "shipping",
+        "return",
+        "rma",
+        "parcel",
+        "barcode",
+        "returns",
+        "mail"
+      ],
+      "thumbnail": "previews/shipping/return-label-tall.png",
+      "order": 6
+    },
+    {
+      "id": "shipping/shipping-label-tall",
+      "path": "templates/shipping/shipping-label-tall.json",
+      "name": "Shipping Label Tall",
+      "category": "shipping",
+      "media": "50x80",
+      "tags": [
+        "shipping",
+        "parcel",
+        "address",
+        "post",
+        "barcode",
+        "courier",
+        "mail"
+      ],
+      "featured": true,
+      "thumbnail": "previews/shipping/shipping-label-tall.png",
+      "order": 7
+    },
+    {
+      "id": "assets/asset-tag",
+      "path": "templates/assets/asset-tag.json",
+      "name": "Asset Tag",
+      "category": "assets",
+      "media": "30x50",
+      "tags": [
+        "asset",
+        "property",
+        "qr",
+        "serial",
+        "inventory",
+        "equipment",
+        "tracking"
+      ],
+      "featured": true,
+      "thumbnail": "previews/assets/asset-tag.png",
+      "order": 1
+    },
+    {
+      "id": "assets/inspection-tag",
+      "path": "templates/assets/inspection-tag.json",
+      "name": "Inspection Tag",
+      "category": "assets",
+      "media": "30x50",
+      "tags": [
+        "inspection",
+        "safety",
+        "date",
+        "pat",
+        "maintenance",
+        "pat test",
+        "ladder",
+        "extinguisher",
+        "service"
+      ],
+      "thumbnail": "previews/assets/inspection-tag.png",
+      "order": 2
+    },
+    {
+      "id": "assets/asset-card-tall",
+      "path": "templates/assets/asset-card-tall.json",
+      "name": "Asset Card Tall",
+      "category": "assets",
+      "media": "50x80",
+      "tags": [
+        "asset",
+        "qr",
+        "inventory",
+        "it",
+        "serial",
+        "equipment",
+        "tracking"
+      ],
+      "thumbnail": "previews/assets/asset-card-tall.png",
+      "order": 3
+    },
+    {
+      "id": "safety/contact-in-emergency",
+      "path": "templates/safety/contact-in-emergency.json",
+      "name": "Emergency Contact",
+      "category": "safety",
+      "media": "30x50",
+      "tags": [
+        "safety",
+        "emergency",
+        "contact",
+        "phone",
+        "machine",
+        "ice"
+      ],
+      "thumbnail": "previews/safety/contact-in-emergency.png",
+      "order": 1
+    },
+    {
+      "id": "safety/do-not-use",
+      "path": "templates/safety/do-not-use.json",
+      "name": "Do Not Use",
+      "category": "safety",
+      "media": "30x50",
+      "tags": [
+        "safety",
+        "out-of-service",
+        "broken",
+        "repair",
+        "tag",
+        "lockout",
+        "faulty",
+        "out of order"
+      ],
+      "thumbnail": "previews/safety/do-not-use.png",
+      "order": 2
+    },
+    {
+      "id": "safety/hot-surface",
+      "path": "templates/safety/hot-surface.json",
+      "name": "Hot Surface",
+      "category": "safety",
+      "media": "30x50",
+      "tags": [
+        "safety",
+        "hot",
+        "heat",
+        "burn",
+        "warning",
+        "caution"
+      ],
+      "thumbnail": "previews/safety/hot-surface.png",
+      "order": 3
+    },
+    {
+      "id": "safety/warning-generic",
+      "path": "templates/safety/warning-generic.json",
+      "name": "Warning",
+      "category": "safety",
+      "media": "30x50",
+      "tags": [
+        "safety",
+        "warning",
+        "caution",
+        "hazard",
+        "sign",
+        "danger"
+      ],
+      "thumbnail": "previews/safety/warning-generic.png",
+      "order": 4
+    },
+    {
+      "id": "safety/safety-sign-tall",
+      "path": "templates/safety/safety-sign-tall.json",
+      "name": "Safety Sign Tall",
+      "category": "safety",
+      "media": "50x80",
+      "tags": [
+        "safety",
+        "warning",
+        "sign",
+        "hazard",
+        "caution",
+        "danger"
+      ],
+      "featured": true,
+      "thumbnail": "previews/safety/safety-sign-tall.png",
+      "order": 5
+    },
+    {
+      "id": "retail/price-tag",
+      "path": "templates/retail/price-tag.json",
+      "name": "Price Tag",
+      "category": "retail",
+      "media": "30x50",
+      "tags": [
+        "retail",
+        "price",
+        "shop",
+        "market",
+        "shelf",
+        "sale"
+      ],
+      "thumbnail": "previews/retail/price-tag.png",
+      "order": 1
+    },
+    {
+      "id": "retail/sale-tag",
+      "path": "templates/retail/sale-tag.json",
+      "name": "Sale Tag",
+      "category": "retail",
+      "media": "30x50",
+      "tags": [
+        "retail",
+        "sale",
+        "discount",
+        "price",
+        "offer",
+        "reduced"
+      ],
+      "thumbnail": "previews/retail/sale-tag.png",
+      "order": 2
+    },
+    {
+      "id": "badges/hello-name",
+      "path": "templates/badges/hello-name.json",
+      "name": "Hello, Name",
+      "category": "badges",
+      "media": "30x50",
+      "tags": [
+        "badge",
+        "name",
+        "event",
+        "hello",
+        "meetup",
+        "name tag",
+        "sticker"
+      ],
+      "featured": true,
+      "thumbnail": "previews/badges/hello-name.png",
+      "order": 1
+    },
+    {
+      "id": "badges/visitor-badge",
+      "path": "templates/badges/visitor-badge.json",
+      "name": "Visitor Badge",
+      "category": "badges",
+      "media": "30x50",
+      "tags": [
+        "badge",
+        "visitor",
+        "name",
+        "reception",
+        "guest",
+        "sign in"
+      ],
+      "thumbnail": "previews/badges/visitor-badge.png",
+      "order": 2
+    },
+    {
+      "id": "badges/event-badge-tall",
+      "path": "templates/badges/event-badge-tall.json",
+      "name": "Event Badge Tall",
+      "category": "badges",
+      "media": "50x80",
+      "tags": [
+        "badge",
+        "event",
+        "name",
+        "lanyard",
+        "conference",
+        "name tag"
+      ],
+      "thumbnail": "previews/badges/event-badge-tall.png",
+      "order": 3
+    },
+    {
+      "id": "filament/filament-spool",
+      "path": "templates/filament/filament-spool.json",
+      "name": "Filament Spool",
+      "category": "filament",
+      "media": "30x50",
+      "tags": [
+        "3d printing",
+        "filament",
+        "spool",
+        "temperature",
+        "maker",
+        "3d printer",
+        "pla",
+        "petg"
+      ],
+      "thumbnail": "previews/filament/filament-spool.png",
+      "order": 1
+    },
+    {
+      "id": "filament/print-part-bag",
+      "path": "templates/filament/print-part-bag.json",
+      "name": "Printed Part Bag",
+      "category": "filament",
+      "media": "30x50",
+      "tags": [
+        "3d printing",
+        "parts",
+        "bag",
+        "qr",
+        "maker",
+        "3d printer"
+      ],
+      "thumbnail": "previews/filament/print-part-bag.png",
+      "order": 2
+    },
+    {
+      "id": "lab/reagent",
+      "path": "templates/lab/reagent.json",
+      "name": "Reagent / Solution",
+      "category": "lab",
+      "media": "30x50",
+      "tags": [
+        "lab",
+        "reagent",
+        "solution",
+        "chemistry",
+        "hazard",
+        "date",
+        "chemical",
+        "bottle"
+      ],
+      "thumbnail": "previews/lab/reagent.png",
+      "order": 1
+    },
+    {
+      "id": "lab/sample-id",
+      "path": "templates/lab/sample-id.json",
+      "name": "Sample",
+      "category": "lab",
+      "media": "30x50",
+      "tags": [
+        "lab",
+        "sample",
+        "id",
+        "qr",
+        "serial",
+        "specimen",
+        "tube",
+        "vial"
+      ],
+      "thumbnail": "previews/lab/sample-id.png",
+      "order": 2
+    },
+    {
+      "id": "electronics/esd-bag",
+      "path": "templates/electronics/esd-bag.json",
+      "name": "ESD Bag Seal",
+      "category": "electronics",
+      "media": "30x50",
+      "tags": [
+        "electronics",
+        "esd",
+        "pcb",
+        "bag",
+        "static",
+        "board"
+      ],
+      "thumbnail": "previews/electronics/esd-bag.png",
+      "order": 1
+    },
+    {
+      "id": "electronics/ic-bin",
+      "path": "templates/electronics/ic-bin.json",
+      "name": "IC / Module",
+      "category": "electronics",
+      "media": "30x50",
+      "tags": [
+        "electronics",
+        "ic",
+        "chip",
+        "module",
+        "part number",
+        "microcontroller",
+        "component"
+      ],
+      "thumbnail": "previews/electronics/ic-bin.png",
+      "order": 2
+    },
+    {
+      "id": "electronics/parts-bin",
+      "path": "templates/electronics/parts-bin.json",
+      "name": "Parts Bin",
+      "category": "electronics",
+      "media": "30x50",
+      "tags": [
+        "electronics",
+        "components",
+        "drawer",
+        "resistor",
+        "smd",
+        "capacitor"
+      ],
+      "thumbnail": "previews/electronics/parts-bin.png",
+      "order": 3
+    },
+    {
+      "id": "renovation/behind-this-wall",
+      "path": "templates/renovation/behind-this-wall.json",
+      "name": "Behind This Wall",
+      "category": "renovation",
+      "media": "30x50",
+      "tags": [
+        "renovation",
+        "wall",
+        "cables",
+        "pipes",
+        "wiring",
+        "do not drill",
+        "plastering",
+        "warning",
+        "hidden"
+      ],
+      "thumbnail": "previews/renovation/behind-this-wall.png",
+      "order": 1
+    },
+    {
+      "id": "renovation/cut-list-part",
+      "path": "templates/renovation/cut-list-part.json",
+      "name": "Cut List Part",
+      "category": "renovation",
+      "media": "30x50",
+      "tags": [
+        "renovation",
+        "diy",
+        "cut list",
+        "flat-pack",
+        "woodwork",
+        "panel",
+        "part",
+        "furniture",
+        "carpentry"
+      ],
+      "thumbnail": "previews/renovation/cut-list-part.png",
+      "order": 2
+    },
+    {
+      "id": "renovation/paint-tin",
+      "path": "templates/renovation/paint-tin.json",
+      "name": "Paint Tin",
+      "category": "renovation",
+      "media": "30x50",
+      "tags": [
+        "renovation",
+        "paint",
+        "tin",
+        "colour",
+        "color",
+        "decorating",
+        "leftover",
+        "touch up",
+        "emulsion"
+      ],
+      "thumbnail": "previews/renovation/paint-tin.png",
+      "order": 3
+    },
+    {
+      "id": "renovation/tile-batch",
+      "path": "templates/renovation/tile-batch.json",
+      "name": "Tile Batch",
+      "category": "renovation",
+      "media": "30x50",
+      "tags": [
+        "renovation",
+        "tiles",
+        "batch",
+        "lot",
+        "shade",
+        "spare",
+        "leftover",
+        "bathroom",
+        "flooring"
+      ],
+      "thumbnail": "previews/renovation/tile-batch.png",
+      "order": 4
+    }
+  ],
+  "components": [
+    {
+      "id": "badges/checkbox-row",
+      "path": "components/badges/checkbox-row.json",
+      "name": "Checkbox Row"
+    },
+    {
+      "id": "badges/count-of",
+      "path": "components/badges/count-of.json",
+      "name": "Count Of"
+    },
+    {
+      "id": "badges/number-badge",
+      "path": "components/badges/number-badge.json",
+      "name": "Number Badge"
+    },
+    {
+      "id": "badges/pill",
+      "path": "components/badges/pill.json",
+      "name": "Pill"
+    },
+    {
+      "id": "badges/rating-dots",
+      "path": "components/badges/rating-dots.json",
+      "name": "Rating Dots"
+    },
+    {
+      "id": "bands/flow-arrow",
+      "path": "components/bands/flow-arrow.json",
+      "name": "Flow Arrow"
+    },
+    {
+      "id": "bands/header-bar",
+      "path": "components/bands/header-bar.json",
+      "name": "Header Bar"
+    },
+    {
+      "id": "bands/inverse-band",
+      "path": "components/bands/inverse-band.json",
+      "name": "Inverse Band"
+    },
+    {
+      "id": "codes/asset-id",
+      "path": "components/codes/asset-id.json",
+      "name": "Asset ID"
+    },
+    {
+      "id": "codes/barcode-caption",
+      "path": "components/codes/barcode-caption.json",
+      "name": "Barcode + Caption"
+    },
+    {
+      "id": "codes/qr-caption",
+      "path": "components/codes/qr-caption.json",
+      "name": "QR + Caption"
+    },
+    {
+      "id": "decor/divider",
+      "path": "components/decor/divider.json",
+      "name": "Divider"
+    },
+    {
+      "id": "decor/frame",
+      "path": "components/decor/frame.json",
+      "name": "Frame"
+    },
+    {
+      "id": "signs/handling-mark",
+      "path": "components/signs/handling-mark.json",
+      "name": "Handling Mark"
+    },
+    {
+      "id": "signs/hazard-stripes",
+      "path": "components/signs/hazard-stripes.json",
+      "name": "Hazard Stripes"
+    },
+    {
+      "id": "signs/warning-banner",
+      "path": "components/signs/warning-banner.json",
+      "name": "Warning Banner"
+    },
+    {
+      "id": "text/date-stamp",
+      "path": "components/text/date-stamp.json",
+      "name": "Date Stamp"
+    },
+    {
+      "id": "text/icon-text",
+      "path": "components/text/icon-text.json",
+      "name": "Icon + Text"
+    },
+    {
+      "id": "text/key-value-list",
+      "path": "components/text/key-value-list.json",
+      "name": "Key / Value List"
+    },
+    {
+      "id": "text/kicker-value",
+      "path": "components/text/kicker-value.json",
+      "name": "Kicker + Value"
+    },
+    {
+      "id": "text/owner-line",
+      "path": "components/text/owner-line.json",
+      "name": "Owner Line"
+    },
+    {
+      "id": "text/stat-pair",
+      "path": "components/text/stat-pair.json",
+      "name": "Stat Pair"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "layouts/badge",
+      "path": "layouts/badge.json",
+      "name": "Badge"
+    },
+    {
+      "id": "layouts/full",
+      "path": "layouts/full.json",
+      "name": "Full"
+    },
+    {
+      "id": "layouts/grid-2x2",
+      "path": "layouts/grid-2x2.json",
+      "name": "Grid 2×2"
+    },
+    {
+      "id": "layouts/header-body-footer",
+      "path": "layouts/header-body-footer.json",
+      "name": "Header, body, footer"
+    },
+    {
+      "id": "layouts/header-body",
+      "path": "layouts/header-body.json",
+      "name": "Header + body"
+    },
+    {
+      "id": "layouts/icon-left",
+      "path": "layouts/icon-left.json",
+      "name": "Icon left"
+    },
+    {
+      "id": "layouts/qr-right",
+      "path": "layouts/qr-right.json",
+      "name": "QR right"
+    },
+    {
+      "id": "layouts/tall-header-body-footer",
+      "path": "layouts/tall-header-body-footer.json",
+      "name": "Tall: header, body, footer"
+    },
+    {
+      "id": "layouts/tall-qr-card",
+      "path": "layouts/tall-qr-card.json",
+      "name": "Tall: QR card"
+    },
+    {
+      "id": "layouts/tall-sign",
+      "path": "layouts/tall-sign.json",
+      "name": "Tall: sign"
+    },
+    {
+      "id": "layouts/two-columns",
+      "path": "layouts/two-columns.json",
+      "name": "Two columns"
+    }
+  ],
+  "assets": []
+}

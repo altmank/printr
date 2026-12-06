@@ -1,0 +1,71 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "freezer/meal-prep",
+  "name": "Meal Prep",
+  "description": "Batch-cooked meal with its day, date and reheat note",
+  "tags": ["freezer", "meal-prep", "batch", "reheat", "food", "meal", "lunch", "tub"],
+  "category": "freezer",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/two-columns",
+  "zones": [
+    { "id": "left", "w": 224 },
+    { "id": "right", "w": 120 }
+  ],
+  "fields": [
+    { "id": "meal", "label": "Meal", "type": "text", "default": "Chilli con carne", "placeholder": "Chilli con carne", "required": true, "maxLength": 40 },
+    {
+      "id": "day", "label": "Day", "type": "choice", "default": "MON",
+      "options": [
+        { "value": "MON", "label": "Monday" }, { "value": "TUE", "label": "Tuesday" }, { "value": "WED", "label": "Wednesday" },
+        { "value": "THU", "label": "Thursday" }, { "value": "FRI", "label": "Friday" }, { "value": "SAT", "label": "Saturday" },
+        { "value": "SUN", "label": "Sunday" }
+      ]
+    },
+    { "id": "reheat", "label": "Reheat", "type": "text", "default": "Microwave 3 min, stir", "placeholder": "Oven 180 °C, 25 min", "maxLength": 48 },
+    { "id": "made", "label": "Made", "type": "date", "default": "today", "required": true }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "main", "type": "group", "zone": "left",
+      "stack": { "direction": "column", "gap": 12, "align": "stretch", "justify": "center" },
+      "children": [
+        {
+          "id": "meal", "type": "text", "text": "{meal}", "weight": 800, "size": 48, "fit": "fill", "minSize": 24,
+          "maxSize": 52, "maxLines": 3, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "valign": "middle",
+          "textBox": "em", "grow": 1
+        },
+        {
+          "id": "reheat", "type": "text", "text": "{reheat}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18,
+          "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "hideIfEmpty": true
+        }
+      ]
+    },
+    {
+      "id": "side", "type": "group", "zone": "right",
+      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "children": [
+        {
+          "id": "day", "type": "text", "visibleIf": "day", "text": "{day|upper}", "font": "barlow-condensed",
+          "weight": 800, "size": 64, "fit": "shrink", "minSize": 32, "maxLines": 1, "align": "center", "valign": "middle",
+          "invert": true, "radius": 8, "h": 96
+        },
+        {
+          "id": "made_label", "type": "text", "text": "MADE", "weight": 700, "size": 18, "letterSpacing": 1,
+          "align": "center", "h": 20
+        },
+        {
+          "id": "made", "type": "text", "text": "{made|D MMM|upper}", "weight": 800, "size": 32, "fit": "shrink",
+          "minSize": 18, "maxLines": 1, "align": "center", "h": 36
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "meal": "Chilli con carne", "day": "MON", "reheat": "Microwave 3 min, stir", "made": "2026-12-05" } },
+    { "name": "Long values", "values": { "meal": "Chicken tikka masala with pilau rice", "day": "WED", "reheat": "Thaw overnight. Oven 180 °C, 25 min, covered", "made": "2026-12-28" } },
+    { "name": "Minimal", "values": { "meal": "Lentil soup", "day": "", "reheat": "", "made": "2026-12-05" } }
+  ]
+}

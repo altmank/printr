@@ -1,0 +1,17 @@
+{ "schema": "p1l-template/1", "id": "shapes", "name": "Shapes, fills and lines",
+  "media": { "size": "30x50", "margin": 0 },
+  "elements": [
+    { "id": "r1", "type": "rect", "x": 8, "y": 8, "w": 80, "h": 60, "fill": "gray25", "stroke": 2, "radius": 8 },
+    { "id": "r2", "type": "rect", "x": 96, "y": 8, "w": 80, "h": 60, "fill": "hatch", "stroke": 3, "strokeStyle": "dashed" },
+    { "id": "r3", "type": "rect", "x": 184, "y": 8, "w": 80, "h": 60, "fill": { "pattern": "dots", "width": 2, "gap": 4 }, "stroke": 2, "sides": ["top", "bottom"] },
+    { "id": "e1", "type": "ellipse", "x": 272, "y": 8, "w": 104, "h": 60, "fill": "gray50", "stroke": 2, "strokeStyle": "double" },
+    { "id": "l1", "type": "line", "x1": 8, "y1": 88, "x2": 180, "y2": 88, "stroke": 3, "arrowEnd": "triangle" },
+    { "id": "l2", "type": "line", "x1": 8, "y1": 104, "x2": 180, "y2": 104, "stroke": 2, "strokeStyle": "dotted", "arrowStart": "dot", "arrowEnd": "open" },
+    { "id": "l3", "type": "line", "x1": 196, "y1": 80, "x2": 376, "y2": 116, "stroke": 2, "strokeStyle": "dash-dot", "arrowEnd": "bar" },
+    { "id": "s1", "type": "shape", "shape": "star", "x": 8, "y": 128, "w": 64, "h": 64, "fill": "black" },
+    { "id": "s2", "type": "shape", "shape": "warning", "x": 80, "y": 128, "w": 72, "h": 64, "stroke": 4 },
+    { "id": "s3", "type": "shape", "shape": "arrow", "x": 160, "y": 136, "w": 80, "h": 48, "fill": "crosshatch", "stroke": 2 },
+    { "id": "s4", "type": "shape", "shape": "checkbox", "x": 248, "y": 136, "w": 48, "h": 48, "stroke": 3, "checked": true },
+    { "id": "s5", "type": "shape", "shape": "hexagon", "x": 304, "y": 128, "w": 72, "h": 64, "fill": "gray75", "rotation": 30 },
+    { "id": "r4", "type": "rect", "x": 8, "y": 204, "w": 368, "h": 28, "fill": "stripes-v" }
+  ] }

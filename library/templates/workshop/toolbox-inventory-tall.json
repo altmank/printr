@@ -1,0 +1,219 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "workshop/toolbox-inventory-tall",
+  "name": "Toolbox Inventory Tall",
+  "description": "Tall toolbox lid checklist with owner and check date",
+  "tags": ["workshop", "toolbox", "inventory", "checklist", "kit", "case", "contents"],
+  "category": "workshop",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "layout": "layouts/tall-header-body-footer",
+  "zones": [
+    { "id": "header", "name": "Title band", "x": 0, "right": 0, "y": 8, "h": 64 },
+    { "id": "body", "name": "Contents list", "y": 88, "bottom": 96 }
+  ],
+  "fields": [
+    { "id": "title", "label": "Title", "type": "text", "default": "Drill kit", "placeholder": "Drill kit", "required": true, "maxLength": 24 },
+    { "id": "item_1", "label": "Item 1", "type": "text", "default": "Cordless drill 18V", "maxLength": 24, "placeholder": "Cordless drill 18V", "required": true, "help": "One item per row; empty rows print as blank boxes to fill in by hand" },
+    { "id": "item_2", "label": "Item 2", "type": "text", "default": "Battery 4Ah (x2)", "maxLength": 24 },
+    { "id": "item_3", "label": "Item 3", "type": "text", "default": "Charger", "maxLength": 24 },
+    { "id": "item_4", "label": "Item 4", "type": "text", "default": "Drill bits, HSS set", "maxLength": 24 },
+    { "id": "item_5", "label": "Item 5", "type": "text", "default": "Driver bits, 32 pc", "maxLength": 24 },
+    { "id": "item_6", "label": "Item 6", "type": "text", "default": "Depth stop", "maxLength": 24 },
+    { "id": "item_7", "label": "Item 7", "type": "text", "default": "", "maxLength": 24 },
+    { "id": "item_8", "label": "Item 8", "type": "text", "default": "", "maxLength": 24 },
+    { "id": "item_9", "label": "Item 9", "type": "text", "default": "", "maxLength": 24 },
+    { "id": "item_10", "label": "Item 10", "type": "text", "default": "", "maxLength": 24 },
+    { "id": "owner", "label": "Owner", "type": "text", "default": "R. Haddad", "placeholder": "R. Haddad", "maxLength": 24 },
+    { "id": "checked_on", "label": "Last checked", "type": "date", "help": "Leave empty to hide" }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "title", "type": "text", "zone": "header", "text": "{title|upper}", "size": 44, "weight": 800, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "align": "center", "valign": "middle", "invert": true, "padding": [0, 16] },
+    {
+      "id": "list", "type": "group", "zone": "body",
+      "stack": { "direction": "column", "gap": 0, "align": "stretch" },
+      "children": [
+        {
+          "id": "row_1", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_1", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_1", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_1", "type": "text", "grow": 1, "text": "{item_1}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_1", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_2", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_2", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_2", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_2", "type": "text", "grow": 1, "text": "{item_2}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_2", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_3", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_3", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_3", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_3", "type": "text", "grow": 1, "text": "{item_3}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_3", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_4", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_4", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_4", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_4", "type": "text", "grow": 1, "text": "{item_4}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_4", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_5", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_5", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_5", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_5", "type": "text", "grow": 1, "text": "{item_5}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_5", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_6", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_6", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_6", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_6", "type": "text", "grow": 1, "text": "{item_6}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_6", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_7", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_7", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_7", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_7", "type": "text", "grow": 1, "text": "{item_7}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_7", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_8", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_8", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_8", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_8", "type": "text", "grow": 1, "text": "{item_8}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_8", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_9", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_9", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_9", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_9", "type": "text", "grow": 1, "text": "{item_9}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_9", "type": "rect", "h": 2, "fill": "black" }
+          ]
+        },
+        {
+          "id": "row_10", "type": "group", "grow": 1,
+          "stack": { "direction": "column", "gap": 3, "align": "stretch" },
+          "children": [
+            {
+              "id": "cells_10", "type": "group", "grow": 1,
+              "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+              "children": [
+                { "id": "box_10", "type": "shape", "shape": "checkbox", "w": 22, "h": 22, "stroke": 2, "radius": 3 },
+                { "id": "item_10", "type": "text", "grow": 1, "text": "{item_10}", "font": "barlow-condensed", "size": 32, "weight": 600, "fit": "fill", "minSize": 16, "maxSize": 32, "textBox": "em", "lineHeight": 1.1, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+              ]
+            },
+            { "id": "rule_10", "type": "rect", "h": 2, "fill": "none" }
+          ]
+        }
+      ]
+    },
+    { "id": "footer_rule", "type": "rect", "zone": "footer", "fill": "none", "stroke": 3, "sides": ["top"] },
+    {
+      "id": "footer_row", "type": "group", "zone": "footer", "padding": [12, 0, 0, 0],
+      "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+      "children": [
+        {
+          "id": "owner_col", "type": "group", "grow": 1, "visibleIf": "owner",
+          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "children": [
+            { "id": "owner_kicker", "type": "text", "h": 20, "text": "OWNER", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
+            { "id": "owner", "type": "text", "h": 28, "text": "{owner}", "size": 24, "weight": 700, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "valign": "top" }
+          ]
+        },
+        {
+          "id": "checked_col", "type": "group", "w": 144, "visibleIf": "checked_on",
+          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "children": [
+            { "id": "checked_kicker", "type": "text", "h": 20, "text": "CHECKED", "size": 18, "weight": 700, "letterSpacing": 1, "align": "right", "valign": "top" },
+            { "id": "checked_on", "type": "text", "h": 28, "text": "{checked_on|D MMM YYYY}", "size": 24, "weight": 700, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "top" }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "title": "Drill kit", "item_1": "Cordless drill 18V", "item_2": "Battery 4Ah (x2)", "item_3": "Charger", "item_4": "Drill bits, HSS set", "item_5": "Driver bits, 32 pc", "item_6": "Depth stop", "item_7": "", "item_8": "", "item_9": "", "item_10": "", "owner": "R. Haddad", "checked_on": "2026-11-28" } },
+    { "name": "Long values", "values": { "title": "Electrician's go-bag", "item_1": "Insulated drivers (6)", "item_2": "Voltage tester, 2-pole", "item_3": "Wire strippers 10-24", "item_4": "Side cutters", "item_5": "Needle-nose pliers", "item_6": "Crimp tool + ferrules", "item_7": "Tape measure 5 m", "item_8": "Headlamp + spare AAA", "item_9": "Electrical tape x3", "item_10": "Lockout kit, 2 locks", "owner": "B. Adeyemi-Clarke", "checked_on": "2026-12-01" } },
+    { "name": "Minimal", "values": { "title": "First aid", "item_1": "Plasters", "item_2": "Gauze pads", "item_3": "Tape", "item_4": "", "item_5": "", "item_6": "", "item_7": "", "item_8": "", "item_9": "", "item_10": "", "owner": "", "checked_on": "" } }
+  ]
+}

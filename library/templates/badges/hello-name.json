@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "badges/hello-name",
+  "name": "Hello, Name",
+  "description": "Hello-my-name-is sticker with pronouns and role",
+  "tags": ["badge", "name", "event", "hello", "meetup", "name tag", "sticker"],
+  "category": "badges",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/badge",
+  "fields": [
+    { "id": "name", "label": "Name", "type": "text", "default": "Alex", "placeholder": "Alex", "required": true, "maxLength": 24 },
+    { "id": "greeting", "label": "Greeting", "type": "choice", "options": ["Hello", "Hi", "Bonjour", "Hola", "Hallo", "Ciao"], "allowCustom": true, "default": "Hello" },
+    { "id": "pronouns", "label": "Pronouns", "type": "text", "default": "they/them", "placeholder": "she/her", "maxLength": 16 },
+    { "id": "role", "label": "Role", "type": "text", "default": "Volunteer", "placeholder": "Workshop host", "maxLength": 32 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    { "id": "band_bg", "type": "rect", "zone": "band", "fill": "black" },
+    {
+      "id": "band", "type": "group", "zone": "band", "padding": [0, 12],
+      "stack": { "direction": "row", "gap": 12, "align": "center" },
+      "children": [
+        { "id": "wave", "type": "icon", "w": 36, "h": 36, "icon": "mdi:hand-wave", "color": "white" },
+        { "id": "greeting", "type": "text", "h": 52, "grow": 1, "text": "{greeting|upper}", "weight": 900, "size": 36, "letterSpacing": 2, "fit": "shrink", "minSize": 24, "maxLines": 1, "color": "white", "align": "left", "valign": "middle", "textBox": "cap" }
+      ]
+    },
+    {
+      "id": "who", "type": "group", "zone": "name",
+      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "children": [
+        { "id": "name", "type": "text", "grow": 1, "text": "{name}", "font": "nunito", "weight": 900, "size": 100, "fit": "fill", "minSize": 32, "maxSize": 112, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "center", "valign": "middle", "textBox": "cap" },
+        { "id": "pronouns", "type": "text", "h": 28, "text": "{pronouns}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "center", "valign": "middle" }
+      ]
+    },
+    { "id": "role", "type": "text", "zone": "footer", "text": "{role}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle" }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "name": "Alex", "greeting": "Hello", "pronouns": "they/them", "role": "Volunteer" } },
+    { "name": "Long values", "values": { "name": "Anastasia Wojciechowska", "greeting": "Bonjour", "pronouns": "she/they", "role": "Lead organiser, Repair Café Leeds" } },
+    { "name": "Minimal", "values": { "name": "Jo", "greeting": "Hi", "pronouns": "", "role": "" } }
+  ]
+}

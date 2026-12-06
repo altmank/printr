@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "lab/sample-id",
+  "name": "Sample",
+  "description": "Numbered sample with type, date, initials and QR",
+  "tags": ["lab", "sample", "id", "qr", "serial", "specimen", "tube", "vial"],
+  "category": "lab",
+  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
+  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "layout": "layouts/qr-right",
+  "fields": [
+    { "id": "sample_id", "label": "Sample no.", "type": "counter", "start": 1, "step": 1, "pad": 4, "prefix": "S-", "default": 42, "help": "Counts up for each copy in a print run" },
+    { "id": "type", "label": "Sample type", "type": "text", "default": "Soil, 0–10 cm", "placeholder": "Soil, 0–10 cm", "maxLength": 40 },
+    { "id": "date", "label": "Date", "type": "date", "default": "today", "required": true },
+    { "id": "by", "label": "Initials", "type": "text", "default": "AK", "placeholder": "AK", "maxLength": 6 }
+  ],
+  "defaults": { "font": "inter" },
+  "elements": [
+    {
+      "id": "main", "type": "group", "zone": "main",
+      "stack": { "direction": "column", "gap": 6, "align": "stretch" },
+      "children": [
+        { "id": "sample_id", "type": "text", "grow": 1, "text": "{sample_id}", "font": "jetbrains-mono", "weight": 800, "size": 64, "fit": "shrink", "minSize": 24, "maxLines": 1, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" },
+        { "id": "type", "type": "text", "h": 52, "text": "{type}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "left", "valign": "top" },
+        { "id": "rule", "type": "rect", "h": 2, "fill": "black" },
+        {
+          "id": "meta", "type": "group", "h": 28,
+          "stack": { "direction": "row", "gap": 12, "align": "center" },
+          "children": [
+            { "id": "date", "type": "text", "h": 28, "text": "{date|D MMM YY|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "valign": "middle" },
+            { "id": "by", "type": "text", "h": 28, "grow": 1, "text": "{by|upper|pre:BY }", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "middle" }
+          ]
+        }
+      ]
+    },
+    { "id": "qr", "type": "qr", "zone": "side", "anchor": "center", "w": 128, "h": 128, "data": "{sample_id}", "ecc": "M", "quietZone": 2 }
+  ],
+  "samples": [
+    { "name": "Typical", "values": { "sample_id": 42, "type": "Soil, 0–10 cm", "date": "2026-12-05", "by": "AK" } },
+    { "name": "Long values", "values": { "sample_id": 99999, "type": "Groundwater, borehole BH-07, filtered", "date": "2026-09-30", "by": "MDH" } },
+    { "name": "Minimal", "values": { "sample_id": 1, "type": "", "date": "2026-12-05", "by": "" } }
+  ]
+}

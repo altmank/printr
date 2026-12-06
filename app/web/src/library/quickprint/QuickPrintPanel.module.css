@@ -1,0 +1,227 @@
+/* Quick print panel. The root is a size container: narrow (phone, showcase card) stacks preview over form,
+   wide (≥ 760 px) puts the preview left and a 380 px form column right. `--aspect` = label height / width. */
+
+.root {
+  container: qp / inline-size;
+  --stage-pad: var(--sp-4);
+  --stage-max: 46vh;
+  min-height: 0;
+}
+.compact {
+  --stage-pad: var(--sp-3);
+  --stage-max: 280px;
+}
+.phone {
+  --stage-max: 32vh;
+}
+
+.panel {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+/* Preview */
+.previewCol {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  height: min(calc((100cqw - 2 * var(--stage-pad)) * var(--aspect) + 2 * var(--stage-pad)), var(--stage-max));
+  padding: var(--stage-pad);
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+.canvasHost {
+  display: grid;
+  place-items: center;
+}
+.canvas {
+  display: block;
+  image-rendering: pixelated;
+  background: var(--paper);
+  border-radius: 2px;
+  box-shadow: var(--shadow-paper);
+}
+.placeholder {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1 / var(--aspect);
+  border-radius: 2px;
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+  opacity: 0.6;
+}
+.meta {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+}
+.meta:empty {
+  display: none;
+}
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: 100%;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--warning-soft);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.warning svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  color: var(--warning);
+}
+.danger {
+  background: var(--danger-soft);
+}
+.danger svg {
+  color: var(--danger);
+}
+
+/* Form */
+.side {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.fields {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+}
+.noFields {
+  margin: 0;
+  color: var(--ink-2);
+}
+.footer {
+  display: grid;
+  gap: var(--sp-3);
+}
+.copiesRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.stock {
+  flex: 0 1 220px;
+  min-width: 0;
+}
+.copiesLabel {
+  font-size: var(--text-sm);
+  font-weight: 550;
+  color: var(--ink-2);
+}
+.range {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.disabledWrap {
+  display: block;
+  cursor: not-allowed;
+}
+.why {
+  margin: 0;
+  min-height: var(--lh-sm);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  color: var(--ink-3);
+  text-align: center;
+}
+@media (pointer: coarse) {
+  .kbdHint {
+    display: none;
+  }
+}
+
+/* Wide: preview left, form column right. */
+@container qp (min-width: 760px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 0;
+    height: 100%;
+  }
+  .previewCol {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: var(--sp-6);
+    background: var(--bg-sunken);
+  }
+  .stage {
+    height: auto;
+    min-height: 0;
+    padding: var(--sp-6);
+    background: none;
+  }
+  .meta {
+    justify-items: center;
+  }
+  .warning {
+    max-width: 560px;
+  }
+  .side {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0;
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+  }
+  .fields {
+    overflow-y: auto;
+    padding: var(--sp-5);
+  }
+  .footer {
+    padding: var(--sp-4) var(--sp-5) var(--sp-3);
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Phone screen: sticky preview, fixed Print bar. */
+.phone .stage {
+  border-radius: 0;
+}
+.phone .previewCol {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-sunken);
+}
+.phone .meta {
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+.phone .meta:empty {
+  display: none;
+}
+.phone .fields {
+  padding: 0 var(--sp-4);
+}
+.phone .side {
+  /* room for the fixed footer */
+  padding-bottom: calc(160px + var(--safe-bottom));
+}
+.phone .footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-2) + var(--safe-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+}
+.phone .why {
+  min-height: 0;
+}

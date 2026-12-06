@@ -1,0 +1,220 @@
+/* Library card: a sunken "desk" stage with the label on paper as the hero, then name + meta. No card chrome. */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.card:focus-visible {
+  box-shadow: none;
+}
+.card:focus-visible .stage {
+  box-shadow: var(--focus-ring);
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: var(--stage-ar, 5 / 4);
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}
+.card:hover .stage {
+  background: color-mix(in srgb, var(--bg-sunken) 96%, var(--ink));
+}
+.card:active .stage {
+  transform: scale(0.99);
+}
+
+/* The padded box the paper is fitted into ("contain" for any aspect, via container units). */
+.fit {
+  position: absolute;
+  inset: var(--stage-pad, var(--sp-5));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.paper {
+  width: min(100cqw, 100cqh * var(--ar));
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.card:hover .paper,
+.card:focus-visible .paper {
+  transform: translateY(-2px);
+}
+.card:hover .paper > div > div,
+.card:focus-visible .paper > div > div {
+  box-shadow: var(--shadow-paper), var(--shadow-2);
+}
+
+.badge {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  padding: 0 var(--sp-1_5);
+  border-radius: var(--r-xs);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+}
+
+.starMark {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  fill: currentColor;
+}
+
+/* Hover/focus actions (desktop). */
+.actions {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.actions > * {
+  pointer-events: auto;
+}
+.star {
+  position: absolute;
+  top: var(--sp-1_5);
+  right: var(--sp-1_5);
+  color: var(--ink-3);
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.star[aria-pressed='true'] {
+  background: transparent;
+}
+.starOn {
+  opacity: 1;
+  color: var(--accent);
+}
+.starOn svg {
+  fill: currentColor;
+}
+.toolbar {
+  position: absolute;
+  bottom: var(--sp-2);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-0_5);
+  padding: var(--sp-0_5);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+.card:hover .star,
+.card:focus-within .star,
+.card:hover .toolbar,
+.card:focus-within .toolbar {
+  opacity: 1;
+}
+.card:hover .toolbar,
+.card:focus-within .toolbar {
+  transform: translate(-50%, 0);
+}
+/* An open ⋯ menu keeps the toolbar up. */
+.toolbar:has([data-state='open']) {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-0_5);
+  min-width: 0;
+  padding: 0 var(--sp-1);
+}
+.name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.meta {
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone long-press sheet */
+.sheetList {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sp-2);
+}
+.sheetItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 52px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-align: left;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.sheetItem:hover,
+.sheetItem:active {
+  background: var(--surface-2);
+}
+.sheetItem svg {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  color: var(--ink-2);
+}
+.sheetDanger,
+.sheetDanger svg {
+  color: var(--danger);
+}
+.sheetSep {
+  height: 1px;
+  margin: var(--sp-1) 0;
+  border: 0;
+  background: var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .paper,
+  .card:focus-visible .paper {
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .fit {
+    inset: var(--stage-pad, var(--sp-3));
+  }
+}

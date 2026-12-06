@@ -1,0 +1,57 @@
+{
+  "schema": "p1l-template/1",
+  "id": "freezer/freezer-bag",
+  "name": "Freezer Bag",
+  "description": "Freezer bags and tubs: what it is, how many portions, when it went in and when to use it by.",
+  "category": "freezer",
+  "tags": ["freezer", "frozen", "date", "portions", "meal"],
+  "media": { "size": "30x50" },
+  "layout": "layouts/header-body",
+  "zones": [
+    { "id": "header", "x": 0, "w": 384 },
+    { "id": "body", "stack": { "direction": "column", "gap": 8 } }
+  ],
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "contents", "type": "text", "label": "Contents", "placeholder": "Beef chilli", "required": true, "default": "Beef chilli", "maxLength": 28 },
+    { "id": "kind", "type": "choice", "label": "Type", "options": ["Meat", "Fish", "Vegetables", "Ready meal"], "default": "Ready meal" },
+    { "id": "portions", "type": "number", "label": "Portions", "min": 1, "max": 12, "step": 1, "unit": "portions", "default": 2 },
+    { "id": "frozen", "type": "date", "label": "Date frozen", "default": "today", "format": "D MMM YY" }
+  ],
+  "elements": [
+    { "id": "band", "name": "Header band", "type": "text", "zone": "header", "text": "FROZEN · {kind|upper}", "invert": true, "size": 28, "weight": 800, "letterSpacing": 1, "valign": "middle", "padding": [0, 64, 0, 12], "fit": "shrink", "minSize": 24 },
+    { "id": "snowflake", "name": "Snowflake", "type": "icon", "icon": "lucide:snowflake", "x": 328, "y": 18, "w": 36, "h": 36, "color": "white", "strokeWidth": 2.5 },
+    { "id": "contents", "name": "Contents", "type": "text", "zone": "body", "h": 76, "text": "{contents}", "size": 64, "weight": 800, "fit": "shrink", "minSize": 28, "wrap": true, "maxLines": 2, "ellipsis": true, "valign": "middle", "lineHeight": 1.0 },
+    { "id": "rule", "type": "rect", "zone": "body", "h": 3, "fill": "black", "stroke": 0 },
+    {
+      "id": "facts", "name": "Dates and portions", "type": "group", "zone": "body", "h": 60,
+      "stack": { "direction": "row", "gap": 8 },
+      "children": [
+        {
+          "id": "frozen-col", "type": "group", "grow": 1, "stack": { "direction": "column", "gap": 4 },
+          "children": [
+            { "id": "frozen-kicker", "type": "text", "h": 18, "text": "FROZEN", "size": 18, "weight": 700, "letterSpacing": 1 },
+            { "id": "frozen-value", "type": "text", "h": 32, "text": "{frozen}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24 }
+          ]
+        },
+        {
+          "id": "use-col", "type": "group", "grow": 1, "stack": { "direction": "column", "gap": 4 },
+          "children": [
+            { "id": "use-kicker", "type": "text", "h": 18, "text": "USE BY", "size": 18, "weight": 700, "letterSpacing": 1 },
+            { "id": "use-value", "type": "text", "h": 32, "text": "{frozen|add:3m|D MMM YY}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24 }
+          ]
+        },
+        {
+          "id": "portions-col", "type": "group", "w": 96, "visibleIf": "portions", "stack": { "direction": "column", "gap": 4 },
+          "children": [
+            { "id": "portions-kicker", "type": "text", "h": 18, "text": "SERVES", "size": 18, "weight": 700, "letterSpacing": 1 },
+            { "id": "portions-value", "type": "text", "h": 32, "text": "{portions}", "size": 28, "weight": 800 }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    { "name": "Chicken thighs", "values": { "contents": "Chicken thighs, boneless", "kind": "Meat", "portions": 4, "frozen": "2026-11-30" } }
+  ]
+}

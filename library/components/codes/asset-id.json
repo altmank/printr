@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../app/core/schema/p1l-component-1.schema.json",
+  "schema": "p1l-component/1",
+  "id": "codes/asset-id",
+  "name": "Asset ID",
+  "description": "ASSET kicker over a big mono ID, with an optional Code 128 barcode of the ID.",
+  "tags": [
+    "asset",
+    "id",
+    "inventory",
+    "barcode",
+    "serial"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 288,
+    "h": 128
+  },
+  "minSize": {
+    "w": 160,
+    "h": 112
+  },
+  "stretch": "both",
+  "params": [
+    {
+      "id": "id",
+      "label": "Asset ID",
+      "type": "text",
+      "default": "A-00147",
+      "placeholder": "A-00147",
+      "required": true,
+      "maxLength": 16,
+      "help": "Can hold {serial} from the template"
+    },
+    {
+      "id": "kicker",
+      "label": "Kicker",
+      "type": "text",
+      "default": "ASSET",
+      "maxLength": 16
+    },
+    {
+      "id": "barcode",
+      "label": "Show barcode",
+      "type": "boolean",
+      "default": true
+    }
+  ],
+  "zones": [
+    {
+      "id": "box",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      }
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "kicker",
+      "type": "text",
+      "zone": "box",
+      "text": "{kicker}",
+      "weight": 700,
+      "size": 18,
+      "transform": "upper",
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "h": 20,
+      "align": "center",
+      "valign": "bottom"
+    },
+    {
+      "id": "id",
+      "type": "text",
+      "zone": "box",
+      "text": "{id}",
+      "weight": 800,
+      "size": 44,
+      "font": "jetbrains-mono",
+      "grow": 1,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "id": "bars",
+      "type": "barcode",
+      "zone": "box",
+      "h": 48,
+      "format": "code128",
+      "data": "{id}",
+      "showText": false,
+      "quietZone": 4,
+      "visibleIf": "barcode"
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "id": "A-00147",
+        "kicker": "ASSET",
+        "barcode": true
+      }
+    },
+    {
+      "name": "No barcode",
+      "values": {
+        "id": "IT-0932",
+        "kicker": "IT ASSET",
+        "barcode": false
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "id": "WKSHP-2026-0147",
+        "kicker": "Property of the workshop",
+        "barcode": true
+      }
+    }
+  ]
+}

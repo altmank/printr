@@ -1,0 +1,38 @@
+{
+  "schema": "p1l-template/1",
+  "id": "garden/seed-packet-tall",
+  "name": "Seed Packet",
+  "description": "Tall label for seed envelopes and jars: the variety, when to sow and harvest, when and where it was saved.",
+  "category": "garden",
+  "tags": ["garden", "seeds", "sow", "harvest", "tall"],
+  "media": { "size": "50x80" },
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "variety", "type": "text", "label": "Variety", "placeholder": "Black Krim", "required": true, "default": "Black Krim", "maxLength": 28 },
+    { "id": "species", "type": "text", "label": "Plant", "placeholder": "Tomato", "default": "Tomato" },
+    { "id": "sow", "type": "text", "label": "Sow", "placeholder": "Mar–Apr, indoors", "default": "Mar–Apr, indoors" },
+    { "id": "harvest", "type": "text", "label": "Harvest", "placeholder": "Jul–Sep", "default": "Jul–Sep" },
+    { "id": "saved", "type": "date", "label": "Date saved", "default": "today", "format": "MMM YYYY" },
+    { "id": "source", "type": "text", "label": "Source", "placeholder": "Allotment 14", "default": "Allotment 14" },
+    { "id": "heirloom", "type": "boolean", "label": "Heirloom", "default": false }
+  ],
+  "elements": [
+    { "id": "sprout", "name": "Sprout", "type": "icon", "icon": "lucide:sprout", "x": 144, "y": 28, "w": 96, "h": 96, "strokeWidth": 1.5 },
+    { "id": "species", "name": "Plant", "type": "text", "x": 24, "y": 140, "w": 336, "h": 24, "text": "{species|upper}", "font": "roboto-slab", "size": 24, "weight": 700, "letterSpacing": 2, "align": "center", "visibleIf": "species" },
+    { "id": "variety", "name": "Variety", "type": "text", "x": 24, "y": 172, "w": 336, "h": 156, "text": "{variety}", "font": "roboto-slab", "size": 72, "weight": 800, "fit": "shrink", "minSize": 36, "wrap": true, "maxLines": 2, "align": "center", "valign": "middle", "lineHeight": 1.05 },
+    { "id": "rule", "type": "line", "x1": 24, "y1": 348, "x2": 360, "y2": 348, "stroke": 3 },
+    { "id": "sow-kicker", "type": "text", "x": 24, "y": 364, "w": 160, "h": 18, "text": "SOW", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "sow", "type": "text", "x": 24, "y": 388, "w": 160, "h": 32, "text": "{sow}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 16 },
+    { "id": "harvest-kicker", "type": "text", "x": 200, "y": 364, "w": 160, "h": 18, "text": "HARVEST", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "harvest", "type": "text", "x": 200, "y": 388, "w": 160, "h": 32, "text": "{harvest}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24 },
+    { "id": "hair", "type": "line", "x1": 24, "y1": 436, "x2": 360, "y2": 436, "stroke": 2 },
+    { "id": "saved-kicker", "type": "text", "x": 24, "y": 452, "w": 160, "h": 18, "text": "SAVED", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "saved", "type": "text", "x": 24, "y": 476, "w": 160, "h": 32, "text": "{saved}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24 },
+    { "id": "source-kicker", "type": "text", "x": 200, "y": 452, "w": 160, "h": 18, "text": "FROM", "size": 18, "weight": 700, "letterSpacing": 1, "visibleIf": "source" },
+    { "id": "source", "type": "text", "x": 200, "y": 476, "w": 160, "h": 32, "text": "{source}", "size": 28, "weight": 800, "fit": "shrink", "minSize": 24, "visibleIf": "source" },
+    { "id": "heirloom", "name": "Heirloom pill", "type": "text", "x": 92, "y": 548, "w": 200, "h": 40, "text": "HEIRLOOM", "size": 24, "weight": 800, "letterSpacing": 2, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "visibleIf": "heirloom" }
+  ],
+  "samples": [
+    { "name": "Runner beans", "values": { "variety": "Painted Lady", "species": "Runner bean", "sow": "May, outdoors", "harvest": "Jul–Oct", "saved": "2026-09-20", "source": "Allotment 14", "heirloom": true } }
+  ]
+}

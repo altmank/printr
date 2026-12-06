@@ -1,0 +1,20 @@
+.battery {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-0_5);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.battery svg {
+  width: var(--icon);
+  height: var(--icon);
+  stroke-width: 1.75;
+}
+.low {
+  color: var(--warning);
+}
+.pct {
+  line-height: 1;
+}

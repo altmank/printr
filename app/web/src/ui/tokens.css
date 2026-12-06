@@ -1,0 +1,161 @@
+/* Design tokens: see design/system.md ("Paper & Ink"). Light is default; dark via [data-theme="dark"],
+   which useTheme() sets from the user setting or the OS preference. */
+
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef;
+  --bg-sunken: #eeebe4;
+  --surface: #ffffff;
+  --surface-2: #faf9f6;
+  --surface-3: #f1efea;
+  --line: #e6e2da;
+  --line-strong: #d4cfc4;
+  --ink: #1a1916;
+  --ink-2: #55524b;
+  --ink-3: #8a867c;
+  --accent: #3b5bdb;
+  --accent-hover: #3350c7;
+  --accent-soft: #e8edfd;
+  --accent-ink: #ffffff;
+  --success: #2f8f5b;
+  --success-soft: #e3f3ea;
+  --warning: #b7791f;
+  --warning-soft: #fbf0dc;
+  --danger: #d2453b;
+  --danger-soft: #fbe6e4;
+  --paper: #ffffff;
+  --dot: #111111;
+  --guide: #f0487a;
+  --zone: rgb(59 91 219 / 0.35);
+  --scrim: rgb(20 19 17 / 0.4);
+
+  --shadow-1: 0 1px 2px rgb(26 25 22 / 0.06), 0 0 0 1px rgb(26 25 22 / 0.04);
+  --shadow-2: 0 4px 12px rgb(26 25 22 / 0.08), 0 1px 3px rgb(26 25 22 / 0.06), 0 0 0 1px rgb(26 25 22 / 0.05);
+  --shadow-3: 0 16px 40px rgb(26 25 22 / 0.14), 0 2px 6px rgb(26 25 22 / 0.06);
+  --shadow-paper: 0 1px 1px rgb(0 0 0 / 0.08), 0 6px 16px -4px rgb(26 25 22 / 0.18);
+
+  --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 11px;
+  --lh-xs: 14px;
+  --text-sm: 12px;
+  --lh-sm: 16px;
+  --text-md: 13px;
+  --lh-md: 18px;
+  --text-lg: 15px;
+  --lh-lg: 20px;
+  --text-xl: 20px;
+  --lh-xl: 26px;
+  --text-2xl: 28px;
+  --lh-2xl: 34px;
+
+  --sp-0_5: 2px;
+  --sp-1: 4px;
+  --sp-1_5: 6px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* Library card sizes: shelf = one scrolling row; grid min = smallest column (regular, compact, phone). */
+  --card-shelf-w: 232px;
+  --card-shelf-w-sm: 168px;
+  --card-grid-min: 220px;
+  --card-grid-min-sm: 176px;
+  --card-grid-min-xs: 150px;
+
+  --ctl-sm: 24px;
+  --ctl: 28px;
+  --ctl-lg: 36px;
+  --row: 32px;
+  --icon: 16px;
+  --icon-lg: 20px;
+
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 20px;
+  --r-full: 999px;
+
+  --dur-1: 120ms;
+  --dur-2: 160ms;
+  --dur-3: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+
+  --rail-w: 52px;
+  --panel-w: 264px;
+  --inspector-w: 288px;
+  --topbar-h: 48px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141311;
+  --bg-sunken: #0e0d0c;
+  --surface: #1c1b18;
+  --surface-2: #232220;
+  --surface-3: #2b2a27;
+  --line: #2f2d2a;
+  --line-strong: #3d3b37;
+  --ink: #f3f1ec;
+  --ink-2: #b5b1a8;
+  --ink-3: #7f7b72;
+  --accent: #6e8bff;
+  --accent-hover: #86a0ff;
+  --accent-soft: #222b4a;
+  --accent-ink: #0e1430;
+  --success: #4cc38a;
+  --success-soft: #16301f;
+  --warning: #e5a84b;
+  --warning-soft: #33270f;
+  --danger: #ff6b60;
+  --danger-soft: #3a1714;
+  --guide: #ff6b9a;
+  --zone: rgb(110 139 255 / 0.4);
+  --scrim: rgb(0 0 0 / 0.55);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-2: 0 8px 20px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-3: 0 20px 48px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-paper: 0 0 0 1px rgb(255 255 255 / 0.14), 0 1px 1px rgb(0 0 0 / 0.4), 0 10px 28px -6px rgb(0 0 0 / 0.7);
+}
+
+/* Touch density: same components, bigger targets and type. */
+@media (pointer: coarse) {
+  :root {
+    --text-xs: 12px;
+    --lh-xs: 16px;
+    --text-sm: 14px;
+    --lh-sm: 20px;
+    --text-md: 16px;
+    --lh-md: 22px;
+    --text-lg: 17px;
+    --lh-lg: 24px;
+    --text-xl: 22px;
+    --lh-xl: 28px;
+    --ctl-sm: 36px;
+    --ctl: 44px;
+    --ctl-lg: 52px;
+    --row: 44px;
+    --icon: 20px;
+    --icon-lg: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+}

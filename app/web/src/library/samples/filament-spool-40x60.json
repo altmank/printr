@@ -1,0 +1,37 @@
+{
+  "schema": "p1l-template/1",
+  "id": "filament/filament-spool",
+  "name": "Filament Spool",
+  "description": "Spool side label on 40 × 60 mm stock: material in big type, colour and brand, nozzle and bed temperatures, date opened.",
+  "category": "filament",
+  "tags": ["3d printing", "filament", "spool", "pla", "temperature"],
+  "media": { "size": "40x60" },
+  "defaults": { "font": "inter", "weight": 700 },
+  "fields": [
+    { "id": "material", "type": "choice", "label": "Material", "options": ["PLA", "PLA+", "PETG", "ABS", "ASA", "TPU", "Nylon"], "default": "PLA", "allowCustom": true, "required": true },
+    { "id": "colour", "type": "text", "label": "Colour", "placeholder": "Galaxy Black", "default": "Galaxy Black", "maxLength": 24 },
+    { "id": "brand", "type": "text", "label": "Brand", "placeholder": "Prusament", "default": "Prusament" },
+    { "id": "nozzle", "type": "number", "label": "Nozzle", "min": 150, "max": 320, "step": 5, "unit": "°C", "default": 215 },
+    { "id": "bed", "type": "number", "label": "Bed", "min": 0, "max": 120, "step": 5, "unit": "°C", "default": 60 },
+    { "id": "opened", "type": "date", "label": "Date opened", "default": "today", "format": "D MMM YY" }
+  ],
+  "elements": [
+    { "id": "frame", "name": "Frame", "type": "rect", "x": 8, "y": 8, "w": 304, "h": 464, "stroke": 4, "radius": 16, "fill": "none" },
+    { "id": "brand", "name": "Brand", "type": "text", "x": 24, "y": 28, "w": 272, "h": 24, "text": "{brand|upper}", "size": 22, "weight": 700, "letterSpacing": 2, "align": "center", "fit": "shrink", "minSize": 16, "visibleIf": "brand" },
+    { "id": "material", "name": "Material", "type": "text", "x": 24, "y": 60, "w": 272, "h": 120, "text": "{material|upper}", "font": "archivo-black", "weight": 900, "size": 112, "fit": "shrink", "minSize": 48, "align": "center", "valign": "middle", "lineHeight": 1.0 },
+    { "id": "colour", "name": "Colour", "type": "text", "x": 24, "y": 184, "w": 272, "h": 40, "text": "{colour}", "font": "barlow-condensed", "size": 36, "weight": 700, "fit": "shrink", "minSize": 24, "align": "center", "valign": "middle", "visibleIf": "colour" },
+    { "id": "rule", "type": "line", "x1": 24, "y1": 244, "x2": 296, "y2": 244, "stroke": 3 },
+    { "id": "nozzle-icon", "name": "Nozzle icon", "type": "icon", "icon": "mdi:printer-3d-nozzle", "x": 24, "y": 264, "w": 48, "h": 48 },
+    { "id": "nozzle-kicker", "type": "text", "x": 84, "y": 264, "w": 212, "h": 18, "text": "NOZZLE", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "nozzle", "type": "text", "x": 84, "y": 284, "w": 212, "h": 32, "text": "{nozzle} °C", "size": 30, "weight": 800, "fit": "shrink", "minSize": 24 },
+    { "id": "bed-icon", "name": "Bed icon", "type": "icon", "icon": "lucide:thermometer", "x": 24, "y": 332, "w": 48, "h": 48, "strokeWidth": 2.5 },
+    { "id": "bed-kicker", "type": "text", "x": 84, "y": 332, "w": 212, "h": 18, "text": "BED", "size": 18, "weight": 700, "letterSpacing": 1 },
+    { "id": "bed", "type": "text", "x": 84, "y": 352, "w": 212, "h": 32, "text": "{bed} °C", "size": 30, "weight": 800, "fit": "shrink", "minSize": 24 },
+    { "id": "hair", "type": "line", "x1": 24, "y1": 400, "x2": 296, "y2": 400, "stroke": 2, "visibleIf": "opened" },
+    { "id": "opened-kicker", "type": "text", "x": 24, "y": 414, "w": 120, "h": 18, "text": "OPENED", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "middle", "visibleIf": "opened" },
+    { "id": "opened", "type": "text", "x": 144, "y": 410, "w": 152, "h": 28, "text": "{opened}", "size": 26, "weight": 800, "align": "right", "valign": "middle", "fit": "shrink", "minSize": 20, "visibleIf": "opened" }
+  ],
+  "samples": [
+    { "name": "PETG orange", "values": { "material": "PETG", "colour": "Signal Orange", "brand": "Prusament", "nozzle": 240, "bed": 85, "opened": "2026-11-21" } }
+  ]
+}
