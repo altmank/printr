@@ -129,7 +129,7 @@ export interface ScheduleTolerance {
   readonly sendFactor: readonly [number, number];
   /**
    * Allowed |release − reference release| in ms; both must disconnect, or both stay connected. `Infinity` = don't
-   * check the release (print P5 proved staying connected feeds properly; docs/print-debug.md).
+   * check the release (staying connected feeds properly).
    */
   readonly releaseMs: number;
 }

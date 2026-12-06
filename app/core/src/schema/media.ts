@@ -59,12 +59,12 @@ export function customMedia(widthMm: number, lengthMm: number, o: MediaOptions =
 }
 
 /**
- * Built-in sizes. REEKON keys are the official app's names: `30x50` is 50 mm across × 30 mm long, `50x80` is
+ * Built-in sizes. The keys are the label stock names: `30x50` is 50 mm across × 30 mm long, `50x80` is
  * 50 mm across × 80 mm long. Treat keys as names; use `widthMm`/`lengthMm` for geometry.
  */
 export const MEDIA_SIZES: Readonly<Record<string, MediaInfo>> = {
   '30x50': customMedia(50, 30, { key: '30x50', label: '50 × 30 mm', headDots: 384, rows: 240, verified: true, custom: false }),
-  // Like the official app: 49 × 78 mm stretched to 392×624, right 8 dots lost. Not yet printed.
+  // 384 dots across × 624 rows (78 mm along the feed). Not yet printed.
   '50x80': customMedia(50, 80, { key: '50x80', label: '50 × 80 mm', headDots: 384, rows: 624, custom: false }),
   // Example custom size: 40 × 60 mm third-party rolls (Phomemo M110 / Supvan T50M stock), 320×480 dots.
   '40x60': customMedia(40, 60, { key: '40x60', label: '40 × 60 mm', gapMm: 2 }),

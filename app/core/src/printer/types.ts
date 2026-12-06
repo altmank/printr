@@ -25,7 +25,7 @@ export interface PrintProgress {
 export interface PrintOptions {
   onProgress?: (p: PrintProgress) => void;
   signal?: AbortSignal;
-  /** Fail if the printer stays busy longer than this (ms). Default 20000 (the official app's timeout). */
+  /** Fail if the printer stays busy longer than this (ms). Default 20000. */
   timeoutMs?: number;
 }
 

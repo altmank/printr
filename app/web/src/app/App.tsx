@@ -13,6 +13,7 @@ const QuickPrintScreen = lazy(() => import('@/library').then((m) => ({ default: 
 const DesignerScreen = lazy(() => import('@/editor').then((m) => ({ default: m.DesignerScreen })));
 const SettingsScreen = lazy(() => import('@/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
 const AgentLinkMount = lazy(() => import('@/app/AgentLinkMount').then((m) => ({ default: m.AgentLinkMount })));
+const PublishHost = lazy(() => import('@/app/publish/PublishDialog').then((m) => ({ default: m.PublishHost })));
 const Gallery = lazy(() => import('@/dev/Gallery').then((m) => ({ default: m.Gallery })));
 
 /** App root: providers + routes (see ./routes.ts). Hash routing works in the PWA and Capacitor's WebView alike. */
@@ -60,6 +61,12 @@ export function App() {
       {getPlatform().kind !== 'android' && (
         <Suspense fallback={null}>
           <AgentLinkMount />
+        </Suspense>
+      )}
+      {/* Publish to library: desktop app only (it has the gh-backed publisher). */}
+      {getPlatform().publisher && (
+        <Suspense fallback={null}>
+          <PublishHost />
         </Suspense>
       )}
       <Toaster theme={theme} />

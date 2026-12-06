@@ -11,7 +11,8 @@ const modules = import.meta.glob<Record<string, ComponentType<LabProps>>>('../*/
 
 const cache = new Map<string, LazyExoticComponent<ComponentType<LabProps>>>();
 function labFor(stream: string) {
-  const key = Object.keys(modules).find((k) => k.startsWith(`../${stream}/dev/`));
+  // Vite writes this folder's own matches as ./dev/…
+  const key = Object.keys(modules).find((k) => k.startsWith(`../${stream}/dev/`) || (stream === 'app' && k.startsWith('./dev/')));
   if (!key) return null;
   let C = cache.get(key);
   if (!C) {

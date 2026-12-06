@@ -1,6 +1,6 @@
 /**
  * Web == Python on the wire: replays the job python/p1l printed and compares our Printer's write schedule with the
- * trace recorded from python/p1l's own send loop (ble.send_jobs, radio stubbed). See docs/print-debug.md.
+ * trace recorded from python/p1l's own send loop (ble.send_jobs, radio stubbed).
  */
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

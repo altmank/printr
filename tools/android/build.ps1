@@ -4,7 +4,7 @@
 .EXAMPLE
   tools/android/build.ps1             # build, print the APK path
   tools/android/build.ps1 -Install    # ...and install + launch on the connected phone
-  tools/android/build.ps1 -SkipWeb -Install -Serial 5984ee87
+  tools/android/build.ps1 -SkipWeb -Install -Serial <adb-serial>
 #>
 [CmdletBinding()]
 param(
@@ -15,7 +15,7 @@ param(
   [switch]$Release,          # assembleRelease instead of assembleDebug (unsigned unless -GradleArgs signs it)
   [string[]]$GradleArgs = @(), # extra gradle args, e.g. android.injected.signing.* (tools/release/release.ps1)
   [string]$Serial = $env:P1L_ADB_SERIAL,
-  [string]$Jdk = 'G:\Android\jdk-21.0.13.1+2'
+  [string]$Jdk                # JDK 21+; default: PRINTR_JDK, JAVA_HOME or a found install (env.ps1)
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -29,8 +29,10 @@ function Run($exe, [string[]]$argv) {
   if ($LASTEXITCODE -ne 0) { throw "$exe $($argv -join ' ') failed (exit $LASTEXITCODE)" }
 }
 
-if (-not (Test-Path "$Jdk\bin\java.exe")) { throw "JDK 21 not found at $Jdk (see tools/android/README.md)" }
-if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = 'G:\Android\Sdk' }
+. (Join-Path $PSScriptRoot 'env.ps1')
+$Jdk = Find-Jdk21 $Jdk
+$env:ANDROID_HOME = Find-AndroidSdk
+Write-Host "JDK $Jdk | SDK $env:ANDROID_HOME"
 $sw = [Diagnostics.Stopwatch]::StartNew()
 
 Push-Location $web
@@ -83,6 +85,6 @@ if ($Install) {
   }
   $adbArgs = @('-s', $Serial)
   Step "adb install $($apk.Name) $(if ($Serial) { "-> $Serial" })"
-  Run adb ($adbArgs + @('install', '-r', '-g', $apk.FullName))  # -g grants BLE perms (pm grant is blocked on OnePlus)
+  Run adb ($adbArgs + @('install', '-r', '-g', $apk.FullName))  # -g grants BLE perms (some OEMs block pm grant)
   Run adb ($adbArgs + @('shell', 'am', 'start', '-n', "$appId/.MainActivity"))
 }

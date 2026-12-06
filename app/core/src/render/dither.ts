@@ -1,5 +1,5 @@
 /**
- * Grayscale/RGBA → 1-bit. Luma = 0.299R + 0.587G + 0.114B (as the official app). Transparent pixels are white.
+ * Grayscale/RGBA → 1-bit. Luma = 0.299R + 0.587G + 0.114B (Rec. 601). Transparent pixels are white.
  */
 import { createBitmap1, setDot, type Bitmap1 } from '../bitmap.ts';
 import type { Dither } from '../schema/elements.ts';

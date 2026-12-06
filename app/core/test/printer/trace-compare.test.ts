@@ -1,5 +1,5 @@
 /**
- * Any transport's trace vs the real python/p1l print that fed properly (P1, docs/print-debug.md).
+ * Any transport's trace vs the real python/p1l print that fed properly.
  * Check your own session: TRACE=path/to/your.trace.json pnpm --dir app/core exec vitest run test/printer/trace-compare
  * The trace is the JSON shape of src/transport/tracing.ts (`Trace`); write events need start/end/len/hex.
  */

@@ -9,7 +9,7 @@ import type { PrinterStatus } from '../printer/types.ts';
 export const HEAD_DOTS = 384;
 /** Bytes per head row. */
 export const ROW_BYTES = HEAD_DOTS / 8;
-/** Blank rows the official app appends after every image. */
+/** Blank rows appended after every image. */
 export const FEED_ROWS = 5;
 /** First packet of every job: ":Z\0\0\0\0\0\n". */
 export const JOB_HEADER: Uint8Array = Uint8Array.of(0x3a, 0x5a, 0, 0, 0, 0, 0, 0x0a);

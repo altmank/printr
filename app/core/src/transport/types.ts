@@ -1,6 +1,6 @@
 /**
  * Transport: the only thing that moves bytes to a printer. Implementations:
- * - Tauri (btleplug) and Capacitor transports live in app/web/src/platform (Infra lane)
+ * - Tauri (btleplug) and Capacitor transports live in app/web/src/platform
  * - test doubles.
  * The Printer chunks packets to `maxChunk` and paces writes by `chunkDelayMs`; a transport only writes what it is given.
  */
@@ -16,7 +16,7 @@ export interface Transport {
   readonly kind: string;
   /** Largest chunk `write` accepts, in bytes (MTU − 3 where known; a safe default otherwise). */
   readonly maxChunk: number;
-  /** Delay the Printer waits between chunks, in ms (the official app uses 12). */
+  /** Delay the Printer waits between chunks, in ms (the printer is reliable at 12). */
   readonly chunkDelayMs: number;
   readonly connected: boolean;
   /**

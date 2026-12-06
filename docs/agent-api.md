@@ -73,7 +73,7 @@ Only one printr-mcp can hold port 47878. A second Claude Code session's server r
 opens the app in headless Edge with the link on. It then runs save → list → open → live edit → stale/bad edit refused → Ctrl+Z/Ctrl+Y
 (one undo step) → preview → navigate, and saves screenshots. It never prints. Point it at a static build
 (`vite build --outDir X` + `vite preview --outDir X --bypass-lock`): the dev server reloads whenever a source file changes.
-Last passed 2026-12-05.
+Last passed 2026-12-05, in the web build and in the Tauri exe. For the exe, start it with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` and `WEBVIEW2_USER_DATA_FOLDER=<scratch dir>`, which keeps it apart from your own instance, then run the harness with `PRINTR_CDP=http://127.0.0.1:9333`.
 
 ## Safety
 - Loopback only, and the link is off until the user turns it on.

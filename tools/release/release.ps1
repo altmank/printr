@@ -19,7 +19,7 @@ param(
   [switch]$Msi,               # also build an MSI (needs WiX; Tauri downloads it)
   [switch]$AllowTypeErrors,   # build even if `tsc` fails (default: a release must typecheck)
   [string]$Commit = 'HEAD',   # what to build; must be committed
-  [string]$Jdk = 'G:\Android\jdk-21.0.13.1+2',
+  [string]$Jdk,               # JDK 21+; default: found by tools/android/env.ps1
   [string]$Repo = 'altmank/printr'
 )
 $ErrorActionPreference = 'Stop'
@@ -28,6 +28,8 @@ $out = Join-Path $repoRoot "out\release\$Version"
 function Step($m) { Write-Host "==> $m" -ForegroundColor Cyan }
 function Run($exe, [string[]]$argv) { & $exe @argv; if ($LASTEXITCODE) { throw "$exe $($argv -join ' ') failed (exit $LASTEXITCODE)" } }
 $sw = [Diagnostics.Stopwatch]::StartNew()
+. (Join-Path $repoRoot 'tools/android/env.ps1')
+if (-not $SkipAndroid) { $Jdk = Find-Jdk21 $Jdk; $env:ANDROID_HOME = Find-AndroidSdk }
 
 # ---------------------------------------------------------------- clean source
 # A persistent worktree keeps node_modules, the cargo target and gradle caches between releases; everything else is
@@ -111,7 +113,7 @@ if (-not $SkipAndroid) {
   & (Join-Path $root 'tools\android\build.ps1') @buildArgs
   $apk = Join-Path $root 'app\web\android\app\build\outputs\apk\release\app-release.apk'
   if (-not (Test-Path $apk)) { throw "No signed APK at $apk (unsigned builds are named app-release-unsigned.apk)" }
-  $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { 'G:\Android\Sdk' }
+  $sdk = $env:ANDROID_HOME
   $apksigner = Get-ChildItem "$sdk\build-tools\*\apksigner.bat" | Sort-Object FullName | Select-Object -Last 1
   if ($apksigner) { $env:JAVA_HOME = $Jdk; Run $apksigner.FullName @('verify', $apk); Write-Host 'apksigner: verified' }
   $dst = Join-Path $out "PrintR-$Version-android.apk"; Copy-Item $apk $dst -Force; $artifacts += $dst

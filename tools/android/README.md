@@ -5,8 +5,8 @@ The Android app is `app/web` wrapped with **Capacitor 8**. This page covers what
 ## Toolchain (verified 2026-12-05)
 | Piece | Notes |
 |---|---|
-| JDK 21 (Temurin) | **Required.** Capacitor 8 and the BLE plugin compile with `JavaVersion.VERSION_21`. `build.ps1 -Jdk <path>` picks it. |
-| Android SDK (`ANDROID_HOME`) | platform `android-36`, build-tools 35/36, cmdline-tools, platform-tools, licences accepted |
+| JDK 21 (Temurin) | **Required.** Capacitor 8 and the BLE plugin compile with `JavaVersion.VERSION_21`. Found by `env.ps1`: `-Jdk <path>`, then `PRINTR_JDK`, `JAVA_HOME` (if 21+), then common install folders. |
+| Android SDK (`ANDROID_HOME`, `ANDROID_SDK_ROOT` or `%LOCALAPPDATA%\Android\Sdk`) | platform `android-36`, build-tools 35/36, cmdline-tools, platform-tools, licences accepted |
 | Gradle | wrapper 8.14.3 (AGP 8.13.0), from the Capacitor template |
 | adb | platform-tools on PATH |
 

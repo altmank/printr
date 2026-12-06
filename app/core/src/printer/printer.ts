@@ -28,12 +28,12 @@ export interface PrinterOptions {
    * (seen on P1L-200352). This much silence after a busy frame counts as idle (ms). Default 1500.
    */
   statusSilenceMs?: number;
-  /** Default `PrintOptions.timeoutMs`. Default 20000 (the official app's timeout). */
+  /** Default `PrintOptions.timeoutMs`. Default 20000 (printer timeout). */
   timeoutMs?: number;
   /**
    * Disconnect this long after a job's last write (ms); the next print reconnects to the same device without a
    * picker, and never while the printer still reports busy. Unset = stay connected. python/p1l disconnects 2.5 s after
-   * the last write, after the printer has gone quiet (reference print P1, docs/print-debug.md).
+   * the last write, after the printer has gone quiet.
    */
   releaseAfterMs?: number;
 }

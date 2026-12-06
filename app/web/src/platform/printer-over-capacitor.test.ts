@@ -38,7 +38,7 @@ function stripes() {
 
 describe('Printer over CapacitorBleTransport (recording)', () => {
   it('sends the encoded job byte-for-byte in ≤ MTU−3 chunks, ≥ 12 ms apart', async () => {
-    const { api, writes } = recordingBle(248); // what the CPH2583 negotiated with the P1L
+    const { api, writes } = recordingBle(248); // what a real Android phone negotiated with the P1L
     const transport = new CapacitorBleTransport(api, { id: 'CD:AC:B0:C5:33:EF', name: 'P1L-200352(BLE)' });
     const printer = new Printer(transport, { noStatusGapMs: 10 });
     await printer.connect();

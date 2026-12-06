@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from .protocol import DOTS_PER_MM, HEAD_DOTS
 
-# Label sizes the official app offers: (across head mm, along feed mm). Default '30x50'.
+# Label sizes of the stock rolls: (across head mm, along feed mm). Default '30x50'.
 # Across-head is capped by the 384-dot head (48 mm) even on 50 mm stock.
 LABEL_SIZES = {
     "30x50": (HEAD_DOTS, 30 * DOTS_PER_MM),    # 384 x 240 — verified
