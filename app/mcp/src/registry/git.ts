@@ -48,12 +48,16 @@ export interface PublishRequest {
   readonly commitMessage: string;
   /** Runs in the clone after the files are written and before the commit (e.g. `registry build`). */
   readonly prepare?: (cloneDir: string) => Promise<void>;
+  /** Commit straight to the registry's branch (needs push access) instead of opening a pull request. */
+  readonly direct?: boolean;
 }
 
 export interface PublishResult {
   readonly url: string;
   readonly branch: string;
   readonly existing: boolean;
+  /** Pushed straight to the registry's branch; `url` is the commit. */
+  readonly direct?: boolean;
 }
 
 export interface PublisherOptions {
@@ -133,23 +137,12 @@ export class RegistryPublisher {
     if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(req.slug)) throw new AgentError(ErrorCode.InvalidParams, `bad slug "${req.slug}"`);
     const login = await this.login();
     const dir = await this.sync();
+    if (req.direct) return this.publishDirect(req, dir);
     const { remote, owner } = await this.pushRemote(login);
     const branch = `publish/${req.slug}`;
     await this.run('git', ['switch', '--quiet', '--force-create', branch, `origin/${this.branch}`], dir);
     await this.run('git', ['clean', '--quiet', '--force', '-d'], dir); // leftovers of an earlier, failed publish
-    const root = resolve(dir);
-    for (const f of req.files) {
-      const full = resolve(root, safeRelativePath(f.path));
-      if (!full.startsWith(root + sep)) throw new AgentError(ErrorCode.InvalidParams, `unsafe registry path "${f.path}"`);
-      await mkdir(dirname(full), { recursive: true });
-      await writeFile(full, typeof f.content !== 'string' ? f.content : f.content.endsWith('\n') ? f.content : `${f.content}\n`);
-    }
-    await req.prepare?.(dir);
-    // Our own clone, freshly reset to the registry's main: everything changed belongs to this publish.
-    await this.run('git', ['add', '--all'], dir);
-    const staged = (await this.run('git', ['diff', '--cached', '--name-only'], dir)).stdout.trim();
-    if (!staged) throw new AgentError(ErrorCode.InvalidParams, 'nothing to publish: the registry already has exactly this template');
-    await this.run('git', ['commit', '--quiet', '-m', req.commitMessage], dir);
+    await this.writeAndCommit(req, dir);
     await this.run('git', ['push', '--quiet', '--force', '-u', remote, branch], dir);
 
     const head = `${owner}:${branch}`;
@@ -160,5 +153,38 @@ export class RegistryPublisher {
     const created = await this.run('gh', ['pr', 'create', '--repo', this.repo, '--base', this.branch, '--head', head, '--title', req.title, '--body', req.body]);
     const url = created.stdout.trim().split('\n').pop() ?? '';
     return { url, branch, existing: false };
+  }
+
+  /** Write the files, run `prepare`, and commit everything that changed. */
+  private async writeAndCommit(req: PublishRequest, dir: string): Promise<void> {
+    const root = resolve(dir);
+    for (const f of req.files) {
+      const full = resolve(root, safeRelativePath(f.path));
+      if (!full.startsWith(root + sep)) throw new AgentError(ErrorCode.InvalidParams, `unsafe registry path "${f.path}"`);
+      await mkdir(dirname(full), { recursive: true });
+      await writeFile(full, typeof f.content !== 'string' ? f.content : f.content.endsWith('\n') ? f.content : `${f.content}\n`);
+    }
+    await req.prepare?.(dir);
+    // Our own clone, freshly reset to the registry's branch: everything changed belongs to this publish.
+    await this.run('git', ['add', '--all'], dir);
+    const staged = (await this.run('git', ['diff', '--cached', '--name-only'], dir)).stdout.trim();
+    if (!staged) throw new AgentError(ErrorCode.InvalidParams, 'nothing to publish: the registry already has exactly this template');
+    await this.run('git', ['commit', '--quiet', '-m', req.commitMessage], dir);
+  }
+
+  /** Commit on top of the registry's branch and push it (fast-forward only, never forced). */
+  private async publishDirect(req: PublishRequest, dir: string): Promise<PublishResult> {
+    const canPush = (await this.run('gh', ['api', `repos/${this.repo}`, '--jq', '.permissions.push'])).stdout.trim() === 'true';
+    if (!canPush) throw new AgentError(ErrorCode.Unauthorized, `you can't push to ${this.repo}; publish as a pull request instead (mode: "pr")`);
+    await this.run('git', ['switch', '--quiet', '--force-create', `publish-direct/${req.slug}`, `origin/${this.branch}`], dir);
+    await this.run('git', ['clean', '--quiet', '--force', '-d'], dir);
+    await this.writeAndCommit(req, dir);
+    try {
+      await this.run('git', ['push', '--quiet', 'origin', `HEAD:refs/heads/${this.branch}`], dir);
+    } catch (e) {
+      throw new AgentError(ErrorCode.Unsupported, `push to ${this.repo} ${this.branch} was refused (${(e as Error).message.trim()}); someone else pushed first? Preview again and retry.`);
+    }
+    const sha = (await this.run('git', ['rev-parse', 'HEAD'], dir)).stdout.trim();
+    return { url: `https://github.com/${this.repo}/commit/${sha}`, branch: this.branch, existing: false, direct: true };
   }
 }

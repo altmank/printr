@@ -41,19 +41,28 @@ function strings(doc: unknown, path = ''): [string, string][] {
   return [];
 }
 
+export interface PublishRules {
+  /**
+   * The registry keeps filled-in values (a user's own registry, `registry.json` `"keepValues": true`): samples and
+   * field defaults are published as they are. Personal data stays a warning either way.
+   */
+  keepValues?: boolean;
+}
+
 /**
- * Registry rules for a template or component: no filled-in values (templates) and required meta (errors), plus
- * warnings for possible personal data. Contact fields (name, address, phone, email) are allowed: a warning reminds
- * the author to use dummy data. Emails on example domains (example.com, *.test) and 555-01xx numbers pass silently.
+ * Registry rules for a template or component: no filled-in values (templates, unless `keepValues`) and required
+ * meta (errors), plus warnings for possible personal data. Contact fields (name, address, phone, email) are allowed:
+ * a warning reminds the author to use dummy data. Emails on example domains (example.com, *.test) and 555-01xx
+ * numbers pass silently.
  */
-export function publishIssues(doc: Template | Component): Issue[] {
+export function publishIssues(doc: Template | Component, rules: PublishRules = {}): Issue[] {
   const issues: Issue[] = [];
   const err = (path: string, message: string) => issues.push({ path, message, severity: 'error' });
   const warn = (path: string, message: string) => issues.push({ path, message, severity: 'warning' });
   const isTemplate = doc.schema === 'p1l-template/1';
   const fields = isTemplate ? (doc.fields ?? []) : (doc.params ?? []);
   const key = isTemplate ? 'fields' : 'params';
-  if (isTemplate) {
+  if (isTemplate && !rules.keepValues) {
     if (doc.samples?.length) err('samples', 'samples are not published (they are filled-in values)');
     fields.forEach((f, i) => {
       if (hasValueDefault(f)) err(`fields[${i}].default`, 'filled-in default values are not published');
@@ -88,22 +97,23 @@ export function stripForPublish(t: Template): Template {
   };
 }
 
-export interface PublishOptions extends ValidateOptions {
+export interface PublishOptions extends ValidateOptions, PublishRules {
   /** Merged over the template's meta; `license` defaults to CC0-1.0 and `version` to "1". */
   meta?: Meta;
 }
 
 /**
- * Turn a user's template into a registry file: strip filled-in values, fill meta, then refuse personal data and
- * anything the validator rejects. Input must be a plain p1l-template/1 (unknown keys are errors).
+ * Turn a user's template into a registry file: strip filled-in values (unless `keepValues`), fill meta, then refuse
+ * anything the publishing rules or the validator reject (personal data only warns). Input must be a plain
+ * p1l-template/1 (unknown keys are errors).
  */
 export function preparePublish(input: unknown, options: PublishOptions = {}): ParseResult<Template> {
   const parsed = Template.safeParse(input);
   if (!parsed.success) {
     return { ok: false, issues: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message, severity: 'error' })) };
   }
-  const stripped = stripForPublish(parsed.data);
+  const stripped = options.keepValues ? parsed.data : stripForPublish(parsed.data);
   const value: Template = { ...stripped, meta: { license: REGISTRY_LICENSE, version: '1', ...stripped.meta, ...options.meta } };
-  const issues = [...publishIssues(value), ...validateTemplate(value, options)];
+  const issues = [...publishIssues(value, options), ...validateTemplate(value, options)];
   return issues.some((i) => i.severity === 'error') ? { ok: false, issues } : { ok: true, value, issues };
 }

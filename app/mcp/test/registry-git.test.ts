@@ -9,9 +9,9 @@ afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 const git = (args: string[], cwd?: string) => execRunner('git', args, cwd);
 
-async function makeOrigin(): Promise<string> {
-  const origin = join(tmp, 'origin.git');
-  const seed = join(tmp, 'seed');
+async function makeOrigin(name = 'origin'): Promise<string> {
+  const origin = join(tmp, `${name}.git`);
+  const seed = join(tmp, `${name}-seed`);
   await git(['init', '--quiet', '--bare', '--initial-branch=main', origin]);
   await git(['init', '--quiet', '--initial-branch=main', seed]);
   await git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--quiet', '--allow-empty', '-m', 'init'], seed);
@@ -54,5 +54,35 @@ describe('RegistryPublisher', () => {
     const again = await pub.publish({ ...req, files: [{ path: req.files[0]!.path, content: '{"a":2}' }] });
     expect(again).toEqual({ url: 'https://github.com/o/r/pull/1', branch: 'publish/kitchen-leftovers', existing: true });
     expect((await git(['--git-dir', origin, 'show', 'publish/kitchen-leftovers:templates/kitchen/leftovers.json'])).stdout).toBe('{"a":2}\n');
+  });
+
+  it('direct mode commits straight to main (fast-forward, no PR), in a temp clone it deletes', async () => {
+    const origin = await makeOrigin('direct');
+    const ghCalls: string[][] = [];
+    let canPush = 'true';
+    let cloneDir = '';
+    const run: Runner = async (cmd, args, cwd) => {
+      if (cmd === 'git') return git([...(args[0] === 'commit' ? ['-c', 'user.name=t', '-c', 'user.email=t@t'] : []), ...args], cwd);
+      ghCalls.push([...args]);
+      if (args[0] === 'api' && args[1] === 'user') return { stdout: 'o\n', stderr: '' };
+      if (args[0] === 'repo' && args[1] === 'clone') {
+        cloneDir = args[3]!;
+        return git(['clone', '--quiet', origin, cloneDir]);
+      }
+      if (args[0] === 'api') return { stdout: `${canPush}\n`, stderr: '' };
+      throw new Error(`unexpected gh ${args.join(' ')}`);
+    };
+    const pub = new RegistryPublisher({ run, repo: 'o/r' });
+    const req = { slug: 'office-start', files: [{ path: 'templates/office/start.json', content: '{"d":"2026-12-01"}' }], title: 't', body: 'b', commitMessage: 'add start', direct: true };
+    const r = await pub.publish(req);
+    expect(r.direct).toBe(true);
+    expect(r.branch).toBe('main');
+    expect(r.url).toMatch(/^https:\/\/github\.com\/o\/r\/commit\/[0-9a-f]{40}$/);
+    expect((await git(['--git-dir', origin, 'show', 'main:templates/office/start.json'])).stdout).toBe('{"d":"2026-12-01"}\n');
+    expect((await git(['--git-dir', origin, 'rev-list', '--count', 'main'])).stdout.trim()).toBe('2');
+    expect(ghCalls.some((c) => c[0] === 'pr')).toBe(false);
+    expect(() => readFileSync(join(cloneDir, 'templates/office/start.json'))).toThrow();
+    canPush = 'false';
+    await expect(pub.publish({ ...req, files: [{ path: req.files[0]!.path, content: '{}' }] })).rejects.toThrow(/can't push to o\/r/);
   });
 });

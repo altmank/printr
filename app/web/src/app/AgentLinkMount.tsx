@@ -117,7 +117,7 @@ function createAppAgentHost(): AgentHost {
       },
       onChange: (cb) => printerStore.subscribe(cb),
     },
-    registries: () => getSources().map((x) => ({ id: x.id, url: x.url, name: x.name, enabled: x.enabled })),
+    registries: () => getSources().map((x) => ({ id: x.id, url: x.url, name: x.name, enabled: x.enabled, ...(x.mine ? { mine: true } : {}) })),
     render: renderCopies,
     confirmPrint,
     notifyOverwrite: (name, restore) =>

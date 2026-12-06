@@ -48,7 +48,7 @@ Only one printr-mcp can hold port 47878. A second Claude Code session's server r
 | `capture_screen` | yes | app screenshot (if the app supports it) |
 | `print_label` | yes | prints through the **app's own** printer after the user confirms in the app |
 | `list_registry` | no | templates in the registries the user configured (`docs/registry.md`). There is no built-in registry. Sources, in order: the app's enabled Settings › Template sources (sent in `status.registries` over the Agent link), then `PRINTR_REGISTRIES` (comma-separated `owner/name` or https base URLs). With none it says so and lists nothing. `registry` picks one (a configured name or id, `owner/name`, or URL). Ids come back as `registry:<id>`, and every tool that takes an id accepts them (the first registry with that id wins). Files are checked against the index sha256 |
-| `publish_template` | no | two steps. Without `confirm` it returns the exact registry file, what was stripped, warnings and a preview. With `confirm: true` plus that call's `confirm_token` it opens a PR via `gh` to the configured registry's GitHub repo, after core's `registry build` in a temporary clone that is then deleted. It refuses when no registry is configured. When several are, pass `registry`. A plain https registry is read-only. Uses core `preparePublish` (strips samples and text/number/date defaults, refuses personal data). Sets `meta.author` (gh login), `license: CC0-1.0`, and `version` (next after the registry's) |
+| `publish_template` | no | two steps. Without `confirm` it returns the exact registry file, what was stripped, warnings and a preview. With `confirm: true` plus that call's `confirm_token` it publishes to the configured registry's GitHub repo after core's `registry build`, in a temporary clone that is then deleted. It refuses when no registry is configured; when several are, pass `registry`. A plain https registry is read-only. **The user's own registry** (`mine` on the app's template source, or listed in `PRINTR_MY_REGISTRIES`) keeps field defaults and samples (core `keepValues`; its `registry.json` gets `"keepValues": true`) and commits straight to `main` (fast-forward, needs push access). Other registries get a pull request with filled-in values stripped (core `preparePublish`). `mode: "pr"|"direct"` overrides. Personal data is a warning. Sets `meta.author` (gh login), `license: CC0-1.0`, and `version` (next after the registry's) |
 
 \* uses the app only for saved labels or the open document.
 
@@ -78,7 +78,7 @@ Last passed 2026-12-05, in the web build and in the Tauri exe. For the exe, star
 ## Safety
 - Loopback only, and the link is off until the user turns it on.
 - Agent saves go to the `agent` collection. Overwriting a saved label keeps the old version recoverable.
-- Publishing to a registry happens only with `confirm: true` and the token from a preview the user saw. A changed file or a different registry needs a fresh preview. `PRINTR_REGISTRIES` adds registries when the app isn't connected.
+- Publishing to a registry happens only with `confirm: true` and the token from a preview the user saw. A changed file, registry or mode needs a fresh preview. `PRINTR_REGISTRIES` and `PRINTR_MY_REGISTRIES` (comma-separated `owner/name` or URLs) add registries when the app isn't connected.
 - Printing always goes through the app: it shows a confirmation sheet (unless the user allowed agent printing for the session) and prints over the app's own BLE connection. The PC never sends print bytes.
 
 ## Out of scope

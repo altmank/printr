@@ -23,6 +23,8 @@ const RegistryConfig = z.strictObject({
   categories: LibraryIndex.shape.categories,
   /** Licence per asset path, for assets not made for the registry (default CC0-1.0). */
   licenses: z.record(z.string(), z.string()).optional(),
+  /** A user's own registry: samples and field defaults are published as they are (docs/registry.md). */
+  keepValues: z.boolean().optional(),
 });
 
 /** Fixed date for previews, so they don't change from day to day. */
@@ -106,6 +108,7 @@ export async function buildRegistry(root: string): Promise<BuildResult & { write
     getLayout: (id: string) => docs.get(`layout:${id}`) as Layout | undefined,
     assets,
     publish: true,
+    keepValues: config.keepValues ?? false,
   };
 
   for (const path of walk(root, KIND_DIRS.asset)) {

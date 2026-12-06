@@ -116,14 +116,24 @@ async function configuredRegistries(ctx: ToolContext): Promise<RegistrySource[]>
   let fromApp: RegistrySource[] = [];
   try {
     const st = await ctx.bridge.pick().call('status', {});
-    fromApp = (st.registries ?? []).filter((r: RegistryInfo) => r.enabled !== false).map((r: RegistryInfo) => ({ id: r.id, url: r.url, name: r.name }));
+    fromApp = (st.registries ?? []).filter((r: RegistryInfo) => r.enabled !== false)
+      .map((r: RegistryInfo) => ({ id: r.id, url: r.url, ...(r.name ? { name: r.name } : {}), ...(r.mine ? { mine: true } : {}) }));
   } catch {
     /* no app: env only */
   }
   const env = process.env.PRINTR_REGISTRIES ?? process.env.PRINTR_REGISTRY_REPO ?? '';
-  const fromEnv = env.split(',').map((x) => x.trim()).filter(Boolean).map(registryFromArg);
-  const seen = new Set<string>();
-  return [...fromApp, ...fromEnv].filter((r) => !seen.has(r.url) && !!seen.add(r.url));
+  const list = (v: string | undefined) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const fromEnv = [
+    ...list(process.env.PRINTR_MY_REGISTRIES).map((a) => ({ ...registryFromArg(a), mine: true })),
+    ...list(env).map(registryFromArg),
+  ];
+  // One entry per URL, first wins; PRINTR_MY_REGISTRIES can still mark an app source as the user's own.
+  const byUrl = new Map<string, RegistrySource>();
+  for (const r of [...fromApp, ...fromEnv]) {
+    const had = byUrl.get(r.url);
+    byUrl.set(r.url, had ? { ...had, ...(r.mine ? { mine: true } : {}) } : r);
+  }
+  return [...byUrl.values()];
 }
 
 /** One registry if `arg` names one (a configured id/name/url, else parsed as owner/name or URL), else all configured. */
@@ -380,6 +390,7 @@ export const TOOLS: readonly ToolDef[] = [
       id: z.string().optional().describe('Bundled template id or saved label id.'),
       template: TemplateInput.optional(),
       registry: z.string().optional().describe('Which registry (configured name/id, or owner/name). Needed when several are configured.'),
+      mode: z.enum(['direct', 'pr']).optional().describe('direct: commit straight to the registry\'s main (default for the user\'s own registry); pr: open a pull request (default otherwise).'),
       category: z.string().optional().describe('Registry category (default: the template\'s category).'),
       slug: z.string().optional().describe('File name, lower-case-with-dashes (default: from the template id or name).'),
       version: z.string().optional().describe('meta.version (default: next after the registry\'s, or "1").'),
@@ -399,6 +410,9 @@ export const TOOLS: readonly ToolDef[] = [
       const reg = regs[0]!;
       const target = publishTarget(reg)!;
       const publisher = ctx.publisherFor?.(target) ?? new RegistryPublisher(target);
+      // The user's own registry keeps their values (defaults, samples) and takes commits directly.
+      const keepValues = reg.mine === true;
+      const direct = ((args.mode as 'direct' | 'pr' | undefined) ?? (reg.mine ? 'direct' : 'pr')) === 'direct';
       const fromId = (source.id ?? '').split('/').pop();
       const slug = (args.slug as string | undefined) ?? (fromId || (source.name ?? 'label').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
       const category = (args.category as string | undefined) ?? source.category ?? (source.id?.includes('/') ? source.id.split('/')[0] : undefined);
@@ -410,26 +424,27 @@ export const TOOLS: readonly ToolDef[] = [
         if (args.confirm === true) throw e;
         author = '<your GitHub login>';
       }
-      const plan = await planPublish(source, { source: reg, category, slug, author, library: lib, libraryRoot: ctx.libraryRoot, ...(args.version ? { version: args.version as string } : {}) });
+      const plan = await planPublish(source, { source: reg, category, slug, author, library: lib, libraryRoot: ctx.libraryRoot, keepValues, ...(args.version ? { version: args.version as string } : {}) });
 
+      const planToken = direct ? `${plan.token}d` : plan.token;
       if (args.confirm !== true) {
         const warnings = plan.issues.filter((i) => i.severity !== 'error');
         return [
           text([
             `READY TO PUBLISH (nothing sent yet). Show this to the user and ask before publishing.`,
-            `- Registry: github.com/${publisher.repo} (public, CC0-1.0), as a pull request from ${author}`,
+            `- Registry: github.com/${publisher.repo} (CC0-1.0), ${direct ? `committed straight to ${publisher.branch} by ${author}` : `as a pull request from ${author}`}${keepValues ? ' (your registry: defaults and samples kept; registry.json gets "keepValues": true if it lacks it)' : ''}`,
             `- File: ${plan.path} (${plan.existing ? `updates v${plan.existing.version ?? '?'} → v${plan.template.meta?.version}` : `new, v${plan.template.meta?.version}`})`,
-            `- Stripped: ${plan.stripped.length ? plan.stripped.join('; ') : 'nothing'}`,
+            ...(keepValues ? [] : [`- Stripped: ${plan.stripped.length ? plan.stripped.join('; ') : 'nothing'}`]),
             ...(plan.dependencies.length ? [`- Also adds (the template uses them; the registry doesn't have them yet): ${plan.dependencies.map((d) => d.path).join(', ')}`] : []),
             ...(plan.keptRegistryCopies.length ? [`- Uses the registry's own copy of: ${plan.keptRegistryCopies.join(', ')} (differs from library/)`] : []),
             ...(warnings.length ? [`- Warnings:\n${warnings.map((w) => `  - ${w.path || '(template)'}: ${w.message}`).join('\n')}`] : []),
-            `To publish: call publish_template again with the same arguments plus confirm: true, confirm_token: "${plan.token}".`,
+            `To publish: call publish_template again with the same arguments plus confirm: true, confirm_token: "${planToken}".`,
             `File:\n${plan.json}`,
           ].join('\n')),
           ...(await previewParts(plan.template, {}, lib, ctx)),
         ];
       }
-      if (args.confirm_token !== plan.token) {
+      if (args.confirm_token !== planToken) {
         throw new AgentError(ErrorCode.InvalidParams, `confirm_token doesn't match (the file changed since the preview, or no preview was shown). Call without confirm first.`);
       }
       const name = plan.template.name ?? plan.id;
@@ -439,8 +454,10 @@ export const TOOLS: readonly ToolDef[] = [
         title: `${plan.existing ? 'Update' : 'Add'} ${plan.id}: ${name}`,
         body: `${plan.existing ? 'Updates' : 'Adds'} \`${plan.path}\` (v${plan.template.meta?.version}).\n\n${plan.template.description ?? ''}\n\nPublished with PrintR (printr-mcp). CC0-1.0.`,
         commitMessage: `${plan.existing ? 'Update' : 'Add'} ${plan.id} v${plan.template.meta?.version}`,
-        prepare: registryBuild(ctx.repoRoot),
+        prepare: registryBuild(ctx.repoRoot, { keepValues }),
+        direct,
       });
+      if (r.direct) return [text(`Published ${plan.id} straight to ${publisher.repo} ${r.branch}: ${r.url}. It is live in the registry now (apps pick it up on their next sync).`)];
       return [text(`${r.existing ? 'Updated the open pull request' : 'Opened a pull request'}: ${r.url} (branch ${r.branch}). It goes live in the registry when it's merged.`)];
     },
   },

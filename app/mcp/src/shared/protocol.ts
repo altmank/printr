@@ -231,6 +231,11 @@ export interface RegistryInfo {
   readonly url: string;
   readonly name?: string;
   readonly enabled?: boolean;
+  /**
+   * The user's own registry ("my registry: keep values, push direct"): printr-mcp publishes straight to its main
+   * branch and keeps field defaults and samples. Others get a pull request with filled-in values stripped.
+   */
+  readonly mine?: boolean;
 }
 
 export interface AppStatus {

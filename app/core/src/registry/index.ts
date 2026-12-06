@@ -4,7 +4,7 @@ export {
 } from './format.ts';
 export { memoryCache, type RegistryCache } from './cache.ts';
 export { checkRegistryFile, checkBinaryFile, type CheckContext, type RegistryDocument } from './check.ts';
-export { preparePublish, publishIssues, stripForPublish, REGISTRY_LICENSE, type PublishOptions } from './publish.ts';
+export { preparePublish, publishIssues, stripForPublish, REGISTRY_LICENSE, type PublishOptions, type PublishRules } from './publish.ts';
 export {
   syncRegistry, loadCachedRegistry,
   type RegistrySource, type SourceState, type SourceStatus, type Rejection, type RegistryItem, type RegistryLibrary, type SyncOptions,

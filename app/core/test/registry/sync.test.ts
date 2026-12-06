@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { memoryCache, type RegistryCache } from '../../src/registry/cache.ts';
 import { sha256Hex, type RegistryEntry, type RegistryIndex } from '../../src/registry/format.ts';
-import { preparePublish } from '../../src/registry/publish.ts';
+import { preparePublish, publishIssues } from '../../src/registry/publish.ts';
+import { checkRegistryFile } from '../../src/registry/check.ts';
 import { loadCachedRegistry, syncRegistry, type RegistrySource } from '../../src/registry/sync.ts';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -256,5 +257,27 @@ describe('preparePublish', () => {
     );
     expect(r.ok).toBe(true);
     expect(r.issues.filter((i) => i.severity === 'warning').map((i) => i.path)).toEqual(['fields[0]', 'elements[1].text', 'elements[2].text']);
+  });
+
+  it('keepValues publishes defaults and samples as they are; personal data still only warns', () => {
+    const input = template('events/start', {
+      fields: [{ id: 'start', label: 'Start', type: 'date', default: '2026-12-01' }, { id: 'phone', label: 'Phone', type: 'text', default: '212-555-7788' }],
+      samples: [{ name: 'Full', values: { start: '2026-12-01' } }],
+    });
+    const r = preparePublish(input, { meta: { author: 'someone' }, keepValues: true });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.fields?.map((f) => f.default)).toEqual(['2026-12-01', '212-555-7788']);
+    expect(r.value.samples).toEqual([{ name: 'Full', values: { start: '2026-12-01' } }]);
+    expect(r.issues.every((i) => i.severity === 'warning')).toBe(true);
+    expect(publishIssues(r.value).filter((i) => i.severity === 'error').map((i) => i.path)).toEqual(['samples', 'fields[0].default', 'fields[1].default']);
+  });
+
+  it('registry build rules honour keepValues', async () => {
+    const doc = { ...template('events/start', { fields: [{ id: 'start', label: 'Start', type: 'date', default: '2026-12-01' }] }), meta: { author: 'someone', version: '1', license: 'CC0-1.0' } };
+    const bytes = enc(doc);
+    const entry = { kind: 'template', id: 'events/start', path: 'templates/events/start.json', schema: 'p1l-template/1', sha256: await sha256Hex(bytes), bytes: bytes.length } as RegistryEntry;
+    expect(checkRegistryFile(entry, bytes, { publish: true }).ok).toBe(false);
+    expect(checkRegistryFile(entry, bytes, { publish: true, keepValues: true }).ok).toBe(true);
   });
 });

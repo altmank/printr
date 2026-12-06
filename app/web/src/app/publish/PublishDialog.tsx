@@ -13,7 +13,7 @@ import type { PublishResult, PublishStatus, TemplatePublisher } from '@/platform
 import { Badge, Button, Dialog, Field, LabelThumb, Segmented, Select, TextArea, TextField, toast } from '@/ui';
 import { catalog } from '@/library/catalog';
 import { useRegistryLibrary } from '@/app/registry/service';
-import { githubRepoOf, useTemplateSources } from '@/app/registry/sources';
+import { githubRepoOf, isMyRepo, useTemplateSources } from '@/app/registry/sources';
 import { routes } from '@/app/routes';
 import { useThumbnail, labelDims } from '@/render';
 import { buildDraft, buildRequest, describePublishError, initialForm, issueWhere, slugify, type PublishForm } from './publish';
@@ -99,6 +99,8 @@ export function PublishDialog({ template, onClose, publisher = getPlatform().pub
           {phase.kind === 'setup' && <Setup status={phase.status} error={phase.error} onRetry={() => check()} onClose={onClose} />}
           {(phase.kind === 'form' || phase.kind === 'sending') && (
             <PublishFormView
+              key={repo}
+              mine={isMyRepo(repo)}
               template={template}
               status={phase.status}
               sending={phase.kind === 'sending'}
@@ -190,7 +192,7 @@ function Setup({ status, error, onRetry, onClose }: { status: PublishStatus | nu
   );
 }
 
-function PublishFormView({ template, status, sending, onCancel, onSend }: { template: Template; status: PublishStatus; sending: boolean; onCancel: () => void; onSend: (req: ReturnType<typeof buildRequest>) => void }) {
+function PublishFormView({ template, mine, status, sending, onCancel, onSend }: { template: Template; mine: boolean; status: PublishStatus; sending: boolean; onCancel: () => void; onSend: (req: ReturnType<typeof buildRequest>) => void }) {
   const lib = useRegistryLibrary();
   const categories = useMemo(() => {
     const list = lib?.categories?.length ? lib.categories : catalog.categories;
@@ -200,10 +202,10 @@ function PublishFormView({ template, status, sending, onCancel, onSend }: { temp
   const set = (p: Partial<PublishForm>) => setForm((f) => ({ ...f, ...p }));
   const [slugTouched, setSlugTouched] = useState(false);
   const canPush = WRITE.has(status.permission ?? '');
-  const [mode, setMode] = useState<'pr' | 'push'>('pr');
+  const [mode, setMode] = useState<'pr' | 'push'>(mine && canPush ? 'push' : 'pr');
 
   const existing = lib?.getTemplate(`${form.category}/${form.slug}`);
-  const draft = useMemo(() => buildDraft(template, form, existing), [template, form, existing]);
+  const draft = useMemo(() => buildDraft(template, form, existing, { keepValues: mine }), [template, form, existing, mine]);
   const preview = draft.value ?? template;
   const dims = labelDims(preview.media);
   const thumb = useThumbnail(preview, undefined, { scale: 2 });
@@ -215,7 +217,7 @@ function PublishFormView({ template, status, sending, onCancel, onSend }: { temp
     <div className={s.layout}>
       <div className={s.previewCol} ref={thumb.ref}>
         <LabelThumb widthDots={dims.width} heightDots={dims.height} src={thumb.label?.canvas ?? null} alt={`Preview of ${form.name}`} />
-        <p className={s.caption}>Shown with example text. The registry gets the design with empty fields{stripped ? '; your filled-in values are removed' : ''}.</p>
+        <p className={s.caption}>{mine ? 'Your registry keeps your filled-in values and defaults.' : `Shown with example text. The registry gets the design with empty fields${stripped ? '; your filled-in values are removed' : ''}.`}</p>
       </div>
       <div className={s.stack}>
         <Field label="Name">{(id) => <TextField id={id} value={form.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} />}</Field>

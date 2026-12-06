@@ -11,6 +11,8 @@ export interface TemplateSource {
   readonly url: string;
   readonly name: string;
   readonly enabled: boolean;
+  /** The user's own registry: publishing keeps their values and defaults and may commit straight to main. */
+  readonly mine?: boolean;
 }
 
 export type SourceSyncStatus = 'never' | 'syncing' | 'updated' | 'unchanged' | 'offline' | 'error';
@@ -124,6 +126,15 @@ export function removeSource(id: string): void {
 
 export function setSourceEnabled(id: string, enabled: boolean): void {
   commit({ ...current, sources: current.sources.map((s) => (s.id === id ? { ...s, enabled } : s)) });
+}
+
+export function setSourceMine(id: string, mine: boolean): void {
+  commit({ ...current, sources: current.sources.map((s) => (s.id === id ? { ...s, mine } : s)) });
+}
+
+/** True when `repo` ("owner/name") is a GitHub source the user marked as their own. */
+export function isMyRepo(repo: string | null | undefined): boolean {
+  return !!repo && current.sources.some((s) => s.mine && githubRepoOf(s.url) === repo);
 }
 
 export function moveSource(id: string, dir: -1 | 1): void {

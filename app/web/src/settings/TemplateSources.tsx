@@ -4,12 +4,12 @@
  * Each source: enable switch, status + last sync, Sync now, and a menu (move up/down, copy address, remove).
  * Order matters: earlier sources win when two share a template id.
  */
-import { ArrowDown, ArrowUp, Copy, Library, MoreHorizontal, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Library, MoreHorizontal, Plus, RefreshCw, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { syncNow } from '@/app/registry/service';
 import { getSourceState } from '@/app/registry/sources';
 import {
-  addSource, moveSource, normaliseSourceUrl, sourceNameFromUrl, removeSource, setSourceEnabled, useTemplateSources, type SourceState, type TemplateSource,
+  addSource, moveSource, normaliseSourceUrl, sourceNameFromUrl, removeSource, setSourceEnabled, setSourceMine, useTemplateSources, type SourceState, type TemplateSource,
 } from '@/app/registry/sources';
 import { Badge, Button, Dialog, Field, IconButton, Menu, Switch, TextField, toast } from '@/ui';
 import { cx } from '@/ui/cx';
@@ -70,6 +70,7 @@ function SourceRow({ src, st, first, last, now }: { src: TemplateSource; st: Sou
       <div className={s.rowText}>
         <div className={s.rowTitle}>
           {src.name}
+          {src.mine && <span className={s.muted}> · My registry</span>}
         </div>
         <div className={s.rowHint}>{src.enabled ? <StatusLine st={st} now={now} /> : 'Off: its templates are hidden.'}</div>
       </div>
@@ -93,6 +94,16 @@ function SourceRow({ src, st, first, last, now }: { src: TemplateSource; st: Sou
                 () => toast.error('Couldn’t copy'),
               ),
           },
+          src.mine
+            ? { label: 'Not my registry', icon: <UserX />, onSelect: () => setSourceMine(src.id, false) }
+            : {
+                label: 'This is my registry',
+                icon: <UserCheck />,
+                onSelect: () => {
+                  setSourceMine(src.id, true);
+                  toast(`${src.name}: publishing keeps your values and can go straight to main`);
+                },
+              },
           'separator' as const,
           {
             label: 'Remove source',

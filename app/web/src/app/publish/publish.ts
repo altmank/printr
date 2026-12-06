@@ -64,7 +64,7 @@ export function initialForm(t: Template, author: string, categories: readonly { 
  * Build the registry file. `existing` is the template already published under the same id (an update bumps its
  * version). Never mutates `t`.
  */
-export function buildDraft(t: Template, form: PublishForm, existing?: Template): PublishDraft {
+export function buildDraft(t: Template, form: PublishForm, existing?: Template, opts: { keepValues?: boolean } = {}): PublishDraft {
   const id = `${form.category}/${form.slug}`;
   const version = nextVersion(existing?.meta?.version);
   const { $schema: _s, description: _d, tags: _t, meta: oldMeta, ...rest } = t;
@@ -74,7 +74,7 @@ export function buildDraft(t: Template, form: PublishForm, existing?: Template):
   // git history is the record: created/updated are not published
   const { created: _c, updated: _u, ...keep } = oldMeta ?? {};
   const meta = { ...keep, author: form.author.trim(), version };
-  const res = preparePublish(doc, { meta });
+  const res = preparePublish(doc, { meta, ...(opts.keepValues ? { keepValues: true } : {}) });
   const issues = [...res.issues];
   if (!form.author.trim()) issues.unshift({ path: 'meta.author', message: 'Sign in to GitHub so your login can be the author', severity: 'error' });
   if (!/^[a-z0-9][a-z0-9-]*$/.test(form.slug)) issues.unshift({ path: 'id', message: 'File name: lowercase letters, digits and dashes', severity: 'error' });

@@ -3,7 +3,7 @@ import { memoryRegistryCache } from './cache';
 import type { RegistryLibrary } from '@p1l/core';
 import { setRegistryEngine, syncNow, getRegistryLibrary, type RegistryEngine } from './service';
 import {
-  __resetSources, addSource, getSourceState, githubRepoOf, getSources, moveSource, normaliseSourceUrl, removeSource, setSourceEnabled,
+  __resetSources, addSource, getSourceState, githubRepoOf, isMyRepo, setSourceMine, getSources, moveSource, normaliseSourceUrl, removeSource, setSourceEnabled,
 } from './sources';
 
 // node has no localStorage: a minimal in-memory one for the sources store
@@ -58,6 +58,16 @@ describe('sources', () => {
     expect(getSources()).toEqual([]);
     __resetSources(true);
     expect(getSources()).toEqual([]);
+  });
+  it("marks a source as the user's own registry, and keeps the mark across restarts", () => {
+    const a = addSource('github.com/me/labels');
+    expect(isMyRepo('me/labels')).toBe(false);
+    setSourceMine(a.id, true);
+    expect(isMyRepo('me/labels')).toBe(true);
+    __resetSources(true);
+    expect(getSources()[0]!.mine).toBe(true);
+    setSourceMine(a.id, false);
+    expect(isMyRepo('me/labels')).toBe(false);
   });
   it('knows which sources are GitHub repos', () => {
     expect(githubRepoOf('https://raw.githubusercontent.com/you/labels/main/')).toBe('you/labels');

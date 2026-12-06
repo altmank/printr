@@ -12,7 +12,7 @@ Owner: core (format, sync, validation). The sync code is `app/core/src/registry/
 Same layout as `library/`. Paths are relative to the base URL and always use forward slashes.
 
 ```
-registry.json                    hand-edited: { "name", "categories": [...], "licenses": { "<asset path>": "<licence>" } }
+registry.json                    hand-edited: { "name", "categories": [...], "licenses": { "<asset path>": "<licence>" }, "keepValues"? }
 index.json                       the manifest below (generated from registry.json + the files, never hand-edited)
 templates/<category>/<name>.json p1l-template/1, id "<category>/<name>"
 components/<group>/<name>.json   p1l-component/1, id "<group>/<name>"
@@ -104,6 +104,10 @@ UX/infra provide it (IndexedDB, Capacitor Filesystem, Tauri fs). Core ships `mem
   `qr`/`barcode` data is not scanned. Use dummy data ("Jane Doe", `jane@example.com`, `555-0123`) for anything shown.
 - Then the normal validator. `registry build` applies the same checks to every file, so the repo can't drift from
   what the apps accept.
+- **A user's own registry keeps values**: with `preparePublish(doc, { keepValues: true })` nothing is stripped, and
+  samples and value defaults are not errors (a template "starting 2026-12-01" keeps its date). `registry build`
+  applies the same when `registry.json` has `"keepValues": true`. Personal data stays a warning. Meant for registries
+  that are one person's own; shared registries leave it off.
 
 ## Contributing (apps, agents, humans)
 

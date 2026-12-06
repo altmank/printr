@@ -5,7 +5,7 @@
  */
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { BundledLibrary } from '../library.ts';
 import type { Issue } from '../../../core/src/schema/validate.ts';
@@ -21,6 +21,8 @@ export interface RegistrySource {
   /** GitHub `owner/name` to publish to. Derived from github.com / raw.githubusercontent.com URLs when absent. */
   readonly repo?: string;
   readonly branch?: string;
+  /** The user's own registry: publish straight to its branch and keep defaults and samples. */
+  readonly mine?: boolean;
 }
 
 const REPO = /^([\w.-]+)\/([\w.-]+)$/;
@@ -152,7 +154,7 @@ export function registryMatches(e: RegistryEntry, query?: string, category?: str
 
 type PreparePublish = (
   doc: unknown,
-  options: { meta?: Record<string, unknown>; getLayout?: (id: string) => unknown; getComponent?: (id: string) => unknown },
+  options: { meta?: Record<string, unknown>; keepValues?: boolean; getLayout?: (id: string) => unknown; getComponent?: (id: string) => unknown },
 ) => { ok: boolean; value?: Template; issues: readonly Issue[] };
 
 /** Core's `preparePublish`, loaded on use so the server runs before core ships it. */
@@ -206,7 +208,7 @@ function strippedSummary(before: Template, after: Template): string[] {
  */
 export async function planPublish(
   input: Template,
-  opts: { source: RegistrySource; category: string; slug: string; author: string; version?: string; library: BundledLibrary; libraryRoot: string },
+  opts: { source: RegistrySource; category: string; slug: string; author: string; version?: string; library: BundledLibrary; libraryRoot: string; keepValues?: boolean },
 ): Promise<PublishPlan> {
   if (!SLUG.test(opts.slug)) throw new AgentError(ErrorCode.InvalidParams, `slug must be lower-case words with dashes, e.g. "spice-jar"; got "${opts.slug}"`);
   if (!SLUG.test(opts.category)) throw new AgentError(ErrorCode.InvalidParams, `bad category "${opts.category}"`);
@@ -227,6 +229,7 @@ export async function planPublish(
   const lib = opts.library;
   const r = (await corePreparePublish())(doc, {
     meta: doc.meta,
+    ...(opts.keepValues ? { keepValues: true } : {}),
     getLayout: (lid) => lib.layouts.find((l) => l.doc.id === lid)?.doc,
     getComponent: (cid) => lib.components.find((c) => c.doc.id === cid)?.doc,
   });
@@ -234,13 +237,16 @@ export async function planPublish(
     const errors = r.issues.filter((i) => i.severity === 'error');
     throw new AgentError(ErrorCode.InvalidTemplate, `can't publish: ${errors.length} problem(s):\n${r.issues.map((i) => `- ${i.severity === 'error' ? 'ERROR' : 'warning'} ${i.path || '(template)'}: ${i.message}`).join('\n')}`, r.issues);
   }
+  const stripped = strippedSummary(doc as Template, r.value);
+  if (opts.keepValues && stripped.length) {
+    throw new AgentError(ErrorCode.Unsupported, `this registry keeps values, but core's preparePublish still strips them (${stripped.join('; ')}); it needs core's keepValues option`);
+  }
   const json = `${JSON.stringify(r.value, null, 2)}\n`;
   const { dependencies, keptRegistryCopies } = await collectDependencies(r.value, lib, opts.libraryRoot, index);
   return {
     dependencies, keptRegistryCopies,
-    template: r.value, id, path: `templates/${id}.json`, json, token: sha256(`${opts.source.url}
-${json}`).slice(0, 12), issues: r.issues,
-    stripped: strippedSummary(doc as Template, r.value),
+    template: r.value, id, path: `templates/${id}.json`, json, token: sha256(`${opts.source.url}\n${opts.keepValues ? 'keep' : 'strip'}\n${json}`).slice(0, 12), issues: r.issues,
+    stripped,
     ...(existing ? { existing } : {}),
   };
 }
@@ -311,13 +317,32 @@ async function collectDependencies(template: Template, lib: BundledLibrary, libr
 }
 
 /** Runs core's `registry build` on the clone: validates, renders previews, writes index.json. */
-export function registryBuild(repoRoot: string): (cloneDir: string) => Promise<void> {
-  return (cloneDir) =>
-    new Promise((resolvePromise, reject) => {
+export function registryBuild(repoRoot: string, opts: { keepValues?: boolean } = {}): (cloneDir: string) => Promise<void> {
+  return async (cloneDir) => {
+    if (opts.keepValues) await markKeepValues(cloneDir);
+    await runBuild(repoRoot, cloneDir);
+  };
+}
+
+/** The user's own registry keeps values: `registry.json` `"keepValues": true` makes core's build accept them. */
+async function markKeepValues(cloneDir: string): Promise<void> {
+  const path = join(cloneDir, 'registry.json');
+  let doc: Record<string, unknown> = {};
+  try {
+    doc = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
+  } catch {
+    /* no registry.json yet */
+  }
+  if (doc.keepValues === true) return;
+  await writeFile(path, `${JSON.stringify({ ...doc, keepValues: true }, null, 2)}\n`);
+}
+
+function runBuild(repoRoot: string, cloneDir: string): Promise<void> {
+  return new Promise((resolvePromise, reject) => {
       const cli = join(repoRoot, 'app', 'core', 'src', 'node', 'registry-build.ts');
       execFile(process.execPath, [cli, 'build', cloneDir], { cwd: join(repoRoot, 'app', 'core'), windowsHide: true, timeout: 120_000 }, (err, _out, stderr) => {
         if (err) reject(new AgentError(ErrorCode.InvalidTemplate, `registry build failed (nothing was pushed): ${(stderr || err.message).trim().split('\n').slice(-8).join('\n')}`));
         else resolvePromise();
       });
-    });
+  });
 }

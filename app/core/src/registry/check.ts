@@ -16,6 +16,8 @@ export interface CheckContext {
   assets?: ReadonlySet<string>;
   /** Also apply the publishing rules (`registry build`). */
   publish?: boolean;
+  /** With `publish`: the registry keeps filled-in values (`registry.json` `"keepValues": true`). */
+  keepValues?: boolean;
 }
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -86,7 +88,7 @@ export function checkRegistryFile(entry: RegistryEntry, bytes: Uint8Array, ctx: 
     for (const [path, src] of imageSources(doc.elements, 'elements')) {
       if (!src.startsWith('data:') && !ctx.assets?.has(src)) err(path, `image "${src}" is not a data: URI or an asset in this registry`);
     }
-    if (ctx.publish) issues.push(...publishIssues(doc));
+    if (ctx.publish) issues.push(...publishIssues(doc, { keepValues: ctx.keepValues }));
   }
   return issues.some((i) => i.severity === 'error') ? { ok: false, issues } : { ok: true, value: doc, issues };
 }
