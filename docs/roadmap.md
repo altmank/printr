@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of 2026-12-05. Target: **v0.1.0**, the first public release.
+Status as of 2026-12-06. **v0.1.0 is released** (Windows installer with self-update, Android APK).
 
 ## How it fits together
 Every client renders a template to a **384-dot-wide 1-bit bitmap**, encodes it (`docs/protocol.md`) and sends it over BLE. Only the encoder and the transport know about the printer.
@@ -16,16 +16,16 @@ template.json + field values ─► app/core render ─► 1-bit bitmap ─► e
 - **Desktop app** (`app/desktop`): Tauri 2 with native BLE. Printing verified on paper.
 - **Android app** (`app/web/android`): Capacitor build with BLE.
 - **Label sizes**: 30×50 (verified), 50×80, 40×60 and custom sizes, with per-roll calibration. Optional "Keep printer connected".
+- **Release automation**: GitHub Actions builds signed Windows and Android releases from a tag; the Windows app updates itself from GitHub Releases.
 - **Template library**: 71 built-in templates (`library/`), plus any registries the user adds in Settings, which the apps sync (none built in; `docs/registry.md`).
 - **Agent API**: MCP server (`app/mcp`) to author, preview, save, publish and print through the app (`docs/agent-api.md`).
 
-## In progress (v0.1.0)
-- Designer bug fixes and polish.
-- Release automation: `tools/release/release.ps1` works; the GitHub Actions workflow (`.github/workflows/release.yml`) is being finished.
-- "Publish to library" in the app UI (send a label to the public registry as a PR).
+## Known issue
+- On vinyl stock, the paper can stall right after printed rows that are more than about half black (full-width bars, even a thin full-width line). The built-in templates avoid such rows. See `docs/hardware.md`.
 
 ## Next
 - Print-test 50×80 and 40×60 stock and confirm their dot mapping.
-- Verify printing on paper from Android.
+- Android self-update: test end to end on a device.
+- Decide whether very large bold text counts as a heavy row; rework the affected templates if so.
 - Decode the printer's status bytes (busy, battery).
 - CSV or batch printing.
