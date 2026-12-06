@@ -4,46 +4,203 @@
   "id": "electronics/esd-bag",
   "name": "ESD Bag Seal",
   "description": "Anti-static bag seal with board, revision and warning",
-  "tags": ["electronics", "esd", "pcb", "bag", "static", "board"],
+  "tags": [
+    "electronics",
+    "esd",
+    "pcb",
+    "bag",
+    "static",
+    "board"
+  ],
   "category": "electronics",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "board", "label": "Board", "type": "text", "default": "Sensor hub", "placeholder": "Sensor hub", "required": true, "maxLength": 40 },
-    { "id": "rev", "label": "Revision", "type": "text", "default": "B", "placeholder": "B", "maxLength": 8 },
-    { "id": "date", "label": "Date", "type": "date", "help": "Leave empty to hide" },
-    { "id": "esd", "label": "Static sensitive", "type": "boolean", "default": true, "help": "Shows the static-sensitive warning band" }
+    {
+      "id": "board",
+      "label": "Board",
+      "type": "text",
+      "default": "Sensor hub",
+      "placeholder": "Sensor hub",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "rev",
+      "label": "Revision",
+      "type": "text",
+      "default": "B",
+      "placeholder": "B",
+      "maxLength": 8
+    },
+    {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "help": "Leave empty to hide"
+    },
+    {
+      "id": "esd",
+      "label": "Static sensitive",
+      "type": "boolean",
+      "default": true,
+      "help": "Shows the static-sensitive warning band"
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "warn", "type": "group", "h": 40, "visibleIf": "esd",
-          "stack": { "direction": "row", "gap": 8, "align": "center" },
+          "id": "warn",
+          "type": "group",
+          "h": 40,
+          "visibleIf": "esd",
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center"
+          },
           "children": [
-            { "id": "warn_icon", "type": "icon", "w": 40, "h": 40, "icon": "mdi:alert" },
-            { "id": "warn_text", "type": "text", "h": 40, "grow": 1, "text": "STATIC SENSITIVE", "weight": 800, "size": 24, "letterSpacing": 1, "fit": "shrink", "minSize": 24, "maxLines": 1, "invert": true, "padding": [0, 12], "align": "left", "valign": "middle", "textBox": "cap" }
+            {
+              "id": "warn_icon",
+              "type": "icon",
+              "w": 40,
+              "h": 40,
+              "icon": "mdi:alert",
+              "invert": true,
+              "radius": 6,
+              "padding": 7
+            },
+            {
+              "id": "warn_text",
+              "type": "text",
+              "h": 40,
+              "grow": 1,
+              "text": "STATIC SENSITIVE",
+              "weight": 900,
+              "size": 24,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 24,
+              "maxLines": 1,
+              "padding": [
+                0,
+                0
+              ],
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap"
+            }
           ]
         },
-        { "id": "board", "type": "text", "grow": 1, "text": "{board}", "weight": 800, "size": 64, "fit": "shrink", "minSize": 24, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle" },
         {
-          "id": "meta", "type": "group", "h": 28, "visibleIf": "rev|date",
-          "stack": { "direction": "row", "gap": 12, "align": "center" },
+          "id": "board",
+          "type": "text",
+          "grow": 1,
+          "text": "{board}",
+          "weight": 800,
+          "size": 64,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "align": "left",
+          "valign": "middle"
+        },
+        {
+          "id": "meta",
+          "type": "group",
+          "h": 28,
+          "visibleIf": "rev|date",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
           "children": [
-            { "id": "rev", "type": "text", "h": 28, "text": "{rev|upper|pre:REV }", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "valign": "middle" },
-            { "id": "date", "type": "text", "h": 28, "grow": 1, "text": "{date|D MMM YYYY|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "middle" }
+            {
+              "id": "rev",
+              "type": "text",
+              "h": 28,
+              "text": "{rev|upper|pre:REV }",
+              "weight": 800,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "valign": "middle"
+            },
+            {
+              "id": "date",
+              "type": "text",
+              "h": 28,
+              "grow": 1,
+              "text": "{date|D MMM YYYY|upper}",
+              "weight": 800,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "align": "right",
+              "valign": "middle"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "board": "Sensor hub", "rev": "B", "date": "2026-12-05", "esd": true } },
-    { "name": "Long values", "values": { "board": "Motor driver carrier, dual DRV8833, 4-layer", "rev": "2.1-rc3", "date": "2026-09-30", "esd": true } },
-    { "name": "Minimal", "values": { "board": "Arduino Nano", "rev": "", "date": "", "esd": false } }
+    {
+      "name": "Typical",
+      "values": {
+        "board": "Sensor hub",
+        "rev": "B",
+        "date": "2026-12-05",
+        "esd": true
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "board": "Motor driver carrier, dual DRV8833, 4-layer",
+        "rev": "2.1-rc3",
+        "date": "2026-09-30",
+        "esd": true
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "board": "Arduino Nano",
+        "rev": "",
+        "date": "",
+        "esd": false
+      }
+    }
   ]
 }

@@ -4,53 +4,227 @@
   "id": "electrical/outlet-label",
   "name": "Outlet / Device",
   "description": "Socket faceplate label with circuit and panel",
-  "tags": ["electrical", "outlet", "socket", "faceplate", "circuit", "plug", "receptacle", "switch"],
+  "tags": [
+    "electrical",
+    "outlet",
+    "socket",
+    "faceplate",
+    "circuit",
+    "plug",
+    "receptacle",
+    "switch"
+  ],
   "category": "electrical",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "circuit", "label": "Circuit no.", "type": "text", "default": "14", "placeholder": "14", "required": true, "maxLength": 6 },
-    { "id": "panel", "label": "Panel", "type": "text", "default": "DB-1", "placeholder": "DB-1", "required": true, "maxLength": 10 },
-    { "id": "note", "label": "Note", "type": "text", "default": "", "placeholder": "Dishwasher spur", "maxLength": 36 }
+    {
+      "id": "circuit",
+      "label": "Circuit no.",
+      "type": "text",
+      "default": "14",
+      "placeholder": "14",
+      "required": true,
+      "maxLength": 6
+    },
+    {
+      "id": "panel",
+      "label": "Panel",
+      "type": "text",
+      "default": "DB-1",
+      "placeholder": "DB-1",
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "id": "note",
+      "label": "Note",
+      "type": "text",
+      "default": "",
+      "placeholder": "Dishwasher spur",
+      "maxLength": 36
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "codes", "type": "group",
-          "stack": { "direction": "row", "gap": 16, "align": "stretch", "justify": "start" },
+          "id": "codes",
+          "type": "group",
+          "stack": {
+            "direction": "row",
+            "gap": 16,
+            "align": "stretch",
+            "justify": "start"
+          },
           "children": [
             {
-              "id": "circuit_col", "type": "group", "grow": 3,
-              "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+              "id": "circuit_col",
+              "type": "group",
+              "grow": 3,
+              "stack": {
+                "direction": "column",
+                "gap": 4,
+                "align": "stretch"
+              },
               "children": [
-                { "id": "circuit_k", "type": "text", "text": "CIRCUIT", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
-                { "id": "circuit", "type": "text", "h": 120, "text": "{circuit}", "font": "jetbrains-mono", "weight": 800, "size": 140, "fit": "fill", "minSize": 32, "maxSize": 140, "maxLines": 1, "ellipsis": true, "letterSpacing": -2, "align": "left", "valign": "bottom", "textBox": "cap" }
+                {
+                  "id": "circuit_k",
+                  "type": "text",
+                  "text": "CIRCUIT",
+                  "weight": 800,
+                  "size": 18,
+                  "letterSpacing": 1,
+                  "align": "left"
+                },
+                {
+                  "id": "circuit",
+                  "type": "text",
+                  "h": 120,
+                  "text": "{circuit}",
+                  "font": "jetbrains-mono",
+                  "weight": 800,
+                  "size": 140,
+                  "fit": "fill",
+                  "minSize": 32,
+                  "maxSize": 140,
+                  "maxLines": 1,
+                  "ellipsis": true,
+                  "letterSpacing": -2,
+                  "align": "left",
+                  "valign": "bottom",
+                  "textBox": "cap"
+                }
               ]
             },
-            { "id": "divider", "type": "rect", "name": "Divider", "w": 3, "fill": "black" },
             {
-              "id": "panel_col", "type": "group", "grow": 2,
-              "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+              "id": "divider",
+              "type": "rect",
+              "name": "Divider",
+              "w": 3,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            },
+            {
+              "id": "panel_col",
+              "type": "group",
+              "grow": 2,
+              "stack": {
+                "direction": "column",
+                "gap": 4,
+                "align": "stretch"
+              },
               "children": [
-                { "id": "panel_k", "type": "text", "text": "PANEL", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
-                { "id": "panel", "type": "text", "h": 120, "text": "{panel}", "font": "jetbrains-mono", "weight": 800, "size": 64, "fit": "fill", "minSize": 24, "maxSize": 72, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "bottom", "textBox": "cap" }
+                {
+                  "id": "panel_k",
+                  "type": "text",
+                  "text": "PANEL",
+                  "weight": 800,
+                  "size": 18,
+                  "letterSpacing": 1,
+                  "align": "left"
+                },
+                {
+                  "id": "panel",
+                  "type": "text",
+                  "h": 120,
+                  "text": "{panel}",
+                  "font": "jetbrains-mono",
+                  "weight": 800,
+                  "size": 64,
+                  "fit": "fill",
+                  "minSize": 24,
+                  "maxSize": 72,
+                  "maxLines": 1,
+                  "ellipsis": true,
+                  "align": "left",
+                  "valign": "bottom",
+                  "textBox": "cap"
+                }
               ]
             }
           ]
         },
-        { "id": "note_rule", "type": "rect", "name": "Note rule", "visibleIf": "note", "h": 2, "fill": "black" },
-        { "id": "note", "type": "text", "text": "{note}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+        {
+          "id": "note_rule",
+          "type": "rect",
+          "name": "Note rule",
+          "visibleIf": "note",
+          "h": 2,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          }
+        },
+        {
+          "id": "note",
+          "type": "text",
+          "text": "{note}",
+          "weight": 600,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "hideIfEmpty": true
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "circuit": "14", "panel": "DB-1", "note": "" } },
-    { "name": "Long values", "values": { "circuit": "L2-14", "panel": "DB-GARAGE", "note": "Dishwasher, fused spur under the sink" } },
-    { "name": "Minimal", "values": { "circuit": "3", "panel": "CU", "note": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "circuit": "14",
+        "panel": "DB-1",
+        "note": ""
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "circuit": "L2-14",
+        "panel": "DB-GARAGE",
+        "note": "Dishwasher, fused spur under the sink"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "circuit": "3",
+        "panel": "CU",
+        "note": ""
+      }
+    }
   ]
 }

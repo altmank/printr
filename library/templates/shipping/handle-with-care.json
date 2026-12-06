@@ -4,7 +4,16 @@
   "id": "shipping/handle-with-care",
   "name": "Handle With Care",
   "description": "Handling marks: fragile, this side up, keep dry",
-  "tags": ["shipping", "fragile", "handling", "box", "moving", "parcel", "carton", "glass"],
+  "tags": [
+    "shipping",
+    "fragile",
+    "handling",
+    "box",
+    "moving",
+    "parcel",
+    "carton",
+    "glass"
+  ],
   "category": "shipping",
   "meta": {
     "version": "1.0.0",
@@ -12,7 +21,10 @@
     "license": "CC0-1.0"
   },
   "media": {
-    "size": "30x50", "supports": ["40x60"],
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
     "margin": 12
   },
   "layout": "layouts/badge",
@@ -61,17 +73,51 @@
   "elements": [
     {
       "id": "band",
-      "type": "text",
+      "name": "Header",
+      "type": "group",
       "zone": "band",
-      "text": "HANDLE WITH CARE",
-      "weight": 800,
-      "size": 32,
-      "fit": "shrink",
-      "minSize": 24,
-      "align": "center",
-      "valign": "middle",
-      "letterSpacing": 1,
-      "invert": true
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "band_text",
+          "type": "text",
+          "grow": 1,
+          "text": "HANDLE WITH CARE",
+          "weight": 900,
+          "size": 32,
+          "fit": "shrink",
+          "minSize": 22,
+          "maxLines": 1,
+          "letterSpacing": 1,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "band_rule_row",
+          "type": "group",
+          "h": 4,
+          "stack": {
+            "direction": "row",
+            "gap": 0,
+            "align": "stretch",
+            "justify": "center"
+          },
+          "children": [
+            {
+              "id": "band_rule",
+              "type": "rect",
+              "h": 4,
+              "fill": "black",
+              "w": 120
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "body",

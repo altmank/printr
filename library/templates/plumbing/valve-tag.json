@@ -4,45 +4,156 @@
   "id": "plumbing/valve-tag",
   "name": "Valve Tag",
   "description": "Valve number, the service it controls, normal position",
-  "tags": ["plumbing", "valve", "tag", "heating", "maintenance", "isolation", "radiator", "boiler"],
+  "tags": [
+    "plumbing",
+    "valve",
+    "tag",
+    "heating",
+    "maintenance",
+    "isolation",
+    "radiator",
+    "boiler"
+  ],
   "category": "plumbing",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "valve", "label": "Valve no.", "type": "text", "default": "V-12", "placeholder": "V-12", "required": true, "maxLength": 10 },
-    { "id": "service", "label": "Service", "type": "text", "default": "Boiler feed", "placeholder": "Boiler feed", "required": true, "maxLength": 32 },
     {
-      "id": "normal", "label": "Normal position", "type": "choice", "default": "NORMALLY OPEN", "required": true,
-      "options": ["NORMALLY OPEN", "NORMALLY CLOSED"]
+      "id": "valve",
+      "label": "Valve no.",
+      "type": "text",
+      "default": "V-12",
+      "placeholder": "V-12",
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "id": "service",
+      "label": "Service",
+      "type": "text",
+      "default": "Boiler feed",
+      "placeholder": "Boiler feed",
+      "required": true,
+      "maxLength": 32
+    },
+    {
+      "id": "normal",
+      "label": "Normal position",
+      "type": "choice",
+      "default": "NORMALLY OPEN",
+      "required": true,
+      "options": [
+        "NORMALLY OPEN",
+        "NORMALLY CLOSED"
+      ]
     }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "valve", "type": "text", "text": "{valve|upper}", "font": "jetbrains-mono", "weight": 800,
-          "size": 110, "fit": "fill", "minSize": 32, "maxSize": 124, "maxLines": 1, "ellipsis": true,
-          "align": "center", "valign": "middle", "textBox": "cap", "grow": 1
+          "id": "valve",
+          "type": "text",
+          "text": "{valve|upper}",
+          "font": "jetbrains-mono",
+          "weight": 800,
+          "size": 110,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 124,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
         },
         {
-          "id": "service", "type": "text", "text": "{service}", "weight": 700, "size": 32, "fit": "shrink",
-          "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "h": 40
+          "id": "service",
+          "type": "text",
+          "text": "{service}",
+          "weight": 700,
+          "size": 32,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "h": 40
         },
         {
-          "id": "normal", "type": "text", "anchor": "center", "w": 296, "h": 40,
-          "text": "{normal|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1,
-          "letterSpacing": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 12]
+          "id": "normal",
+          "type": "text",
+          "anchor": "center",
+          "w": 192,
+          "h": 40,
+          "text": "{normal|upper}",
+          "weight": 800,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "letterSpacing": 1,
+          "align": "center",
+          "valign": "middle",
+          "invert": true,
+          "radius": "pill",
+          "padding": [
+            0,
+            12
+          ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "valve": "V-12", "service": "Boiler feed", "normal": "NORMALLY OPEN" } },
-    { "name": "Long values", "values": { "valve": "HW-104B", "service": "Underfloor heating, first floor", "normal": "NORMALLY CLOSED" } },
-    { "name": "Minimal", "values": { "valve": "V1", "service": "Main", "normal": "NORMALLY OPEN" } }
+    {
+      "name": "Typical",
+      "values": {
+        "valve": "V-12",
+        "service": "Boiler feed",
+        "normal": "NORMALLY OPEN"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "valve": "HW-104B",
+        "service": "Underfloor heating, first floor",
+        "normal": "NORMALLY CLOSED"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "valve": "V1",
+        "service": "Main",
+        "normal": "NORMALLY OPEN"
+      }
+    }
   ]
 }

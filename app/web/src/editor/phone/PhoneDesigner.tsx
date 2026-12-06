@@ -9,6 +9,7 @@ import { useDesignerShell } from '../shell/useDesignerShell';
 import { FormatBar } from './FormatBar';
 import { MoreSection } from './MoreSection';
 import { PhoneTopBar } from './PhoneTopBar';
+import { useClearStraySelection } from './straySelection';
 import { UndoPill } from './UndoPill';
 import s from './phone.module.css';
 
@@ -36,6 +37,7 @@ export interface PhoneDesignerProps {
 /** Phone designer (≤ 720 px): canvas first, compact top bar, bottom toolbar that opens non-modal sheets. */
 export function PhoneDesigner({ onPrint }: PhoneDesignerProps) {
   const { env, overlays } = useDesignerShell(onPrint);
+  useClearStraySelection();
   const editingTextId = useEditor((st) => st.editingTextId);
   const [tab, setTab] = useState<Tab | null>(null);
   // The last opened tab keeps its content while the sheet animates out.

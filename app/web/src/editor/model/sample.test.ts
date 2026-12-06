@@ -9,8 +9,12 @@ describe('sampleDoc', () => {
     expect(r.issues.filter((i) => i.severity === 'error')).toEqual([]);
   });
 
-  it('keeps side margins, so it never trips the "may stick" hint', async () => {
+  it('flags only its header band as a stick risk', async () => {
     const r = await render(sampleDoc(), {}, { canvasFactory: nodeCanvasFactory(), fonts: nodeFontResolver, mode: 'print' });
-    expect(r.stickRisk.bands).toEqual([]);
+    expect(r.stickRisk.bands.length).toBeGreaterThan(0);
+    for (const b of r.stickRisk.bands) {
+      expect(b.y0).toBeGreaterThanOrEqual(8);
+      expect(b.y1).toBeLessThanOrEqual(72);
+    }
   });
 });

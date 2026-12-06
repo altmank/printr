@@ -15,6 +15,7 @@ import {
 } from '@/ui';
 import { Group, Row } from './rows';
 import { TemplateSources } from './TemplateSources';
+import { UpdateRow } from './UpdateRow';
 import { AGENT_BRIDGE_URL, useAgentModule, type AgentModule } from './agent-link';
 import s from './Settings.module.css';
 
@@ -150,6 +151,7 @@ export function SettingsScreen() {
           <Row title="PrintR" hint="Labels for the REEKON P1L, made on your device. No account, no cloud.">
             <span className={s.muted}>{platform?.app.version ?? 'dev'}</span>
           </Row>
+          {platform?.updates && <UpdateRow updates={platform.updates} />}
         </Group>
       </main>
     </div>

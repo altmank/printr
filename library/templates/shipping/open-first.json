@@ -4,35 +4,157 @@
   "id": "shipping/open-first",
   "name": "Open First",
   "description": "OPEN FIRST box for moving-day essentials",
-  "tags": ["moving", "box", "essentials", "first", "shipping", "removal", "carton"],
+  "tags": [
+    "moving",
+    "box",
+    "essentials",
+    "first",
+    "shipping",
+    "removal",
+    "carton"
+  ],
   "category": "shipping",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/badge",
   "zones": [
-    { "id": "band", "h": 24 },
-    { "id": "name", "y": 44, "h": 184 }
+    {
+      "id": "band",
+      "h": 24
+    },
+    {
+      "id": "name",
+      "y": 44,
+      "h": 184
+    }
   ],
   "fields": [
-    { "id": "contents", "label": "Contents", "type": "text", "default": "Kettle, chargers, bedding", "placeholder": "Kettle, chargers, bedding", "maxLength": 34 },
-    { "id": "owner", "label": "Owner", "type": "text", "default": "", "placeholder": "The Okafors", "maxLength": 24 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "stripes", "type": "rect", "zone": "band", "fill": { "pattern": "hatch", "width": 8, "gap": 8, "angle": 45 } },
     {
-      "id": "body", "type": "group", "zone": "name",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "contents",
+      "label": "Contents",
+      "type": "text",
+      "default": "Kettle, chargers, bedding",
+      "placeholder": "Kettle, chargers, bedding",
+      "maxLength": 34
+    },
+    {
+      "id": "owner",
+      "label": "Owner",
+      "type": "text",
+      "default": "",
+      "placeholder": "The Okafors",
+      "maxLength": 24
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "stripes",
+      "type": "rect",
+      "zone": "band",
+      "fill": {
+        "pattern": "hatch",
+        "width": 8,
+        "gap": 8,
+        "angle": 45
+      }
+    },
+    {
+      "id": "body",
+      "type": "group",
+      "zone": "name",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "hero", "type": "text", "grow": 1, "text": "OPEN FIRST", "font": "archivo-black", "weight": 900, "size": 96, "fit": "fill", "minSize": 40, "maxSize": 96, "wrap": true, "maxLines": 2, "lineHeight": 1.0, "letterSpacing": -1, "align": "center", "valign": "middle" },
-        { "id": "contents", "type": "text", "h": 32, "text": "{contents}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "hideIfEmpty": true },
-        { "id": "owner", "type": "text", "h": 20, "text": "{owner|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "hideIfEmpty": true }
+        {
+          "id": "hero",
+          "type": "text",
+          "grow": 1,
+          "text": "OPEN FIRST",
+          "font": "archivo-black",
+          "weight": 900,
+          "size": 96,
+          "fit": "fill",
+          "minSize": 40,
+          "maxSize": 96,
+          "wrap": true,
+          "maxLines": 2,
+          "lineHeight": 1,
+          "letterSpacing": -1,
+          "align": "center",
+          "valign": "middle"
+        },
+        {
+          "id": "contents",
+          "type": "text",
+          "h": 32,
+          "text": "{contents}",
+          "weight": 700,
+          "size": 28,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "hideIfEmpty": true
+        },
+        {
+          "id": "owner",
+          "type": "text",
+          "h": 20,
+          "text": "{owner|upper}",
+          "weight": 800,
+          "size": 18,
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "hideIfEmpty": true
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "contents": "Kettle, chargers, bedding", "owner": "" } },
-    { "name": "Long values", "values": { "contents": "Kettle, mugs, tea, chargers, duvet", "owner": "The Okafor-Lindqvist family" } },
-    { "name": "Minimal", "values": { "contents": "", "owner": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "contents": "Kettle, chargers, bedding",
+        "owner": ""
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "contents": "Kettle, mugs, tea, chargers, duvet",
+        "owner": "The Okafor-Lindqvist family"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "contents": "",
+        "owner": ""
+      }
+    }
   ]
 }

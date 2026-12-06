@@ -4,43 +4,198 @@
   "id": "safety/do-not-use",
   "name": "Do Not Use",
   "description": "Out-of-service tag: DO NOT USE, reason, date and who",
-  "tags": ["safety", "out-of-service", "broken", "repair", "tag", "lockout", "faulty", "out of order"],
+  "tags": [
+    "safety",
+    "out-of-service",
+    "broken",
+    "repair",
+    "tag",
+    "lockout",
+    "faulty",
+    "out of order"
+  ],
   "category": "safety",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/badge",
   "zones": [
-    { "id": "band", "h": 32 },
-    { "id": "name", "y": 48, "h": 180 }
+    {
+      "id": "band",
+      "h": 32
+    },
+    {
+      "id": "name",
+      "y": 48,
+      "h": 180
+    }
   ],
   "fields": [
-    { "id": "reason", "label": "Reason", "type": "text", "default": "Blade guard broken", "placeholder": "Blade guard broken", "required": true, "maxLength": 48 },
-    { "id": "date", "label": "Date", "type": "date", "default": "today", "required": true },
-    { "id": "by", "label": "Tagged by", "type": "text", "default": "", "placeholder": "J. Morris", "maxLength": 14 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "stripes", "type": "rect", "zone": "band", "fill": { "pattern": "hatch", "width": 8, "gap": 8, "angle": 45 } },
     {
-      "id": "body", "type": "group", "zone": "name",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "reason",
+      "label": "Reason",
+      "type": "text",
+      "default": "Blade guard broken",
+      "placeholder": "Blade guard broken",
+      "required": true,
+      "maxLength": 48
+    },
+    {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "default": "today",
+      "required": true
+    },
+    {
+      "id": "by",
+      "label": "Tagged by",
+      "type": "text",
+      "default": "",
+      "placeholder": "J. Morris",
+      "maxLength": 14
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "stripes",
+      "type": "rect",
+      "zone": "band",
+      "fill": {
+        "pattern": "hatch",
+        "width": 8,
+        "gap": 8,
+        "angle": 45
+      }
+    },
+    {
+      "id": "body",
+      "type": "group",
+      "zone": "name",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "hero", "type": "text", "grow": 1, "text": "DO NOT USE", "font": "archivo-black", "weight": 900, "size": 72, "fit": "fill", "minSize": 40, "maxSize": 72, "wrap": true, "maxLines": 2, "lineHeight": 1.0, "letterSpacing": -1, "align": "center", "valign": "middle" },
-        { "id": "reason", "type": "text", "h": 56, "text": "{reason}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.15, "align": "center", "valign": "middle" },
         {
-          "id": "foot", "type": "group", "h": 24,
-          "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "space-between" },
+          "id": "hero",
+          "type": "text",
+          "grow": 1,
+          "text": "DO NOT USE",
+          "font": "archivo-black",
+          "weight": 900,
+          "size": 72,
+          "fit": "fill",
+          "minSize": 40,
+          "maxSize": 72,
+          "wrap": true,
+          "maxLines": 2,
+          "lineHeight": 1,
+          "letterSpacing": -1,
+          "align": "center",
+          "valign": "middle"
+        },
+        {
+          "id": "reason",
+          "type": "text",
+          "h": 56,
+          "text": "{reason}",
+          "weight": 700,
+          "size": 28,
+          "fit": "shrink",
+          "minSize": 18,
+          "wrap": true,
+          "maxLines": 2,
+          "ellipsis": true,
+          "lineHeight": 1.15,
+          "align": "center",
+          "valign": "middle"
+        },
+        {
+          "id": "foot",
+          "type": "group",
+          "h": 24,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center",
+            "justify": "space-between"
+          },
           "children": [
-            { "id": "date", "type": "text", "w": 168, "h": 24, "text": "TAGGED {date|D MMM YY|upper}", "weight": 700, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "valign": "bottom" },
-            { "id": "by", "type": "text", "w": 184, "h": 24, "text": "{by|upper|pre:BY }", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "right", "valign": "bottom", "hideIfEmpty": false }
+            {
+              "id": "date",
+              "type": "text",
+              "w": 168,
+              "h": 24,
+              "text": "TAGGED {date|D MMM YY|upper}",
+              "weight": 700,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "valign": "bottom"
+            },
+            {
+              "id": "by",
+              "type": "text",
+              "w": 184,
+              "h": 24,
+              "text": "{by|upper|pre:BY }",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "right",
+              "valign": "bottom",
+              "hideIfEmpty": false
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "reason": "Blade guard broken", "date": "2026-12-05", "by": "J. Morris" } },
-    { "name": "Long values", "values": { "reason": "Motor overheats after 5 min, sparks at brush", "date": "2026-12-05", "by": "A. Rahman-Lee" } },
-    { "name": "Minimal", "values": { "reason": "Leaking", "date": "2026-12-05", "by": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "reason": "Blade guard broken",
+        "date": "2026-12-05",
+        "by": "J. Morris"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "reason": "Motor overheats after 5 min, sparks at brush",
+        "date": "2026-12-05",
+        "by": "A. Rahman-Lee"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "reason": "Leaking",
+        "date": "2026-12-05",
+        "by": ""
+      }
+    }
   ]
 }

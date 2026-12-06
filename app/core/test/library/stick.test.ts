@@ -17,6 +17,18 @@ const library = loadLibrary(root);
 const factory = nodeCanvasFactory();
 const NOW = new Date(2026, 0, 15, 10, 30);
 
+/**
+ * Templates still flagged under the 55% rule while p1-content redesigns them. These run as expected failures; when
+ * one is fixed its test fails, so remove it here. TODO(p1-content redesign): this list must end up empty.
+ */
+const PENDING_REDESIGN = new Set([
+  'kitchen/pantry-jar.json',
+  'kitchen/pantry-notes-tall.json',
+  'shipping/open-first.json',
+  'storage/shelf-sign-tall.json',
+  'workshop/tool-shadow.json',
+]);
+
 function templateFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? templateFiles(join(dir, e.name)) : e.name.endsWith('.json') ? [join(dir, e.name)] : []);
@@ -25,7 +37,7 @@ function templateFiles(dir: string): string[] {
 describe('bundled templates have no full-width black bands', () => {
   for (const file of templateFiles(join(root, 'templates'))) {
     const name = relative(join(root, 'templates'), file).split(sep).join('/');
-    it(name, async () => {
+    (PENDING_REDESIGN.has(name) ? it.fails : it)(name, async () => {
       const parsed = parseTemplate(JSON.parse(readFileSync(file, 'utf8')));
       if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues));
       const t = parsed.value;

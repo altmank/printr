@@ -4,7 +4,14 @@
   "id": "safety/warning-generic",
   "name": "Warning",
   "description": "Warning label with triangle, signal word and message",
-  "tags": ["safety", "warning", "caution", "hazard", "sign", "danger"],
+  "tags": [
+    "safety",
+    "warning",
+    "caution",
+    "hazard",
+    "sign",
+    "danger"
+  ],
   "category": "safety",
   "meta": {
     "version": "1.0.0",
@@ -12,7 +19,10 @@
     "license": "CC0-1.0"
   },
   "media": {
-    "size": "30x50", "supports": ["40x60"],
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
     "margin": 12
   },
   "layout": "layouts/icon-left",
@@ -101,23 +111,36 @@
       },
       "children": [
         {
-          "id": "signal",
-          "type": "text",
+          "id": "signal_row",
+          "type": "group",
           "h": 56,
-          "text": "{signal|upper}",
-          "font": "archivo-black",
-          "weight": 900,
-          "size": 36,
-          "fit": "shrink",
-          "minSize": 24,
-          "maxLines": 1,
-          "letterSpacing": 1,
-          "align": "left",
-          "valign": "middle",
-          "invert": true,
-          "padding": [
-            0,
-            12
+          "stack": {
+            "direction": "row",
+            "gap": 0,
+            "align": "stretch"
+          },
+          "children": [
+            {
+              "id": "signal",
+              "type": "text",
+              "h": 56,
+              "text": "{signal|upper}",
+              "font": "archivo-black",
+              "weight": 900,
+              "size": 36,
+              "fit": "shrink",
+              "minSize": 24,
+              "maxLines": 1,
+              "letterSpacing": 1,
+              "align": "left",
+              "valign": "middle",
+              "invert": true,
+              "padding": [
+                0,
+                12
+              ],
+              "w": 192
+            }
           ]
         },
         {

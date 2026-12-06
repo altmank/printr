@@ -4,74 +4,417 @@
   "id": "kitchen/pantry-notes-tall",
   "name": "Pantry Notes Tall",
   "description": "Tall jar label with cooking notes and best-before date",
-  "tags": ["kitchen", "pantry", "jar", "notes", "date", "food", "recipe", "container", "best before"],
+  "tags": [
+    "kitchen",
+    "pantry",
+    "jar",
+    "notes",
+    "date",
+    "food",
+    "recipe",
+    "container",
+    "best before"
+  ],
   "category": "kitchen",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "50x80",
+    "margin": 12,
+    "supports": [
+      "40x60"
+    ]
+  },
   "layout": "layouts/tall-header-body-footer",
   "zones": [
-    { "id": "header", "name": "Contents", "y": 12, "h": "31%", "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" } },
-    { "id": "body", "name": "Notes", "y": "35%", "bottom": 84 }
+    {
+      "id": "header",
+      "name": "Contents",
+      "y": 12,
+      "h": "31%",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      }
+    },
+    {
+      "id": "body",
+      "name": "Notes",
+      "y": "35%",
+      "bottom": 84
+    }
   ],
   "fields": [
-    { "id": "contents", "label": "Contents", "type": "text", "default": "Basmati rice", "placeholder": "Basmati rice", "required": true, "maxLength": 30 },
-    { "id": "detail", "label": "Detail", "type": "text", "default": "", "placeholder": "Organic, 2 kg bag", "maxLength": 50 },
-    { "id": "notes", "label": "Notes", "type": "multiline", "default": "1 cup : 1½ cups water\nRinse twice\nSimmer 12 min, rest 10", "placeholder": "1 cup : 2 cups water, 20 min", "help": "Leave empty for lines to write on", "maxLines": 6, "maxLength": 200 },
-    { "id": "packed", "label": "Packed", "type": "date", "default": "today", "required": true },
-    { "id": "months", "label": "Keeps for", "type": "number", "default": 12, "min": 1, "max": 60, "step": 1, "unit": "months", "help": "Sets the best-before date; leave empty to hide" }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "contents", "type": "text", "zone": "header", "grow": 1, "text": "{contents}", "font": "barlow-condensed", "weight": 800, "size": 128, "fit": "fill", "minSize": 40, "maxSize": 128, "maxLines": 2, "wrap": true, "lineHeight": 1.0, "align": "center", "valign": "middle" },
-    { "id": "detail", "type": "text", "zone": "header", "h": 56, "text": "{detail}", "size": 28, "weight": 600, "fit": "shrink", "minSize": 20, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.15, "align": "center", "valign": "middle" },
-    { "id": "body_rule", "type": "rect", "zone": "body", "fill": "none", "stroke": 3, "sides": ["top"] },
     {
-      "id": "notes_block", "type": "group", "zone": "body", "padding": [16, 0, 0, 0],
-      "stack": { "direction": "column", "gap": 8, "align": "stretch" },
+      "id": "contents",
+      "label": "Contents",
+      "type": "text",
+      "default": "Basmati rice",
+      "placeholder": "Basmati rice",
+      "required": true,
+      "maxLength": 30
+    },
+    {
+      "id": "detail",
+      "label": "Detail",
+      "type": "text",
+      "default": "",
+      "placeholder": "Organic, 2 kg bag",
+      "maxLength": 50
+    },
+    {
+      "id": "notes",
+      "label": "Notes",
+      "type": "multiline",
+      "default": "1 cup : 1½ cups water\nRinse twice\nSimmer 12 min, rest 10",
+      "placeholder": "1 cup : 2 cups water, 20 min",
+      "help": "Leave empty for lines to write on",
+      "maxLines": 6,
+      "maxLength": 200
+    },
+    {
+      "id": "packed",
+      "label": "Packed",
+      "type": "date",
+      "default": "today",
+      "required": true
+    },
+    {
+      "id": "months",
+      "label": "Keeps for",
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "months",
+      "help": "Sets the best-before date; leave empty to hide"
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "contents",
+      "type": "text",
+      "zone": "header",
+      "grow": 1,
+      "text": "{contents}",
+      "font": "barlow-condensed",
+      "weight": 800,
+      "size": 128,
+      "fit": "fill",
+      "minSize": 40,
+      "maxSize": 128,
+      "maxLines": 2,
+      "wrap": true,
+      "lineHeight": 1,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "id": "detail",
+      "type": "text",
+      "zone": "header",
+      "h": 56,
+      "text": "{detail}",
+      "size": 28,
+      "weight": 600,
+      "fit": "shrink",
+      "minSize": 20,
+      "wrap": true,
+      "maxLines": 2,
+      "ellipsis": true,
+      "lineHeight": 1.15,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "id": "body_rule",
+      "type": "rect",
+      "zone": "body",
+      "anchor": "top",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "notes_block",
+      "type": "group",
+      "zone": "body",
+      "padding": [
+        16,
+        0,
+        0,
+        0
+      ],
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch"
+      },
       "children": [
-        { "id": "notes_kicker", "type": "text", "h": 20, "text": "NOTES", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
-        { "id": "notes", "type": "text", "grow": 1, "text": "{notes}", "size": 28, "weight": 600, "fit": "shrink", "minSize": 18, "wrap": true, "maxLines": 6, "ellipsis": true, "lineHeight": 1.2, "valign": "top" },
         {
-          "id": "write_lines", "type": "group", "grow": 1, "visibleIf": "!notes",
-          "stack": { "direction": "column", "gap": 0, "align": "stretch" },
+          "id": "notes_kicker",
+          "type": "text",
+          "h": 20,
+          "text": "NOTES",
+          "size": 18,
+          "weight": 700,
+          "letterSpacing": 1,
+          "valign": "top"
+        },
+        {
+          "id": "notes",
+          "type": "text",
+          "grow": 1,
+          "text": "{notes}",
+          "size": 28,
+          "weight": 600,
+          "fit": "shrink",
+          "minSize": 18,
+          "wrap": true,
+          "maxLines": 6,
+          "ellipsis": true,
+          "lineHeight": 1.2,
+          "valign": "top"
+        },
+        {
+          "id": "write_lines",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "!notes",
+          "stack": {
+            "direction": "column",
+            "gap": 0,
+            "align": "stretch"
+          },
           "children": [
-            { "id": "write_1", "type": "rect", "grow": 1, "fill": "none", "stroke": 2, "strokeStyle": "dashed", "sides": ["bottom"] },
-            { "id": "write_2", "type": "rect", "grow": 1, "fill": "none", "stroke": 2, "strokeStyle": "dashed", "sides": ["bottom"] },
-            { "id": "write_3", "type": "rect", "grow": 1, "fill": "none", "stroke": 2, "strokeStyle": "dashed", "sides": ["bottom"] },
-            { "id": "write_4", "type": "rect", "grow": 1, "fill": "none", "stroke": 2, "strokeStyle": "dashed", "sides": ["bottom"] },
-            { "id": "write_5", "type": "rect", "grow": 1, "fill": "none", "stroke": 2, "strokeStyle": "dashed", "sides": ["bottom"] },
-            { "id": "write_6", "type": "rect", "grow": 1, "fill": "none", "stroke": 2, "strokeStyle": "dashed", "sides": ["bottom"] }
+            {
+              "id": "write_1",
+              "type": "rect",
+              "grow": 1,
+              "anchor": "bottom",
+              "h": 2,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            },
+            {
+              "id": "write_2",
+              "type": "rect",
+              "grow": 1,
+              "anchor": "bottom",
+              "h": 2,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            },
+            {
+              "id": "write_3",
+              "type": "rect",
+              "grow": 1,
+              "anchor": "bottom",
+              "h": 2,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            },
+            {
+              "id": "write_4",
+              "type": "rect",
+              "grow": 1,
+              "anchor": "bottom",
+              "h": 2,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            },
+            {
+              "id": "write_5",
+              "type": "rect",
+              "grow": 1,
+              "anchor": "bottom",
+              "h": 2,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            },
+            {
+              "id": "write_6",
+              "type": "rect",
+              "grow": 1,
+              "anchor": "bottom",
+              "h": 2,
+              "fill": {
+                "pattern": "stripes",
+                "width": 3,
+                "gap": 7,
+                "angle": 90
+              }
+            }
           ]
         }
       ]
     },
-    { "id": "footer_rule", "type": "rect", "zone": "footer", "fill": "none", "stroke": 3, "sides": ["top"] },
     {
-      "id": "dates", "type": "group", "zone": "footer", "padding": [12, 0, 0, 0],
-      "stack": { "direction": "row", "gap": 16, "align": "stretch" },
+      "id": "footer_rule",
+      "type": "rect",
+      "zone": "footer",
+      "anchor": "top",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "dates",
+      "type": "group",
+      "zone": "footer",
+      "padding": [
+        12,
+        0,
+        0,
+        0
+      ],
+      "stack": {
+        "direction": "row",
+        "gap": 16,
+        "align": "stretch"
+      },
       "children": [
         {
-          "id": "packed_col", "type": "group", "grow": 1,
-          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "id": "packed_col",
+          "type": "group",
+          "grow": 1,
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch"
+          },
           "children": [
-            { "id": "packed_kicker", "type": "text", "h": 20, "text": "PACKED", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
-            { "id": "packed", "type": "text", "h": 28, "text": "{packed|D MMM YYYY}", "size": 26, "weight": 800, "fit": "shrink", "minSize": 20, "maxLines": 1, "valign": "top" }
+            {
+              "id": "packed_kicker",
+              "type": "text",
+              "h": 20,
+              "text": "PACKED",
+              "size": 18,
+              "weight": 700,
+              "letterSpacing": 1,
+              "valign": "top"
+            },
+            {
+              "id": "packed",
+              "type": "text",
+              "h": 28,
+              "text": "{packed|D MMM YYYY}",
+              "size": 26,
+              "weight": 800,
+              "fit": "shrink",
+              "minSize": 20,
+              "maxLines": 1,
+              "valign": "top"
+            }
           ]
         },
         {
-          "id": "best_col", "type": "group", "grow": 1, "visibleIf": "months",
-          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "id": "best_col",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "months",
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch"
+          },
           "children": [
-            { "id": "best_kicker", "type": "text", "h": 20, "text": "BEST BEFORE", "size": 18, "weight": 800, "letterSpacing": 1, "align": "right", "valign": "top" },
-            { "id": "best_by", "type": "text", "h": 28, "text": "{packed|add:{months}m|D MMM YYYY}", "size": 26, "weight": 800, "fit": "shrink", "minSize": 20, "maxLines": 1, "align": "right", "valign": "top" }
+            {
+              "id": "best_kicker",
+              "type": "text",
+              "h": 20,
+              "text": "BEST BEFORE",
+              "size": 18,
+              "weight": 800,
+              "letterSpacing": 1,
+              "align": "right",
+              "valign": "top"
+            },
+            {
+              "id": "best_by",
+              "type": "text",
+              "h": 28,
+              "text": "{packed|add:{months}m|D MMM YYYY}",
+              "size": 26,
+              "weight": 800,
+              "fit": "shrink",
+              "minSize": 20,
+              "maxLines": 1,
+              "align": "right",
+              "valign": "top"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "contents": "Basmati rice", "detail": "", "notes": "1 cup : 1½ cups water\nRinse twice\nSimmer 12 min, rest 10", "packed": "2026-12-05", "months": 12 } },
-    { "name": "Long values", "values": { "contents": "Steel-cut Irish oatmeal", "detail": "Organic, from the 5 kg sack at the co-op", "notes": "½ cup oats : 2 cups water\nToast in butter first, 3 min\nSimmer 25 min, stir often\nPinch of salt at the end\nSoak overnight: half the time\nKeeps 4 days in the fridge", "packed": "2026-12-05", "months": 18 } },
-    { "name": "Minimal", "values": { "contents": "Lentils", "detail": "", "notes": "", "packed": "2026-12-05", "months": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "contents": "Basmati rice",
+        "detail": "",
+        "notes": "1 cup : 1½ cups water\nRinse twice\nSimmer 12 min, rest 10",
+        "packed": "2026-12-05",
+        "months": 12
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "contents": "Steel-cut Irish oatmeal",
+        "detail": "Organic, from the 5 kg sack at the co-op",
+        "notes": "½ cup oats : 2 cups water\nToast in butter first, 3 min\nSimmer 25 min, stir often\nPinch of salt at the end\nSoak overnight: half the time\nKeeps 4 days in the fridge",
+        "packed": "2026-12-05",
+        "months": 18
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "contents": "Lentils",
+        "detail": "",
+        "notes": "",
+        "packed": "2026-12-05",
+        "months": ""
+      }
+    }
   ]
 }

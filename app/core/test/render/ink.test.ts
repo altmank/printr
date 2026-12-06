@@ -21,14 +21,26 @@ describe('stickRisk', () => {
     ]);
   });
 
-  it('allows up to 8 blank dots at each edge, not 9', () => {
-    expect(stickRisk(bars(384, [8, 48, 8, 376])).bands).toEqual([{ y0: 8, y1: 48 }]);
-    expect(stickRisk(bars(384, [8, 48, 9, 384])).bands).toEqual([]);
+  it('flags bars wider than 55% of the width (212+ of 384) wherever they sit', () => {
+    expect(stickRisk(bars(384, [8, 48, 12, 372])).bands).toEqual([{ y0: 8, y1: 48 }]); // 360, inset 12
+    expect(stickRisk(bars(384, [8, 48, 48, 336])).bands).toEqual([{ y0: 8, y1: 48 }]); // 288 pill
+    expect(stickRisk(bars(384, [8, 48, 100, 312])).bands).toEqual([{ y0: 8, y1: 48 }]); // 212
   });
 
-  it('ignores partial-width bars, however dark', () => {
-    expect(stickRisk(bars(384, [8, 48, 16, 368])).bands).toEqual([]);
-    expect(stickRisk(bars(384, [8, 48, 0, 300])).bands).toEqual([]);
+  it('ignores bars up to 55% (211 of 384), however dark', () => {
+    expect(stickRisk(bars(384, [8, 48, 96, 288])).bands).toEqual([]); // 192 pill
+    expect(stickRisk(bars(384, [8, 48, 0, 211])).bands).toEqual([]);
+  });
+
+  it('counts a bar with white text knocked out (80% black over the span)', () => {
+    const bm = bars(384, [8, 48, 12, 372]);
+    for (let y = 20; y < 36; y++) for (let x = 100; x < 160; x++) setDot(bm, x, y, false);
+    expect(stickRisk(bm).bands).toEqual([{ y0: 8, y1: 48 }]);
+  });
+
+  it('a stray dot far away neither hides a bar nor turns a short bar into one', () => {
+    expect(stickRisk(bars(384, [8, 48, 0, 200], [8, 48, 383, 384])).bands).toEqual([]);
+    expect(stickRisk(bars(384, [8, 48, 20, 370], [8, 48, 0, 1])).bands).toEqual([{ y0: 8, y1: 48 }]);
   });
 
   it('needs 80% black: an edge-to-edge outline is not a band', () => {
@@ -37,6 +49,8 @@ describe('stickRisk', () => {
 
   it("uses the label's own width (narrow media)", () => {
     expect(stickRisk(bars(320, [0, 20])).bands).toEqual([{ y0: 0, y1: 20 }]);
+    expect(stickRisk(bars(320, [0, 20, 0, 177])).bands).toEqual([{ y0: 0, y1: 20 }]); // > 55% of 320 = 176
+    expect(stickRisk(bars(320, [0, 20, 0, 176])).bands).toEqual([]);
   });
 });
 

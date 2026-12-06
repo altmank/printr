@@ -4,47 +4,250 @@
   "id": "electrical/cable-flag",
   "name": "Cable Flag",
   "description": "Wrap-around cable flag that reads from both sides",
-  "tags": ["electrical", "cable", "flag", "network", "wrap", "wire", "cord", "tag"],
+  "tags": [
+    "electrical",
+    "cable",
+    "flag",
+    "network",
+    "wrap",
+    "wire",
+    "cord",
+    "tag"
+  ],
   "category": "electrical",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/two-columns",
   "zones": [
-    { "id": "left", "padding": [0, 12, 0, 0] },
-    { "id": "right", "padding": [0, 0, 0, 12] },
-    { "id": "fold", "name": "Fold line", "x": "50%", "y": 12, "w": 4, "bottom": 12 }
-  ],
-  "fields": [
-    { "id": "id", "label": "Cable ID", "type": "text", "default": "C-021", "placeholder": "C-021", "required": true, "maxLength": 10 },
-    { "id": "from", "label": "From", "type": "text", "default": "Patch panel A", "placeholder": "Patch panel A", "maxLength": 16 },
-    { "id": "to", "label": "To", "type": "text", "default": "Desk 4", "placeholder": "Desk 4", "maxLength": 16 }
-  ],
-  "defaults": { "font": "barlow-condensed" },
-  "elements": [
-    { "id": "fold_top", "type": "rect", "name": "Fold mark", "zone": "fold", "anchor": "top", "w": 2, "h": 16, "fill": "black" },
-    { "id": "fold_bottom", "type": "rect", "name": "Fold mark", "zone": "fold", "anchor": "bottom", "w": 2, "h": 16, "fill": "black" },
     {
-      "id": "half_l", "type": "group", "zone": "left",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
-      "children": [
-        { "id": "id_l", "type": "text", "h": 72, "text": "{id}", "font": "jetbrains-mono", "weight": 800, "size": 72, "fit": "fill", "minSize": 24, "maxSize": 80, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "textBox": "cap" },
-        { "id": "from_l", "type": "text", "text": "{from|pre:From }", "font": "barlow-condensed", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true },
-        { "id": "to_l", "type": "text", "text": "{to|pre:To }", "font": "barlow-condensed", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true }
+      "id": "left",
+      "padding": [
+        0,
+        12,
+        0,
+        0
       ]
     },
     {
-      "id": "half_r", "type": "group", "zone": "right",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "right",
+      "padding": [
+        0,
+        0,
+        0,
+        12
+      ]
+    },
+    {
+      "id": "fold",
+      "name": "Fold line",
+      "x": "50%",
+      "y": 12,
+      "w": 4,
+      "bottom": 12
+    }
+  ],
+  "fields": [
+    {
+      "id": "id",
+      "label": "Cable ID",
+      "type": "text",
+      "default": "C-021",
+      "placeholder": "C-021",
+      "required": true,
+      "maxLength": 10
+    },
+    {
+      "id": "from",
+      "label": "From",
+      "type": "text",
+      "default": "Patch panel A",
+      "placeholder": "Patch panel A",
+      "maxLength": 16
+    },
+    {
+      "id": "to",
+      "label": "To",
+      "type": "text",
+      "default": "Desk 4",
+      "placeholder": "Desk 4",
+      "maxLength": 16
+    }
+  ],
+  "defaults": {
+    "font": "barlow-condensed"
+  },
+  "elements": [
+    {
+      "id": "fold_top",
+      "type": "rect",
+      "name": "Fold mark",
+      "zone": "fold",
+      "anchor": "top",
+      "w": 2,
+      "h": 16,
+      "fill": "black"
+    },
+    {
+      "id": "fold_bottom",
+      "type": "rect",
+      "name": "Fold mark",
+      "zone": "fold",
+      "anchor": "bottom",
+      "w": 2,
+      "h": 16,
+      "fill": "black"
+    },
+    {
+      "id": "half_l",
+      "type": "group",
+      "zone": "left",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "id_r", "type": "text", "h": 72, "text": "{id}", "font": "jetbrains-mono", "weight": 800, "size": 72, "fit": "fill", "minSize": 24, "maxSize": 80, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle", "textBox": "cap" },
-        { "id": "from_r", "type": "text", "text": "{from|pre:From }", "font": "barlow-condensed", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true },
-        { "id": "to_r", "type": "text", "text": "{to|pre:To }", "font": "barlow-condensed", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true }
+        {
+          "id": "id_l",
+          "type": "text",
+          "h": 72,
+          "text": "{id}",
+          "font": "jetbrains-mono",
+          "weight": 800,
+          "size": 72,
+          "fit": "fill",
+          "minSize": 24,
+          "maxSize": 80,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "from_l",
+          "type": "text",
+          "text": "{from|pre:From }",
+          "font": "barlow-condensed",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "hideIfEmpty": true
+        },
+        {
+          "id": "to_l",
+          "type": "text",
+          "text": "{to|pre:To }",
+          "font": "barlow-condensed",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "hideIfEmpty": true
+        }
+      ]
+    },
+    {
+      "id": "half_r",
+      "type": "group",
+      "zone": "right",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
+      "children": [
+        {
+          "id": "id_r",
+          "type": "text",
+          "h": 72,
+          "text": "{id}",
+          "font": "jetbrains-mono",
+          "weight": 800,
+          "size": 72,
+          "fit": "fill",
+          "minSize": 24,
+          "maxSize": 80,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "from_r",
+          "type": "text",
+          "text": "{from|pre:From }",
+          "font": "barlow-condensed",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "hideIfEmpty": true
+        },
+        {
+          "id": "to_r",
+          "type": "text",
+          "text": "{to|pre:To }",
+          "font": "barlow-condensed",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "hideIfEmpty": true
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "id": "C-021", "from": "Patch panel A", "to": "Desk 4" } },
-    { "name": "Long values", "values": { "id": "UPS-B-0147", "from": "Server rack 2 U14", "to": "Patch panel B/24" } },
-    { "name": "Minimal", "values": { "id": "C-7", "from": "", "to": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "id": "C-021",
+        "from": "Patch panel A",
+        "to": "Desk 4"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "id": "UPS-B-0147",
+        "from": "Server rack 2 U14",
+        "to": "Patch panel B/24"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "id": "C-7",
+        "from": "",
+        "to": ""
+      }
+    }
   ]
 }

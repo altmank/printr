@@ -4,54 +4,230 @@
   "id": "storage/inventory-item",
   "name": "Inventory Item",
   "description": "Stock item with SKU, quantity, reorder point and QR",
-  "tags": ["storage", "inventory", "sku", "stock", "qr", "reorder", "part", "warehouse"],
+  "tags": [
+    "storage",
+    "inventory",
+    "sku",
+    "stock",
+    "qr",
+    "reorder",
+    "part",
+    "warehouse"
+  ],
   "category": "storage",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/qr-right",
   "fields": [
-    { "id": "item", "label": "Item", "type": "text", "default": "Hex bolts M8 × 40", "placeholder": "Hex bolts M8 × 40", "required": true, "maxLength": 28 },
-    { "id": "sku", "label": "SKU", "type": "text", "default": "HB-M8-40-ZP", "placeholder": "HB-M8-40-ZP", "required": true, "help": "Also encoded in the QR code", "maxLength": 16 },
-    { "id": "qty", "label": "Quantity", "type": "number", "min": 0, "step": 1 },
-    { "id": "reorder", "label": "Reorder at", "type": "number", "min": 0, "step": 1, "help": "Reorder when stock falls to this" }
+    {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "default": "Hex bolts M8 × 40",
+      "placeholder": "Hex bolts M8 × 40",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "sku",
+      "label": "SKU",
+      "type": "text",
+      "default": "HB-M8-40-ZP",
+      "placeholder": "HB-M8-40-ZP",
+      "required": true,
+      "help": "Also encoded in the QR code",
+      "maxLength": 16
+    },
+    {
+      "id": "qty",
+      "label": "Quantity",
+      "type": "number",
+      "min": 0,
+      "step": 1
+    },
+    {
+      "id": "reorder",
+      "label": "Reorder at",
+      "type": "number",
+      "min": 0,
+      "step": 1,
+      "help": "Reorder when stock falls to this"
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "main", "type": "group", "zone": "main",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "main",
+      "type": "group",
+      "zone": "main",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "item", "type": "text", "h": 100, "text": "{item}", "weight": 800, "size": 64, "fit": "fill", "minSize": 24, "maxSize": 72, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
-        { "id": "sku", "type": "text", "text": "{sku}", "font": "jetbrains-mono", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left" },
         {
-          "id": "stats", "type": "group", "visibleIf": "qty|reorder",
-          "stack": { "direction": "row", "gap": 24, "align": "start", "justify": "start" },
+          "id": "item",
+          "type": "text",
+          "h": 100,
+          "text": "{item}",
+          "weight": 800,
+          "size": 64,
+          "fit": "fill",
+          "minSize": 24,
+          "maxSize": 72,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "sku",
+          "type": "text",
+          "text": "{sku}",
+          "font": "jetbrains-mono",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left"
+        },
+        {
+          "id": "stats",
+          "type": "group",
+          "visibleIf": "qty|reorder",
+          "stack": {
+            "direction": "row",
+            "gap": 24,
+            "align": "start",
+            "justify": "start"
+          },
           "children": [
             {
-              "id": "qty_col", "type": "group", "visibleIf": "qty",
-              "stack": { "direction": "column", "gap": 4, "align": "start" },
+              "id": "qty_col",
+              "type": "group",
+              "visibleIf": "qty",
+              "stack": {
+                "direction": "column",
+                "gap": 4,
+                "align": "start"
+              },
               "children": [
-                { "id": "qty_k", "type": "text", "text": "QTY", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
-                { "id": "qty", "type": "text", "text": "{qty}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left" }
+                {
+                  "id": "qty_k",
+                  "type": "text",
+                  "text": "QTY",
+                  "weight": 800,
+                  "size": 18,
+                  "letterSpacing": 1,
+                  "align": "left"
+                },
+                {
+                  "id": "qty",
+                  "type": "text",
+                  "text": "{qty}",
+                  "weight": 800,
+                  "size": 24,
+                  "fit": "shrink",
+                  "minSize": 18,
+                  "maxLines": 1,
+                  "align": "left"
+                }
               ]
             },
             {
-              "id": "reorder_col", "type": "group", "visibleIf": "reorder",
-              "stack": { "direction": "column", "gap": 4, "align": "start" },
+              "id": "reorder_col",
+              "type": "group",
+              "visibleIf": "reorder",
+              "stack": {
+                "direction": "column",
+                "gap": 4,
+                "align": "start"
+              },
               "children": [
-                { "id": "reorder_k", "type": "text", "text": "REORDER AT", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
-                { "id": "reorder", "type": "text", "text": "{reorder}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left" }
+                {
+                  "id": "reorder_k",
+                  "type": "text",
+                  "text": "REORDER AT",
+                  "weight": 800,
+                  "size": 18,
+                  "letterSpacing": 1,
+                  "align": "left"
+                },
+                {
+                  "id": "reorder",
+                  "type": "text",
+                  "text": "{reorder}",
+                  "weight": 800,
+                  "size": 24,
+                  "fit": "shrink",
+                  "minSize": 18,
+                  "maxLines": 1,
+                  "align": "left"
+                }
               ]
             }
           ]
         }
       ]
     },
-    { "id": "qr", "type": "qr", "zone": "side", "anchor": "center", "w": 128, "h": 128, "data": "{sku}", "ecc": "M", "quietZone": 1 }
+    {
+      "id": "qr",
+      "type": "qr",
+      "zone": "side",
+      "anchor": "center",
+      "w": 128,
+      "h": 128,
+      "data": "{sku}",
+      "ecc": "M",
+      "quietZone": 1
+    }
   ],
   "samples": [
-    { "name": "Typical", "values": { "item": "Hex bolts M8 × 40", "sku": "HB-M8-40-ZP", "qty": 50, "reorder": 10 } },
-    { "name": "Long values", "values": { "item": "Cable ties, black, 300 mm", "sku": "CT-300-BLK-UV100", "qty": 12500, "reorder": 2000 } },
-    { "name": "Minimal", "values": { "item": "Sandpaper P120", "sku": "SP-P120", "qty": "", "reorder": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "item": "Hex bolts M8 × 40",
+        "sku": "HB-M8-40-ZP",
+        "qty": 50,
+        "reorder": 10
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "item": "Cable ties, black, 300 mm",
+        "sku": "CT-300-BLK-UV100",
+        "qty": 12500,
+        "reorder": 2000
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "item": "Sandpaper P120",
+        "sku": "SP-P120",
+        "qty": "",
+        "reorder": ""
+      }
+    }
   ]
 }

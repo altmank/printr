@@ -1,9 +1,9 @@
 # Template registry (`p1l-registry/1`)
 
 A registry is a static folder of templates, components, layouts and assets plus one `index.json`. The apps sync
-from one or more registries. The public one is **https://github.com/altmank/printr-templates** (CC0), served from
-`https://raw.githubusercontent.com/altmank/printr-templates/main/`. It works from any static host, because it is
-plain HTTPS GETs.
+from the registries the user has added; there is no built-in or default registry, and a fresh install has none.
+Anyone can host one: it works from any static host (for example a GitHub repo served from
+`https://raw.githubusercontent.com/<owner>/<repo>/main/`), because it is plain HTTPS GETs.
 
 Owner: core (format, sync, validation). The sync code is `app/core/src/registry/`.
 
@@ -67,7 +67,8 @@ JSON 512 KB, assets 1 MB, previews 256 KB, `index.json` 4 MB.
 
 ## Sync (clients)
 
-`syncRegistry(sources, { cache, fetch })` in `@p1l/core`:
+`syncRegistry(sources, { cache, fetch })` in `@p1l/core`. `sources` are the base URLs the user configured (core
+ships none):
 
 1. For each source, in priority order: fetch `index.json`. If that fails (offline, 404, bad JSON, unknown schema),
    the source is served from its cache, with status `offline` or `error`.
@@ -106,7 +107,7 @@ UX/infra provide it (IndexedDB, Capacitor Filesystem, Tauri fs). Core ships `mem
 
 ## Contributing (apps, agents, humans)
 
-A contribution is a PR to the registry repo containing:
+A contribution is a PR to the repo of a registry the user has configured, containing:
 - the new or changed file(s): `templates/<category>/<slug>.json` (plus `components/…`, `assets/…` if new);
 - their previews and the regenerated `index.json`, both produced by `registry build` (run it on the branch
   just before committing; on an index.json merge conflict, rebase and run it again).
@@ -116,7 +117,7 @@ Rules:
   `category` is one of `index.json`'s categories. Ids are unique per kind in the registry (the build fails on a
   duplicate). They are not namespaced by user; the author is in `meta`.
 - **Required metadata** beyond p1l-template/1: `meta.author` (GitHub login), `meta.license` = `CC0-1.0`
-  (the public registry is CC0; assets from elsewhere must carry a CC0-compatible licence in their index entry), and
+  (registries are CC0; assets from elsewhere must carry a CC0-compatible licence in their index entry), and
   `meta.version` (a string, bump it on change). `created`/`updated` are optional; git history is the record.
 - **Assets**: icons are Iconify ids (bundled with core, nothing to commit). Images are either a `data:` URI
   inside the template (counts toward the 512 KB JSON limit) or a registry `assets/…` path committed in the same PR.

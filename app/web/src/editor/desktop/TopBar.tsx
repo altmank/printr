@@ -123,7 +123,7 @@ export function TopBar({ env, status }: { env: ActionEnv; status?: ReactNode }) 
         />
         {canPublish() && (
           <Menu
-            items={[{ label: 'Publish to library…', icon: <BookUp />, onSelect: () => openPublish(env.store.getState().doc) }]}
+            items={[{ label: 'Publish to registry…', icon: <BookUp />, onSelect: () => openPublish(env.store.getState().doc) }]}
             trigger={<IconButton label="More" icon={<Ellipsis />} data-testid="topbar-more" />}
           />
         )}

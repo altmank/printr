@@ -200,3 +200,10 @@
   z-index: 40;
   background: var(--scrim);
 }
+
+/* vaul won't start a drag while page text is selected; keep the sheet's drag surfaces unselectable (phone, 6a331eb). */
+.sheet .grabber,
+.sheet .head {
+  user-select: none;
+  -webkit-user-select: none;
+}

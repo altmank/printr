@@ -4,46 +4,140 @@
   "id": "plumbing/pipe-flow",
   "name": "Pipe Marker",
   "description": "Pipe marker with what it carries and flow direction",
-  "tags": ["plumbing", "pipe", "flow", "water", "heating", "gas", "boiler"],
+  "tags": [
+    "plumbing",
+    "pipe",
+    "flow",
+    "water",
+    "heating",
+    "gas",
+    "boiler"
+  ],
   "category": "plumbing",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "zones": [
-    { "id": "body", "bottom": 72 },
-    { "id": "band", "name": "Arrow band", "x": 12, "right": 12, "h": 48, "bottom": 16 }
+    {
+      "id": "body",
+      "bottom": 72
+    },
+    {
+      "id": "band",
+      "name": "Arrow band",
+      "x": 12,
+      "right": 12,
+      "h": 48,
+      "bottom": 16
+    }
   ],
   "fields": [
     {
-      "id": "medium", "label": "Medium", "type": "choice", "default": "HOT WATER", "required": true,
-      "options": ["HOT WATER", "COLD WATER", "GAS", "HEATING FLOW", "HEATING RETURN", "DRAIN", "AIR"],
-      "allowCustom": true, "placeholder": "HOT WATER"
+      "id": "medium",
+      "label": "Medium",
+      "type": "choice",
+      "default": "HOT WATER",
+      "required": true,
+      "options": [
+        "HOT WATER",
+        "COLD WATER",
+        "GAS",
+        "HEATING FLOW",
+        "HEATING RETURN",
+        "DRAIN",
+        "AIR"
+      ],
+      "allowCustom": true,
+      "placeholder": "HOT WATER"
     },
     {
-      "id": "direction", "label": "Flow direction", "type": "choice", "default": "right", "required": true,
+      "id": "direction",
+      "label": "Flow direction",
+      "type": "choice",
+      "default": "right",
+      "required": true,
       "options": [
-        { "value": "right", "label": "Right →" },
-        { "value": "left", "label": "Left ←" },
-        { "value": "both", "label": "Both ways ↔" }
+        {
+          "value": "right",
+          "label": "Right →"
+        },
+        {
+          "value": "left",
+          "label": "Left ←"
+        },
+        {
+          "value": "both",
+          "label": "Both ways ↔"
+        }
       ]
     }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "medium", "type": "text", "zone": "body", "text": "{medium|upper}",
-      "font": "barlow-condensed", "weight": 700, "size": 104, "fit": "fill", "minSize": 32, "maxSize": 112,
-      "maxLines": 2, "wrap": true, "lineHeight": 1.0, "letterSpacing": -1,
-      "align": "center", "valign": "middle", "textBox": "cap"
+      "id": "medium",
+      "type": "text",
+      "zone": "body",
+      "text": "{medium|upper}",
+      "font": "barlow-condensed",
+      "weight": 700,
+      "size": 104,
+      "fit": "fill",
+      "minSize": 32,
+      "maxSize": 112,
+      "maxLines": 2,
+      "wrap": true,
+      "lineHeight": 1,
+      "letterSpacing": -1,
+      "align": "center",
+      "valign": "middle",
+      "textBox": "cap"
     },
     {
-      "id": "band", "type": "component", "ref": "bands/flow-arrow", "zone": "band",
-      "params": { "text": "FLOW", "direction": "{direction}" }
+      "id": "band",
+      "type": "component",
+      "ref": "bands/flow-arrow",
+      "zone": "band",
+      "params": {
+        "text": "FLOW",
+        "direction": "{direction}"
+      },
+      "anchor": "center"
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "medium": "HOT WATER", "direction": "right" } },
-    { "name": "Long values", "values": { "medium": "RAINWATER (NON-POTABLE)", "direction": "both" } },
-    { "name": "Minimal", "values": { "medium": "GAS", "direction": "left" } }
+    {
+      "name": "Typical",
+      "values": {
+        "medium": "HOT WATER",
+        "direction": "right"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "medium": "RAINWATER (NON-POTABLE)",
+        "direction": "both"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "medium": "GAS",
+        "direction": "left"
+      }
+    }
   ]
 }

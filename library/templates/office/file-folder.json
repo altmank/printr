@@ -4,43 +4,146 @@
   "id": "office/file-folder",
   "name": "File Folder",
   "description": "Folder or box file with title, year and department",
-  "tags": ["office", "folder", "file", "filing", "archive", "document"],
+  "tags": [
+    "office",
+    "folder",
+    "file",
+    "filing",
+    "archive",
+    "document"
+  ],
   "category": "office",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "title", "label": "Title", "type": "text", "default": "Invoices", "placeholder": "Invoices", "required": true, "maxLength": 40 },
-    { "id": "year", "label": "Year", "type": "text", "placeholder": "2026", "maxLength": 9, "help": "Leave empty for the current year" },
-    { "id": "dept", "label": "Department", "type": "text", "placeholder": "Finance", "maxLength": 24 }
+    {
+      "id": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Invoices",
+      "placeholder": "Invoices",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "year",
+      "label": "Year",
+      "type": "text",
+      "placeholder": "2026",
+      "maxLength": 9,
+      "help": "Leave empty for the current year"
+    },
+    {
+      "id": "dept",
+      "label": "Department",
+      "type": "text",
+      "placeholder": "Finance",
+      "maxLength": 24
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "title", "type": "text", "text": "{title}", "weight": 800, "size": 80, "fit": "fill", "minSize": 28,
-          "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "valign": "middle",
-          "textBox": "cap", "grow": 1
+          "id": "title",
+          "type": "text",
+          "text": "{title}",
+          "weight": 800,
+          "size": 80,
+          "fit": "fill",
+          "minSize": 28,
+          "maxSize": 96,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
         },
-        { "id": "rule", "type": "rect", "h": 3, "fill": "black" },
         {
-          "id": "foot", "type": "group", "h": 40,
-          "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "space-between" },
+          "id": "rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          }
+        },
+        {
+          "id": "foot",
+          "type": "group",
+          "h": 40,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center",
+            "justify": "space-between"
+          },
           "children": [
             {
-              "id": "year", "type": "text", "visibleIf": "year", "text": "{year}", "font": "jetbrains-mono", "weight": 800,
-              "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "valign": "middle"
+              "id": "year",
+              "type": "text",
+              "visibleIf": "year",
+              "text": "{year}",
+              "font": "jetbrains-mono",
+              "weight": 800,
+              "size": 32,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "valign": "middle"
             },
             {
-              "id": "year_now", "type": "text", "visibleIf": "!year", "text": "{today|YYYY}", "font": "jetbrains-mono",
-              "weight": 800, "size": 32, "maxLines": 1, "valign": "middle"
+              "id": "year_now",
+              "type": "text",
+              "visibleIf": "!year",
+              "text": "{today|YYYY}",
+              "font": "jetbrains-mono",
+              "weight": 800,
+              "size": 32,
+              "maxLines": 1,
+              "valign": "middle"
             },
             {
-              "id": "dept", "type": "text", "text": "{dept|upper}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18,
-              "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "align": "right", "valign": "middle", "grow": 1
+              "id": "dept",
+              "type": "text",
+              "text": "{dept|upper}",
+              "weight": 700,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "letterSpacing": 1,
+              "align": "right",
+              "valign": "middle",
+              "grow": 1
             }
           ]
         }
@@ -48,8 +151,29 @@
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "title": "Invoices", "year": "2026", "dept": "Finance" } },
-    { "name": "Long values", "values": { "title": "Supplier contracts and renewals", "year": "2025–2026", "dept": "Facilities management" } },
-    { "name": "Minimal", "values": { "title": "Receipts", "year": "", "dept": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "title": "Invoices",
+        "year": "2026",
+        "dept": "Finance"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "title": "Supplier contracts and renewals",
+        "year": "2025–2026",
+        "dept": "Facilities management"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "title": "Receipts",
+        "year": "",
+        "dept": ""
+      }
+    }
   ]
 }

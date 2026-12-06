@@ -4,46 +4,205 @@
   "id": "electronics/ic-bin",
   "name": "IC / Module",
   "description": "Chip or module bin with part number and footprint",
-  "tags": ["electronics", "ic", "chip", "module", "part number", "microcontroller", "component"],
+  "tags": [
+    "electronics",
+    "ic",
+    "chip",
+    "module",
+    "part number",
+    "microcontroller",
+    "component"
+  ],
   "category": "electronics",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body",
   "fields": [
-    { "id": "part_no", "label": "Part number", "type": "text", "default": "ATmega328P", "placeholder": "ATmega328P", "required": true, "maxLength": 24 },
-    { "id": "desc", "label": "Description", "type": "text", "default": "8-bit AVR microcontroller, 32 KB flash", "placeholder": "8-bit AVR microcontroller", "maxLength": 56 },
-    { "id": "footprint", "label": "Footprint", "type": "text", "default": "TQFP-32", "placeholder": "TQFP-32", "maxLength": 16 }
+    {
+      "id": "part_no",
+      "label": "Part number",
+      "type": "text",
+      "default": "ATmega328P",
+      "placeholder": "ATmega328P",
+      "required": true,
+      "maxLength": 24
+    },
+    {
+      "id": "desc",
+      "label": "Description",
+      "type": "text",
+      "default": "8-bit AVR microcontroller, 32 KB flash",
+      "placeholder": "8-bit AVR microcontroller",
+      "maxLength": 56
+    },
+    {
+      "id": "footprint",
+      "label": "Footprint",
+      "type": "text",
+      "default": "TQFP-32",
+      "placeholder": "TQFP-32",
+      "maxLength": 16
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "head", "type": "group", "zone": "header", "anchor": "top", "h": 40,
-      "stack": { "direction": "row", "gap": 8, "align": "center" },
+      "id": "head",
+      "type": "group",
+      "zone": "header",
+      "anchor": "top",
+      "h": 40,
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center"
+      },
       "children": [
-        { "id": "icon", "type": "icon", "w": 32, "h": 32, "icon": "lucide:cpu", "strokeWidth": 2.5 },
-        { "id": "desc", "type": "text", "h": 40, "grow": 1, "text": "{desc|or:IC / MODULE}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 15, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.1, "align": "left", "valign": "middle" }
+        {
+          "id": "icon",
+          "type": "icon",
+          "w": 32,
+          "h": 32,
+          "icon": "lucide:cpu",
+          "strokeWidth": 2.5
+        },
+        {
+          "id": "desc",
+          "type": "text",
+          "h": 40,
+          "grow": 1,
+          "text": "{desc|or:IC / MODULE}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.1,
+          "align": "left",
+          "valign": "middle"
+        }
       ]
     },
-    { "id": "rule", "type": "rect", "zone": "header", "anchor": "bottom", "h": 3, "fill": "black" },
     {
-      "id": "what", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 6, "align": "stretch", "justify": "center" },
+      "id": "rule",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "bottom",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "what",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 6,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "part_no", "type": "text", "grow": 1, "text": "{part_no}", "font": "jetbrains-mono", "weight": 800, "size": 72, "fit": "shrink", "minSize": 24, "maxLines": 1, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" },
         {
-          "id": "fp", "type": "group", "h": 32, "visibleIf": "footprint",
-          "stack": { "direction": "row", "gap": 8, "align": "center" },
+          "id": "part_no",
+          "type": "text",
+          "grow": 1,
+          "text": "{part_no}",
+          "font": "jetbrains-mono",
+          "weight": 800,
+          "size": 72,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 1,
+          "letterSpacing": -1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "fp",
+          "type": "group",
+          "h": 32,
+          "visibleIf": "footprint",
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center"
+          },
           "children": [
-            { "id": "fp_kicker", "type": "text", "h": 32, "text": "PACKAGE", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
-            { "id": "footprint", "type": "text", "h": 32, "grow": 1, "text": "{footprint}", "font": "jetbrains-mono", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" }
+            {
+              "id": "fp_kicker",
+              "type": "text",
+              "h": 32,
+              "text": "PACKAGE",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "valign": "middle"
+            },
+            {
+              "id": "footprint",
+              "type": "text",
+              "h": 32,
+              "grow": 1,
+              "text": "{footprint}",
+              "font": "jetbrains-mono",
+              "weight": 700,
+              "size": 28,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "left",
+              "valign": "middle"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "part_no": "ATmega328P", "desc": "8-bit AVR microcontroller, 32 KB flash", "footprint": "TQFP-32" } },
-    { "name": "Long values", "values": { "part_no": "ESP32-WROOM-32E-N16", "desc": "Wi-Fi + Bluetooth LE module, 16 MB flash, PCB antenna", "footprint": "SMD-38 module" } },
-    { "name": "Minimal", "values": { "part_no": "NE555", "desc": "", "footprint": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "part_no": "ATmega328P",
+        "desc": "8-bit AVR microcontroller, 32 KB flash",
+        "footprint": "TQFP-32"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "part_no": "ESP32-WROOM-32E-N16",
+        "desc": "Wi-Fi + Bluetooth LE module, 16 MB flash, PCB antenna",
+        "footprint": "SMD-38 module"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "part_no": "NE555",
+        "desc": "",
+        "footprint": ""
+      }
+    }
   ]
 }

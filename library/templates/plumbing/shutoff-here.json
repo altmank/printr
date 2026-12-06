@@ -4,55 +4,211 @@
   "id": "plumbing/shutoff-here",
   "name": "Shutoff Here",
   "description": "Marks the main water, gas or heating shutoff",
-  "tags": ["plumbing", "shutoff", "emergency", "valve", "water", "gas", "stopcock", "isolation"],
+  "tags": [
+    "plumbing",
+    "shutoff",
+    "emergency",
+    "valve",
+    "water",
+    "gas",
+    "stopcock",
+    "isolation"
+  ],
   "category": "plumbing",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body",
   "zones": [
-    { "id": "header", "x": 12, "y": 8, "right": 12, "h": 48 },
-    { "id": "body", "y": 64 }
+    {
+      "id": "header",
+      "x": 12,
+      "y": 8,
+      "right": 12,
+      "h": 48
+    },
+    {
+      "id": "body",
+      "y": 64
+    }
   ],
   "fields": [
     {
-      "id": "what", "label": "Shutoff for", "type": "choice", "default": "MAIN WATER", "required": true,
-      "options": ["MAIN WATER", "GAS", "ELECTRICITY", "HEATING"], "allowCustom": true, "placeholder": "MAIN WATER"
+      "id": "what",
+      "label": "Shutoff for",
+      "type": "choice",
+      "default": "MAIN WATER",
+      "required": true,
+      "options": [
+        "MAIN WATER",
+        "GAS",
+        "ELECTRICITY",
+        "HEATING"
+      ],
+      "allowCustom": true,
+      "placeholder": "MAIN WATER"
     },
-    { "id": "note", "label": "Note", "type": "text", "default": "Turn clockwise to close", "placeholder": "Turn clockwise to close", "maxLength": 64 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "band", "type": "rect", "zone": "header", "fill": "black" },
     {
-      "id": "band_row", "type": "group", "zone": "header", "padding": [0, 12],
-      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "center" },
+      "id": "note",
+      "label": "Note",
+      "type": "text",
+      "default": "Turn clockwise to close",
+      "placeholder": "Turn clockwise to close",
+      "maxLength": 64
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "band",
+      "name": "Header",
+      "type": "group",
+      "zone": "header",
+      "stack": {
+        "direction": "row",
+        "gap": 10,
+        "align": "stretch"
+      },
       "children": [
-        { "id": "band_icon", "type": "icon", "icon": "mdi:valve", "w": 32, "h": 32, "color": "white" },
         {
-          "id": "band_text", "type": "text", "text": "SHUTOFF HERE", "weight": 800, "size": 32, "letterSpacing": 2,
-          "valign": "middle", "color": "white", "h": 48
+          "id": "band_icon",
+          "name": "Icon block",
+          "type": "icon",
+          "w": 48,
+          "icon": "mdi:valve",
+          "invert": true,
+          "radius": 6,
+          "padding": 7
+        },
+        {
+          "id": "band_title",
+          "type": "group",
+          "grow": 1,
+          "stack": {
+            "direction": "column",
+            "gap": 0,
+            "align": "stretch"
+          },
+          "children": [
+            {
+              "id": "band_text",
+              "type": "text",
+              "grow": 1,
+              "text": "SHUTOFF HERE",
+              "weight": 800,
+              "size": 34,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "letterSpacing": 1,
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap"
+            },
+            {
+              "id": "band_rule_row",
+              "type": "group",
+              "h": 4,
+              "stack": {
+                "direction": "row",
+                "gap": 0,
+                "align": "stretch"
+              },
+              "children": [
+                {
+                  "id": "band_rule",
+                  "type": "rect",
+                  "h": 4,
+                  "fill": "black",
+                  "w": 120
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "what", "type": "text", "text": "{what|upper}", "font": "barlow-condensed", "weight": 700,
-          "size": 110, "fit": "fill", "minSize": 32, "maxSize": 104, "maxLines": 2, "wrap": true, "lineHeight": 1.0,
-          "letterSpacing": -1, "align": "center", "valign": "middle", "textBox": "cap", "grow": 1
+          "id": "what",
+          "type": "text",
+          "text": "{what|upper}",
+          "font": "barlow-condensed",
+          "weight": 700,
+          "size": 110,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 104,
+          "maxLines": 2,
+          "wrap": true,
+          "lineHeight": 1,
+          "letterSpacing": -1,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
         },
         {
-          "id": "note", "type": "text", "text": "{note}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18,
-          "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "center", "hideIfEmpty": true
+          "id": "note",
+          "type": "text",
+          "text": "{note}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.15,
+          "align": "center",
+          "hideIfEmpty": true
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "what": "MAIN WATER", "note": "Turn clockwise to close" } },
-    { "name": "Long values", "values": { "what": "SOLAR THERMAL LOOP", "note": "Quarter turn to close. The key hangs on the hook to the left" } },
-    { "name": "Minimal", "values": { "what": "GAS", "note": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "what": "MAIN WATER",
+        "note": "Turn clockwise to close"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "what": "SOLAR THERMAL LOOP",
+        "note": "Quarter turn to close. The key hangs on the hook to the left"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "what": "GAS",
+        "note": ""
+      }
+    }
   ]
 }

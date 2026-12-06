@@ -39,6 +39,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Self-update: hand a downloaded release APK to the system installer (user confirms; per-app setting). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- BLE printing. Android 12+ (API 31): SCAN with neverForLocation + CONNECT, no location prompt.
          Android 11 and older need location to scan, so it's capped at API 30. -->

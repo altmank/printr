@@ -4,57 +4,227 @@
   "id": "office/binder-section",
   "name": "Binder / Archive Box",
   "description": "Archive box or binder with date range and destroy date",
-  "tags": ["office", "archive", "binder", "box", "retention", "file", "records"],
+  "tags": [
+    "office",
+    "archive",
+    "binder",
+    "box",
+    "retention",
+    "file",
+    "records"
+  ],
   "category": "office",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body",
   "zones": [
-    { "id": "header", "x": 12, "y": 8, "right": 12, "h": 48 },
-    { "id": "body", "y": 64 }
+    {
+      "id": "header",
+      "x": 12,
+      "y": 8,
+      "right": 12,
+      "h": 48
+    },
+    {
+      "id": "body",
+      "y": 64
+    }
   ],
   "fields": [
-    { "id": "title", "label": "Title", "type": "text", "default": "Bank statements", "placeholder": "Bank statements", "required": true, "maxLength": 40 },
-    { "id": "range", "label": "Range", "type": "text", "placeholder": "Jan–Jun 2026", "maxLength": 24 },
-    { "id": "destroy", "label": "Destroy after", "type": "date" }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "band", "type": "rect", "zone": "header", "fill": "black" },
     {
-      "id": "band_row", "type": "group", "zone": "header", "padding": [0, 12],
-      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "center" },
-      "children": [
-        { "id": "band_icon", "type": "icon", "icon": "lucide:archive", "w": 32, "h": 32, "strokeWidth": 2.5, "color": "white" },
-        {
-          "id": "range", "type": "text", "visibleIf": "range", "text": "{range|upper}", "weight": 800, "size": 32,
-          "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "valign": "middle", "color": "white", "h": 48
-        },
-        {
-          "id": "archive", "type": "text", "visibleIf": "!range", "text": "ARCHIVE", "weight": 800, "size": 32,
-          "letterSpacing": 2, "valign": "middle", "color": "white", "h": 48
-        }
+      "id": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Bank statements",
+      "placeholder": "Bank statements",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "range",
+      "label": "Range",
+      "type": "text",
+      "placeholder": "Jan–Jun 2026",
+      "maxLength": 24
+    },
+    {
+      "id": "destroy",
+      "label": "Destroy after",
+      "type": "date"
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "band",
+      "name": "Folder tab",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "top-left",
+      "w": 192,
+      "h": 44,
+      "fill": "black",
+      "radius": [
+        8,
+        8,
+        0,
+        0
       ]
     },
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "band_row",
+      "type": "group",
+      "zone": "header",
+      "padding": [
+        0,
+        8
+      ],
+      "stack": {
+        "direction": "row",
+        "gap": 6,
+        "align": "center",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "title", "type": "text", "text": "{title}", "weight": 800, "size": 72, "fit": "fill", "minSize": 28,
-          "maxSize": 80, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "align": "center",
-          "valign": "middle", "textBox": "cap", "grow": 1
+          "id": "band_icon",
+          "type": "icon",
+          "icon": "lucide:archive",
+          "w": 28,
+          "h": 28,
+          "strokeWidth": 2.5,
+          "color": "white"
         },
         {
-          "id": "destroy", "type": "text", "visibleIf": "destroy", "text": "DESTROY AFTER {destroy|D MMM YYYY|upper}",
-          "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "align": "center", "h": 32
+          "id": "range",
+          "type": "text",
+          "visibleIf": "range",
+          "text": "{range|upper}",
+          "weight": 800,
+          "size": 26,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "letterSpacing": 0,
+          "valign": "middle",
+          "color": "white",
+          "h": 44,
+          "grow": 1,
+          "ellipsis": true
+        },
+        {
+          "id": "archive",
+          "type": "text",
+          "visibleIf": "!range",
+          "text": "ARCHIVE",
+          "weight": 800,
+          "size": 26,
+          "letterSpacing": 0,
+          "valign": "middle",
+          "color": "white",
+          "h": 44,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "grow": 1,
+          "ellipsis": true
+        }
+      ],
+      "w": 192,
+      "h": 44,
+      "anchor": "top-left"
+    },
+    {
+      "id": "band_rule",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "bottom-right",
+      "h": 3,
+      "fill": "black",
+      "w": 168
+    },
+    {
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
+      "children": [
+        {
+          "id": "title",
+          "type": "text",
+          "text": "{title}",
+          "weight": 800,
+          "size": 72,
+          "fit": "fill",
+          "minSize": 28,
+          "maxSize": 80,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
+        },
+        {
+          "id": "destroy",
+          "type": "text",
+          "visibleIf": "destroy",
+          "text": "DESTROY AFTER {destroy|D MMM YYYY|upper}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "letterSpacing": 1,
+          "align": "center",
+          "h": 32
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "title": "Bank statements", "range": "Jan–Jun 2026", "destroy": "2033-07-01" } },
-    { "name": "Long values", "values": { "title": "Payroll and employee expense claims", "range": "Q3 2025 – Q2 2026", "destroy": "2032-12-31" } },
-    { "name": "Minimal", "values": { "title": "Old letters", "range": "", "destroy": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "title": "Bank statements",
+        "range": "Jan–Jun 2026",
+        "destroy": "2033-07-01"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "title": "Payroll and employee expense claims",
+        "range": "Q3 2025 – Q2 2026",
+        "destroy": "2032-12-31"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "title": "Old letters",
+        "range": "",
+        "destroy": ""
+      }
+    }
   ]
 }

@@ -4,7 +4,15 @@
   "id": "assets/asset-tag",
   "name": "Asset Tag",
   "description": "Property-of tag with a numbered asset ID and QR code",
-  "tags": ["asset", "property", "qr", "serial", "inventory", "equipment", "tracking"],
+  "tags": [
+    "asset",
+    "property",
+    "qr",
+    "serial",
+    "inventory",
+    "equipment",
+    "tracking"
+  ],
   "category": "assets",
   "meta": {
     "version": "1.0.0",
@@ -12,7 +20,10 @@
     "license": "CC0-1.0"
   },
   "media": {
-    "size": "30x50", "supports": ["40x60"],
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
     "margin": 12
   },
   "layout": "layouts/qr-right",

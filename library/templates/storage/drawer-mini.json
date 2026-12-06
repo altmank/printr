@@ -4,29 +4,121 @@
   "id": "storage/drawer-mini",
   "name": "Mini Drawer",
   "description": "Small parts-organiser drawer: one short name as big as it goes",
-  "tags": ["storage", "drawer", "organiser", "small parts", "screws", "cabinet", "bin", "hardware"],
+  "tags": [
+    "storage",
+    "drawer",
+    "organiser",
+    "small parts",
+    "screws",
+    "cabinet",
+    "bin",
+    "hardware"
+  ],
   "category": "storage",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "name", "label": "Name", "type": "text", "default": "M4", "placeholder": "M4", "required": true, "maxLength": 12 },
-    { "id": "subtitle", "label": "Second line", "type": "text", "default": "Nuts and washers", "placeholder": "Nuts and washers", "maxLength": 28 }
+    {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "default": "M4",
+      "placeholder": "M4",
+      "required": true,
+      "maxLength": 12
+    },
+    {
+      "id": "subtitle",
+      "label": "Second line",
+      "type": "text",
+      "default": "Nuts and washers",
+      "placeholder": "Nuts and washers",
+      "maxLength": 28
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 12, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "name", "type": "text", "grow": 1, "text": "{name|upper}", "font": "barlow-condensed", "weight": 700, "size": 240, "fit": "fill", "minSize": 48, "maxSize": 280, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "letterSpacing": 0, "align": "center", "valign": "middle", "textBox": "cap" },
-        { "id": "subtitle", "type": "text", "text": "{subtitle}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true }
+        {
+          "id": "name",
+          "type": "text",
+          "grow": 1,
+          "text": "{name|upper}",
+          "font": "barlow-condensed",
+          "weight": 700,
+          "size": 240,
+          "fit": "fill",
+          "minSize": 48,
+          "maxSize": 280,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "letterSpacing": 0,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "subtitle",
+          "type": "text",
+          "text": "{subtitle}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "hideIfEmpty": true
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "name": "M4", "subtitle": "Nuts and washers" } },
-    { "name": "Long values", "values": { "name": "Resistors", "subtitle": "1/4 W, 10 Ω to 1 MΩ assorted" } },
-    { "name": "Minimal", "values": { "name": "Fuses", "subtitle": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "name": "M4",
+        "subtitle": "Nuts and washers"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "name": "Resistors",
+        "subtitle": "1/4 W, 10 Ω to 1 MΩ assorted"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "name": "Fuses",
+        "subtitle": ""
+      }
+    }
   ]
 }

@@ -15,10 +15,16 @@ Every template, component and layout in `library/` follows this file. Reasons ar
 - Base unit **8** (1 mm). Half step 4 is allowed for fine adjustment. Every x, y, w and h is a multiple of 4.
 - **Safe area**: inset **12** on all sides → `x 12–372, y 12–228` (360 × 216). Text, icons and codes stay inside.
 - **Gutter** between zones and columns: **8**. Padding inside a frame or band: **8** (12 for a band's left text edge).
-- **No edge-to-edge black.** Black bands and inverse boxes stay inside the 12-dot inset on **both sides**
-  (x 12–372). Solid black that runs to both side edges makes the label stock stick at the head (user-tested;
-  partial-width bars print fine). Along the feed (y), keep black **≥ 8 from the top and bottom edges**: feed
-  registration drifts about ±0.5 mm, and bleed would leave a sliver or print on the liner.
+- **Half-black rows at most.** No printed row may be more than half black: ≤ 192 of 384 dots (half the width on
+  any size). The P1L sticks on anything wider, even a full-width 3-dot rule (user prints, Dec 2026). So:
+  - Solid bars, inverse text boxes and pills are ≤ 50 % wide: a left tab, a pill sized to its text, or a small
+    inverted icon block next to a bold black title.
+  - Rules are short solid accents (≤ 120, and the row's other ink counts too) or full-width **dotted** rules
+    (`{ "pattern": "stripes", "width": 3, "gap": 7, "angle": 90 }`, about 40 %).
+  - Wide frames are dashed (`strokeStyle: [6, 8]`, or `[3, 11]` at stroke 4). Big QR codes ≤ 240, filled icons ≤ 160.
+  - Plain text is exempt for now (hero lettering is still being tested). `tools/validate.ts` renders every sample at
+    every claimed size with plain text painted white and fails any row over half.
+  Along the feed (y), keep black **≥ 8 from the top and bottom edges**: feed registration drifts about ±0.5 mm.
 - Standard zone splits (these are the layouts in `layouts/`):
 
   | Split | Zones (x, y, w, h) |
@@ -152,7 +158,7 @@ The print form is what users see most. Make it effortless.
 
 ## 11. Review checklist (run on every preview at 1:1 and 4×)
 - [ ] The hero reads first, at arm's length on a phone screen at 1:1.
-- [ ] Nothing is outside the safe area, bands included (no edge-to-edge black). No black within 8 of the top or bottom edge.
+- [ ] Nothing is outside the safe area; no row more than half black (validate.ts). No black within 8 of the top or bottom edge.
 - [ ] No text below `meta`, and nothing thinner than 2 dots. No broken strokes or closed counters at 4×.
 - [ ] Edges align (left edges, baselines, centres). Spacing comes from the 8 / 12 tokens.
 - [ ] Black coverage ≤ 35 %.

@@ -82,7 +82,7 @@ export function buildDraft(t: Template, form: PublishForm, existing?: Template):
   return { ok, ...(ok && res.value ? { value: res.value } : {}), issues, id, path: documentPath('template', id), version, isUpdate: !!existing };
 }
 
-export function buildRequest(d: PublishDraft, mode: 'pr' | 'push'): PublishRequest {
+export function buildRequest(d: PublishDraft, mode: 'pr' | 'push'): Omit<PublishRequest, 'repo'> {
   if (!d.value) throw new Error('nothing to publish');
   const verb = d.isUpdate ? 'Update' : 'Add';
   return {
@@ -118,6 +118,7 @@ export function describePublishError(e: unknown): string {
   const [code, ...rest] = msg.split(':');
   const detail = rest.join(':').trim();
   if (code === 'not-installed') return `${detail || 'git or the GitHub CLI'} isn't installed. Install it, run “gh auth login”, then try again.`;
+  if (code === 'no-repo' || code === 'invalid-repo') return 'Set your template repo in Settings › Template sources first.';
   if (code === 'invalid-path') return `That file name isn't allowed (${detail}).`;
   if (code === 'command-failed') return `GitHub said no: ${detail || 'the command failed'}`;
   return msg;

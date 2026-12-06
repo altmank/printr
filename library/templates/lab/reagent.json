@@ -4,66 +4,327 @@
   "id": "lab/reagent",
   "name": "Reagent / Solution",
   "description": "Prepared solution with concentration, dates and hazard",
-  "tags": ["lab", "reagent", "solution", "chemistry", "hazard", "date", "chemical", "bottle"],
+  "tags": [
+    "lab",
+    "reagent",
+    "solution",
+    "chemistry",
+    "hazard",
+    "date",
+    "chemical",
+    "bottle"
+  ],
   "category": "lab",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body-footer",
   "fields": [
-    { "id": "name", "label": "Name", "type": "text", "default": "Sodium hydroxide", "placeholder": "Sodium hydroxide", "required": true, "maxLength": 48 },
-    { "id": "conc", "label": "Concentration", "type": "text", "default": "0.1 M", "placeholder": "0.1 M", "maxLength": 24 },
-    { "id": "prepared", "label": "Prepared", "type": "date", "default": "today", "required": true },
-    { "id": "expires", "label": "Expires", "type": "date", "help": "Leave empty if it does not expire" },
-    { "id": "hazard", "label": "Hazard", "type": "choice", "options": ["FLAMMABLE", "CORROSIVE", "TOXIC", "IRRITANT", "OXIDISER"], "allowCustom": true, "default": "CORROSIVE" }
+    {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "default": "Sodium hydroxide",
+      "placeholder": "Sodium hydroxide",
+      "required": true,
+      "maxLength": 48
+    },
+    {
+      "id": "conc",
+      "label": "Concentration",
+      "type": "text",
+      "default": "0.1 M",
+      "placeholder": "0.1 M",
+      "maxLength": 24
+    },
+    {
+      "id": "prepared",
+      "label": "Prepared",
+      "type": "date",
+      "default": "today",
+      "required": true
+    },
+    {
+      "id": "expires",
+      "label": "Expires",
+      "type": "date",
+      "help": "Leave empty if it does not expire"
+    },
+    {
+      "id": "hazard",
+      "label": "Hazard",
+      "type": "choice",
+      "options": [
+        "FLAMMABLE",
+        "CORROSIVE",
+        "TOXIC",
+        "IRRITANT",
+        "OXIDISER"
+      ],
+      "allowCustom": true,
+      "default": "CORROSIVE"
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "head", "type": "group", "zone": "header", "anchor": "top", "h": 40,
-      "stack": { "direction": "row", "gap": 8, "align": "center" },
-      "children": [
-        { "id": "kicker", "type": "text", "h": 40, "grow": 1, "text": "REAGENT", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
-        { "id": "icon_fire", "type": "icon", "w": 32, "h": 32, "icon": "mdi:fire", "visibleIf": "hazard=FLAMMABLE" },
-        { "id": "icon_toxic", "type": "icon", "w": 32, "h": 32, "icon": "mdi:skull-crossbones", "visibleIf": "hazard=TOXIC" },
-        { "id": "icon_alert", "type": "icon", "w": 32, "h": 32, "icon": "mdi:alert", "visibleIf": "hazard&hazard!=FLAMMABLE&hazard!=TOXIC" },
-        { "id": "hazard", "type": "text", "w": 176, "h": 40, "visibleIf": "hazard", "text": "{hazard|upper}", "weight": 800, "size": 24, "letterSpacing": 0.5, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "invert": true, "radius": "pill", "padding": [0, 12], "align": "center", "valign": "middle", "textBox": "cap" }
-      ]
-    },
-    { "id": "rule", "type": "rect", "zone": "header", "anchor": "bottom", "h": 3, "fill": "black" },
-    {
-      "id": "what", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
-      "children": [
-        { "id": "name", "type": "text", "grow": 1, "text": "{name}", "weight": 800, "size": 64, "fit": "shrink", "minSize": 24, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "align": "left", "valign": "middle" },
-        { "id": "conc", "type": "text", "h": 36, "text": "{conc}", "weight": 700, "size": 32, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" }
-      ]
-    },
-    {
-      "id": "dates", "type": "group", "zone": "footer", "anchor": "bottom", "h": 28,
-      "stack": { "direction": "row", "gap": 16, "align": "center" },
+      "id": "head",
+      "type": "group",
+      "zone": "header",
+      "anchor": "top",
+      "h": 40,
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center"
+      },
       "children": [
         {
-          "id": "prep", "type": "group", "h": 28, "grow": 1,
-          "stack": { "direction": "row", "gap": 8, "align": "center" },
+          "id": "kicker",
+          "type": "text",
+          "h": 40,
+          "grow": 1,
+          "text": "REAGENT",
+          "weight": 800,
+          "size": 18,
+          "letterSpacing": 1,
+          "valign": "middle"
+        },
+        {
+          "id": "icon_fire",
+          "type": "icon",
+          "w": 32,
+          "h": 32,
+          "icon": "mdi:fire",
+          "visibleIf": "hazard=FLAMMABLE"
+        },
+        {
+          "id": "icon_toxic",
+          "type": "icon",
+          "w": 32,
+          "h": 32,
+          "icon": "mdi:skull-crossbones",
+          "visibleIf": "hazard=TOXIC"
+        },
+        {
+          "id": "icon_alert",
+          "type": "icon",
+          "w": 32,
+          "h": 32,
+          "icon": "mdi:alert",
+          "visibleIf": "hazard&hazard!=FLAMMABLE&hazard!=TOXIC"
+        },
+        {
+          "id": "hazard",
+          "type": "text",
+          "w": 152,
+          "h": 40,
+          "visibleIf": "hazard",
+          "text": "{hazard|upper}",
+          "weight": 800,
+          "size": 24,
+          "letterSpacing": 0.5,
+          "fit": "shrink",
+          "minSize": 16,
+          "maxLines": 1,
+          "ellipsis": true,
+          "invert": true,
+          "radius": "pill",
+          "padding": [
+            0,
+            12
+          ],
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap"
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "bottom",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "what",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
+      "children": [
+        {
+          "id": "name",
+          "type": "text",
+          "grow": 1,
+          "text": "{name}",
+          "weight": 800,
+          "size": 64,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "align": "left",
+          "valign": "middle"
+        },
+        {
+          "id": "conc",
+          "type": "text",
+          "h": 36,
+          "text": "{conc}",
+          "weight": 700,
+          "size": 32,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "valign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "type": "group",
+      "zone": "footer",
+      "anchor": "bottom",
+      "h": 28,
+      "stack": {
+        "direction": "row",
+        "gap": 16,
+        "align": "center"
+      },
+      "children": [
+        {
+          "id": "prep",
+          "type": "group",
+          "h": 28,
+          "grow": 1,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center"
+          },
           "children": [
-            { "id": "prep_kicker", "type": "text", "h": 28, "text": "PREP", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
-            { "id": "prepared", "type": "text", "h": 28, "grow": 1, "text": "{prepared|D MMM YY|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "valign": "middle" }
+            {
+              "id": "prep_kicker",
+              "type": "text",
+              "h": 28,
+              "text": "PREP",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "valign": "middle"
+            },
+            {
+              "id": "prepared",
+              "type": "text",
+              "h": 28,
+              "grow": 1,
+              "text": "{prepared|D MMM YY|upper}",
+              "weight": 800,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "valign": "middle"
+            }
           ]
         },
         {
-          "id": "exp", "type": "group", "h": 28, "grow": 1, "visibleIf": "expires",
-          "stack": { "direction": "row", "gap": 8, "align": "center" },
+          "id": "exp",
+          "type": "group",
+          "h": 28,
+          "grow": 1,
+          "visibleIf": "expires",
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center"
+          },
           "children": [
-            { "id": "exp_kicker", "type": "text", "h": 28, "text": "EXP", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
-            { "id": "expires", "type": "text", "h": 28, "grow": 1, "text": "{expires|D MMM YY|upper}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "valign": "middle" }
+            {
+              "id": "exp_kicker",
+              "type": "text",
+              "h": 28,
+              "text": "EXP",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "valign": "middle"
+            },
+            {
+              "id": "expires",
+              "type": "text",
+              "h": 28,
+              "grow": 1,
+              "text": "{expires|D MMM YY|upper}",
+              "weight": 800,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "valign": "middle"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "name": "Sodium hydroxide", "conc": "0.1 M", "prepared": "2026-12-05", "expires": "2027-06-05", "hazard": "CORROSIVE" } },
-    { "name": "Long values", "values": { "name": "Phosphate-buffered saline with 0.05% Tween 20", "conc": "10× stock, pH 7.4", "prepared": "2026-12-28", "expires": "2027-12-28", "hazard": "IRRITANT" } },
-    { "name": "Minimal", "values": { "name": "Ethanol", "conc": "", "prepared": "2026-12-05", "expires": "", "hazard": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "name": "Sodium hydroxide",
+        "conc": "0.1 M",
+        "prepared": "2026-12-05",
+        "expires": "2027-06-05",
+        "hazard": "CORROSIVE"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "name": "Phosphate-buffered saline with 0.05% Tween 20",
+        "conc": "10× stock, pH 7.4",
+        "prepared": "2026-12-28",
+        "expires": "2027-12-28",
+        "hazard": "IRRITANT"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "name": "Ethanol",
+        "conc": "",
+        "prepared": "2026-12-05",
+        "expires": "",
+        "hazard": ""
+      }
+    }
   ]
 }

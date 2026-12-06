@@ -300,25 +300,75 @@
   "elements": [
     {
       "id": "band",
-      "type": "text",
+      "name": "Header",
+      "type": "group",
       "zone": "header",
-      "text": "{title}",
-      "invert": true,
-      "padding": [
-        0,
-        12
-      ],
-      "weight": 900,
-      "size": 36,
-      "lineHeight": 1,
-      "letterSpacing": 0.08,
-      "align": "center",
-      "valign": "middle",
-      "fit": "shrink",
-      "minSize": 24,
-      "maxLines": 2,
-      "transform": "upper",
-      "wrap": true
+      "stack": {
+        "direction": "row",
+        "gap": 14,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "band_icon",
+          "name": "Icon block",
+          "type": "icon",
+          "w": 80,
+          "icon": "lucide:calendar-days",
+          "strokeWidth": 2.25,
+          "invert": true,
+          "radius": 6,
+          "padding": 14
+        },
+        {
+          "id": "band_title",
+          "type": "group",
+          "grow": 1,
+          "stack": {
+            "direction": "column",
+            "gap": 0,
+            "align": "stretch"
+          },
+          "children": [
+            {
+              "id": "title",
+              "type": "text",
+              "grow": 1,
+              "text": "{title}",
+              "weight": 800,
+              "size": 52,
+              "fit": "shrink",
+              "minSize": 24,
+              "maxLines": 1,
+              "ellipsis": true,
+              "transform": "upper",
+              "letterSpacing": 0.08,
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap"
+            },
+            {
+              "id": "band_rule_row",
+              "type": "group",
+              "h": 4,
+              "stack": {
+                "direction": "row",
+                "gap": 0,
+                "align": "stretch"
+              },
+              "children": [
+                {
+                  "id": "band_rule",
+                  "type": "rect",
+                  "h": 4,
+                  "fill": "black",
+                  "w": 80
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "rows",

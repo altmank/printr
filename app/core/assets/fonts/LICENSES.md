@@ -5,7 +5,10 @@ Files are `${id}-${weight}.woff2`, one per weight in `src/fonts/registry.ts` (`F
 How they were made: taken from the [google/fonts](https://github.com/google/fonts) repository (the same sources the
 @fontsource packages are built from). Variable fonts were instanced at each weight (Inter also at `opsz=14`) with
 fontTools, then subset to Latin + Latin Extended (U+0000–02FF, U+1D00–1DBF, U+1E00–1EFF, general punctuation,
-currency, ℃ ℉ ℓ № ™, arrows U+2190–2199, U+2C60–2C7F, U+A720–A7FF) and saved as WOFF2. These are modified versions
+currency, ℃ ℉ ℓ № ™, arrows U+2190–2199, U+2C60–2C7F, U+A720–A7FF) and saved as WOFF2. Inter, Barlow Condensed,
+Archivo Black, JetBrains Mono, Roboto Slab and Nunito also keep whatever Greek they have (U+0370–03FF, plus the ohm
+sign U+2126 where the font maps it; Barlow, Archivo and Nunito only have Δ Ω μ π, Nunito also Σ); Oswald has no Ω
+upstream, so its Greek comes from Inter. These are modified versions
 (subset, instanced, re-encoded) of the original font software. Reserved font names, if any, are not used for them
 beyond the original family names in the files.
 

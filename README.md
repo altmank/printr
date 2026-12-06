@@ -7,7 +7,7 @@ Not affiliated with REEKON. Printer protocol: `docs/protocol.md`.
 ## Features
 
 - A full label designer for touch and mouse: text, shapes, lines, images, icons, QR codes and barcodes, zones and layouts.
-- A template library with fill-in parameters for fast printing. Templates sync from the public [printr-templates](https://github.com/altmank/printr-templates) registry.
+- A template library with fill-in parameters for fast printing. You can also add your own template registries (any static host or GitHub repo; format in `docs/registry.md`) and sync them into the app.
 - Label sizes 30×50, 50×80, 40×60 and custom sizes, with per-roll calibration.
 - A Python driver and CLI (`python/p1l`).
 - An MCP server (`app/mcp`) so AI agents can author, preview and print labels through the app.

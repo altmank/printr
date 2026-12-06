@@ -4,39 +4,247 @@
   "id": "safety/safety-sign-tall",
   "name": "Safety Sign Tall",
   "description": "Tall warning sign with signal word, pictogram and message",
-  "tags": ["safety", "warning", "sign", "hazard", "caution", "danger"],
+  "tags": [
+    "safety",
+    "warning",
+    "sign",
+    "hazard",
+    "caution",
+    "danger"
+  ],
   "category": "safety",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "50x80",
+    "margin": 12,
+    "supports": [
+      "40x60"
+    ]
+  },
   "layout": "layouts/tall-sign",
   "fields": [
-    { "id": "signal", "label": "Signal word", "type": "choice", "options": ["CAUTION", "WARNING", "DANGER", "NOTICE", "KEEP OUT"], "allowCustom": true, "default": "CAUTION", "required": true },
-    { "id": "icon", "label": "Pictogram", "type": "choice", "required": true, "default": "mdi:alert", "options": [
-      { "value": "mdi:alert", "label": "General warning" }, { "value": "mdi:thermometer-alert", "label": "Hot surface" }, { "value": "mdi:flash-triangle", "label": "High voltage" },
-      { "value": "mdi:fire", "label": "Flammable" }, { "value": "mdi:skull-crossbones", "label": "Toxic" }, { "value": "mdi:biohazard", "label": "Biohazard" },
-      { "value": "mdi:radioactive", "label": "Radiation" }, { "value": "mdi:minus-circle", "label": "No entry" }
-    ] },
-    { "id": "message", "label": "Message", "type": "multiline", "default": "Hot surface\nDo not touch", "placeholder": "Hot surface\nDo not touch", "required": true, "maxLines": 4, "maxLength": 80 },
-    { "id": "contact", "label": "Contact", "type": "text", "default": "Facilities · ext. 214", "placeholder": "Facilities · ext. 214", "maxLength": 40 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "band", "type": "text", "zone": "band", "text": "{signal|upper}", "font": "archivo-black", "size": 64, "fit": "shrink", "minSize": 32, "maxLines": 1, "letterSpacing": 2, "align": "center", "valign": "middle", "invert": true, "padding": [0, 16] },
-    { "id": "pictogram", "type": "icon", "zone": "icon", "w": 216, "h": 216, "icon": "{icon}" },
-    { "id": "message", "type": "text", "zone": "message", "text": "{message}", "size": 56, "weight": 800, "fit": "shrink", "minSize": 24, "wrap": true, "maxLines": 4, "ellipsis": true, "lineHeight": 1.1, "align": "center", "valign": "middle" },
-    { "id": "footer_rule", "type": "rect", "zone": "footer", "fill": "none", "stroke": 3, "sides": ["top"], "visibleIf": "contact" },
     {
-      "id": "contact_block", "type": "group", "zone": "footer", "padding": [12, 0, 0, 0], "visibleIf": "contact",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+      "id": "signal",
+      "label": "Signal word",
+      "type": "choice",
+      "options": [
+        "CAUTION",
+        "WARNING",
+        "DANGER",
+        "NOTICE",
+        "KEEP OUT"
+      ],
+      "allowCustom": true,
+      "default": "CAUTION",
+      "required": true
+    },
+    {
+      "id": "icon",
+      "label": "Pictogram",
+      "type": "choice",
+      "required": true,
+      "default": "mdi:alert",
+      "options": [
+        {
+          "value": "mdi:alert",
+          "label": "General warning"
+        },
+        {
+          "value": "mdi:thermometer-alert",
+          "label": "Hot surface"
+        },
+        {
+          "value": "mdi:flash-triangle",
+          "label": "High voltage"
+        },
+        {
+          "value": "mdi:fire",
+          "label": "Flammable"
+        },
+        {
+          "value": "mdi:skull-crossbones",
+          "label": "Toxic"
+        },
+        {
+          "value": "mdi:biohazard",
+          "label": "Biohazard"
+        },
+        {
+          "value": "mdi:radioactive",
+          "label": "Radiation"
+        },
+        {
+          "value": "mdi:minus-circle",
+          "label": "No entry"
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "type": "multiline",
+      "default": "Hot surface\nDo not touch",
+      "placeholder": "Hot surface\nDo not touch",
+      "required": true,
+      "maxLines": 4,
+      "maxLength": 80
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "type": "text",
+      "default": "Facilities · ext. 214",
+      "placeholder": "Facilities · ext. 214",
+      "maxLength": 40
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "band_rule",
+      "type": "rect",
+      "zone": "band",
+      "anchor": "bottom",
+      "w": 160,
+      "h": 8,
+      "fill": "black"
+    },
+    {
+      "id": "band",
+      "type": "text",
+      "zone": "band",
+      "text": "{signal|upper}",
+      "font": "archivo-black",
+      "size": 60,
+      "fit": "shrink",
+      "minSize": 28,
+      "maxLines": 1,
+      "letterSpacing": 2,
+      "align": "center",
+      "valign": "middle",
+      "padding": [
+        0,
+        0,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "pictogram",
+      "type": "icon",
+      "zone": "icon",
+      "w": 160,
+      "h": 160,
+      "icon": "{icon}"
+    },
+    {
+      "id": "message",
+      "type": "text",
+      "zone": "message",
+      "text": "{message}",
+      "size": 56,
+      "weight": 800,
+      "fit": "shrink",
+      "minSize": 24,
+      "wrap": true,
+      "maxLines": 4,
+      "ellipsis": true,
+      "lineHeight": 1.1,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "id": "footer_rule",
+      "type": "rect",
+      "zone": "footer",
+      "visibleIf": "contact",
+      "anchor": "top",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "contact_block",
+      "type": "group",
+      "zone": "footer",
+      "padding": [
+        12,
+        0,
+        0,
+        0
+      ],
+      "visibleIf": "contact",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      },
       "children": [
-        { "id": "contact_kicker", "type": "text", "h": 20, "text": "CONTACT", "size": 18, "weight": 700, "letterSpacing": 1, "align": "center", "valign": "top" },
-        { "id": "contact", "type": "text", "h": 28, "text": "{contact}", "size": 24, "weight": 700, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "top" }
+        {
+          "id": "contact_kicker",
+          "type": "text",
+          "h": 20,
+          "text": "CONTACT",
+          "size": 18,
+          "weight": 700,
+          "letterSpacing": 1,
+          "align": "center",
+          "valign": "top"
+        },
+        {
+          "id": "contact",
+          "type": "text",
+          "h": 28,
+          "text": "{contact}",
+          "size": 24,
+          "weight": 700,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "top"
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "signal": "CAUTION", "icon": "mdi:thermometer-alert", "message": "Hot surface\nDo not touch", "contact": "Facilities · ext. 214" } },
-    { "name": "Long values", "values": { "signal": "WARNING", "icon": "mdi:alert", "message": "Laser cutter in use\nEye protection required\nAuthorised staff only\nNever leave unattended", "contact": "Workshop lead · ext. 3307" } },
-    { "name": "Minimal", "values": { "signal": "DANGER", "icon": "mdi:alert", "message": "Wet floor", "contact": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "signal": "CAUTION",
+        "icon": "mdi:thermometer-alert",
+        "message": "Hot surface\nDo not touch",
+        "contact": "Facilities · ext. 214"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "signal": "WARNING",
+        "icon": "mdi:alert",
+        "message": "Laser cutter in use\nEye protection required\nAuthorised staff only\nNever leave unattended",
+        "contact": "Workshop lead · ext. 3307"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "signal": "DANGER",
+        "icon": "mdi:alert",
+        "message": "Wet floor",
+        "contact": ""
+      }
+    }
   ]
 }

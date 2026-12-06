@@ -4,33 +4,171 @@
   "id": "storage/bin-qr",
   "name": "Bin with QR",
   "description": "Storage bin with contents, location and a QR code",
-  "tags": ["storage", "bin", "qr", "inventory", "box", "tote", "crate", "garage", "attic"],
+  "tags": [
+    "storage",
+    "bin",
+    "qr",
+    "inventory",
+    "box",
+    "tote",
+    "crate",
+    "garage",
+    "attic"
+  ],
   "category": "storage",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/qr-right",
   "fields": [
-    { "id": "name", "label": "Name", "type": "text", "default": "Christmas lights", "placeholder": "Christmas lights", "required": true, "maxLength": 24 },
-    { "id": "url", "label": "Link", "type": "text", "default": "https://example.com/bins/G-03-B", "placeholder": "https://example.com/bins/G-03-B", "required": true, "help": "The QR code opens this. Keep it under 50 characters", "maxLength": 50 },
-    { "id": "contents", "label": "Contents", "type": "text", "default": "Fairy lights, timers, extension leads", "placeholder": "Fairy lights, timers", "maxLength": 48 },
-    { "id": "location", "label": "Location", "type": "text", "default": "G-03-B", "placeholder": "G-03-B", "maxLength": 12 }
+    {
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "default": "Christmas lights",
+      "placeholder": "Christmas lights",
+      "required": true,
+      "maxLength": 24
+    },
+    {
+      "id": "url",
+      "label": "Link",
+      "type": "text",
+      "default": "https://example.com/bins/G-03-B",
+      "placeholder": "https://example.com/bins/G-03-B",
+      "required": true,
+      "help": "The QR code opens this. Keep it under 50 characters",
+      "maxLength": 50
+    },
+    {
+      "id": "contents",
+      "label": "Contents",
+      "type": "text",
+      "default": "Fairy lights, timers, extension leads",
+      "placeholder": "Fairy lights, timers",
+      "maxLength": 48
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "type": "text",
+      "default": "G-03-B",
+      "placeholder": "G-03-B",
+      "maxLength": 12
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "main", "type": "group", "zone": "main",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "main",
+      "type": "group",
+      "zone": "main",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "name", "type": "text", "h": 100, "text": "{name}", "weight": 800, "size": 72, "fit": "fill", "minSize": 28, "maxSize": 72, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
-        { "id": "contents", "type": "text", "text": "{contents}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "left", "hideIfEmpty": true },
-        { "id": "location", "type": "text", "text": "{location}", "font": "jetbrains-mono", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+        {
+          "id": "name",
+          "type": "text",
+          "h": 100,
+          "text": "{name}",
+          "weight": 800,
+          "size": 72,
+          "fit": "fill",
+          "minSize": 28,
+          "maxSize": 72,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "contents",
+          "type": "text",
+          "text": "{contents}",
+          "weight": 600,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.15,
+          "align": "left",
+          "hideIfEmpty": true
+        },
+        {
+          "id": "location",
+          "type": "text",
+          "text": "{location}",
+          "font": "jetbrains-mono",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "hideIfEmpty": true
+        }
       ]
     },
-    { "id": "qr", "type": "qr", "zone": "side", "anchor": "center", "w": 128, "h": 128, "data": "{url}", "ecc": "L", "quietZone": 1 }
+    {
+      "id": "qr",
+      "type": "qr",
+      "zone": "side",
+      "anchor": "center",
+      "w": 128,
+      "h": 128,
+      "data": "{url}",
+      "ecc": "L",
+      "quietZone": 1
+    }
   ],
   "samples": [
-    { "name": "Typical", "values": { "name": "Christmas lights", "url": "https://example.com/bins/G-03-B", "contents": "Fairy lights, timers, extension leads", "location": "G-03-B" } },
-    { "name": "Long values", "values": { "name": "Camping and hiking gear", "url": "https://example.com/inventory/bins/LOFT-02-C", "contents": "Stove, gas, head torches and spare tent pegs", "location": "LOFT-02-C" } },
-    { "name": "Minimal", "values": { "name": "Paint", "url": "https://example.com/bins/7", "contents": "", "location": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "name": "Christmas lights",
+        "url": "https://example.com/bins/G-03-B",
+        "contents": "Fairy lights, timers, extension leads",
+        "location": "G-03-B"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "name": "Camping and hiking gear",
+        "url": "https://example.com/inventory/bins/LOFT-02-C",
+        "contents": "Stove, gas, head torches and spare tent pegs",
+        "location": "LOFT-02-C"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "name": "Paint",
+        "url": "https://example.com/bins/7",
+        "contents": "",
+        "location": ""
+      }
+    }
   ]
 }

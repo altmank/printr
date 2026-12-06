@@ -4,45 +4,160 @@
   "id": "office/it-asset",
   "name": "IT Device",
   "description": "Laptop or monitor tag with user, help desk and QR",
-  "tags": ["office", "it", "asset", "laptop", "qr", "computer", "device", "inventory"],
+  "tags": [
+    "office",
+    "it",
+    "asset",
+    "laptop",
+    "qr",
+    "computer",
+    "device",
+    "inventory"
+  ],
   "category": "office",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/qr-right",
   "fields": [
-    { "id": "device", "label": "Device", "type": "text", "default": "LT-0147", "placeholder": "LT-0147", "required": true, "maxLength": 14 },
-    { "id": "user", "label": "User", "type": "text", "placeholder": "Priya Shah", "maxLength": 28 },
-    { "id": "helpdesk", "label": "Help desk", "type": "text", "default": "ext. 4400", "placeholder": "ext. 4400", "maxLength": 20 }
+    {
+      "id": "device",
+      "label": "Device",
+      "type": "text",
+      "default": "LT-0147",
+      "placeholder": "LT-0147",
+      "required": true,
+      "maxLength": 14
+    },
+    {
+      "id": "user",
+      "label": "User",
+      "type": "text",
+      "placeholder": "Priya Shah",
+      "maxLength": 28
+    },
+    {
+      "id": "helpdesk",
+      "label": "Help desk",
+      "type": "text",
+      "default": "ext. 4400",
+      "placeholder": "ext. 4400",
+      "maxLength": 20
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "main",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "main",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "kicker", "type": "text", "text": "IT ASSET", "weight": 700, "size": 18, "letterSpacing": 1, "h": 24
+          "id": "kicker",
+          "type": "text",
+          "text": "IT ASSET",
+          "weight": 700,
+          "size": 18,
+          "letterSpacing": 1,
+          "h": 24
         },
         {
-          "id": "device", "type": "text", "text": "{device|upper}", "font": "jetbrains-mono", "weight": 800, "size": 48,
-          "fit": "fill", "minSize": 24, "maxSize": 56, "maxLines": 1, "ellipsis": true, "valign": "middle",
-          "textBox": "cap", "grow": 1
+          "id": "device",
+          "type": "text",
+          "text": "{device|upper}",
+          "font": "jetbrains-mono",
+          "weight": 800,
+          "size": 48,
+          "fit": "fill",
+          "minSize": 24,
+          "maxSize": 56,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
         },
         {
-          "id": "user", "type": "text", "text": "{user}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18,
-          "maxLines": 1, "ellipsis": true, "h": 32
+          "id": "user",
+          "type": "text",
+          "text": "{user}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "h": 32
         },
         {
-          "id": "helpdesk", "type": "text", "visibleIf": "helpdesk", "text": "HELP {helpdesk|upper}", "weight": 700,
-          "size": 18, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "h": 24
+          "id": "helpdesk",
+          "type": "text",
+          "visibleIf": "helpdesk",
+          "text": "HELP {helpdesk|upper}",
+          "weight": 700,
+          "size": 18,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "letterSpacing": 1,
+          "h": 24
         }
       ]
     },
-    { "id": "qr", "type": "qr", "zone": "side", "anchor": "center", "w": 128, "h": 128, "data": "{device}", "ecc": "M", "quietZone": 2 }
+    {
+      "id": "qr",
+      "type": "qr",
+      "zone": "side",
+      "anchor": "center",
+      "w": 128,
+      "h": 128,
+      "data": "{device}",
+      "ecc": "M",
+      "quietZone": 2
+    }
   ],
   "samples": [
-    { "name": "Typical", "values": { "device": "LT-0147", "user": "Priya Shah", "helpdesk": "ext. 4400" } },
-    { "name": "Long values", "values": { "device": "MON-2026-00381", "user": "Alexandra Montgomery-Clarke", "helpdesk": "+44 20 7946 0958" } },
-    { "name": "Minimal", "values": { "device": "PC-12", "user": "", "helpdesk": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "device": "LT-0147",
+        "user": "Priya Shah",
+        "helpdesk": "ext. 4400"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "device": "MON-2026-00381",
+        "user": "Alexandra Montgomery-Clarke",
+        "helpdesk": "+44 20 7946 0958"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "device": "PC-12",
+        "user": "",
+        "helpdesk": ""
+      }
+    }
   ]
 }

@@ -146,6 +146,10 @@ Built from $($sha.Substring(0, 10)).
 Step 'latest.json (self-update manifest)'
 Run node @((Join-Path $repoRoot 'tools/release/latest-json.mjs'), $out, $Version, $Repo, $notes)
 $artifacts += (Join-Path $out 'latest.json')
+if (-not $SkipWindows -and -not $SkipAndroid) {
+  Step 'Verify release (updater signature vs pubkey, latest.json vs files)'
+  Run node @((Join-Path $repoRoot 'tools/release/verify-release.mjs'), $out, $Version, (Join-Path $repoRoot 'app/desktop/src-tauri/tauri.conf.json'))
+}
 Write-Host ''
 Write-Host "Artifacts in ${out}:" -ForegroundColor Green
 foreach ($a in @($artifacts) + @($sums)) { Write-Host ("  {0,-44} {1,8:N1} MB" -f (Split-Path $a -Leaf), ((Get-Item $a).Length / 1MB)) }

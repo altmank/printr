@@ -1,23 +1,14 @@
 /**
- * Publishing to the public template registry with git and gh, run on the PC. Never through a shell: every argument
+ * Publishing to a user-configured template registry (a GitHub repo) with git and gh, run on the PC. Never through a shell: every argument
  * goes to execFile as-is, so template names can't inject commands.
  */
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { AgentError, ErrorCode } from '../shared/protocol.ts';
 
-export const REGISTRY_REPO = process.env.PRINTR_REGISTRY_REPO ?? 'altmank/printr-templates';
-export const REGISTRY_BRANCH = 'main';
-
-/** Where the local clone lives (outside any project repo). */
-export function defaultCloneDir(): string {
-  if (process.env.PRINTR_REGISTRY_DIR) return process.env.PRINTR_REGISTRY_DIR;
-  const base = process.env.LOCALAPPDATA ?? join(homedir(), '.cache');
-  return join(base, 'printr', 'printr-templates');
-}
 
 export interface RunResult {
   readonly stdout: string;
@@ -66,8 +57,12 @@ export interface PublishResult {
 }
 
 export interface PublisherOptions {
+  /** GitHub `owner/name` of the registry (from the user's configured registry; there is no default). */
+  readonly repo: string;
+  /** The registry's branch (default `main`). */
+  readonly branch?: string;
   readonly run?: Runner;
-  readonly repo?: string;
+  /** A persistent clone to reuse. Default: a fresh temporary clone per publish, deleted afterwards. */
   readonly cloneDir?: string;
 }
 
@@ -82,12 +77,16 @@ export function safeRelativePath(path: string): string {
 export class RegistryPublisher {
   private readonly run: Runner;
   readonly repo: string;
-  readonly cloneDir: string;
+  readonly branch: string;
+  private readonly fixedCloneDir: string | undefined;
+  private cloneDir = '';
 
-  constructor(opts: PublisherOptions = {}) {
+  constructor(opts: PublisherOptions) {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(opts.repo)) throw new AgentError(ErrorCode.InvalidParams, `bad registry repo "${opts.repo}" (want owner/name)`);
     this.run = opts.run ?? execRunner;
-    this.repo = opts.repo ?? REGISTRY_REPO;
-    this.cloneDir = opts.cloneDir ?? defaultCloneDir();
+    this.repo = opts.repo;
+    this.branch = opts.branch ?? 'main';
+    this.fixedCloneDir = opts.cloneDir;
   }
 
   /** The GitHub login gh is signed in as. */
@@ -99,14 +98,14 @@ export class RegistryPublisher {
     }
   }
 
-  /** Clone on first use, then fetch. Returns the clone path. */
+  /** Clone (into the fixed dir on first use, else a fresh temp dir), then fetch. Returns the clone path. */
   async sync(): Promise<string> {
-    const dir = this.cloneDir;
+    const dir = (this.cloneDir = this.fixedCloneDir ?? join(await mkdtemp(join(tmpdir(), 'printr-registry-')), 'clone'));
     if (!existsSync(join(dir, '.git'))) {
       await mkdir(dirname(dir), { recursive: true });
       await this.run('gh', ['repo', 'clone', this.repo, dir, '--', '--quiet']);
     }
-    await this.run('git', ['fetch', '--quiet', 'origin', REGISTRY_BRANCH], dir);
+    await this.run('git', ['fetch', '--quiet', 'origin', this.branch], dir);
     return dir;
   }
 
@@ -123,12 +122,20 @@ export class RegistryPublisher {
 
   /** Write files on a fresh branch from the registry's main, push, and open (or reuse) the pull request. */
   async publish(req: PublishRequest): Promise<PublishResult> {
+    try {
+      return await this.publishInClone(req);
+    } finally {
+      if (!this.fixedCloneDir && this.cloneDir) await rm(dirname(this.cloneDir), { recursive: true, force: true }).catch(() => {});
+    }
+  }
+
+  private async publishInClone(req: PublishRequest): Promise<PublishResult> {
     if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(req.slug)) throw new AgentError(ErrorCode.InvalidParams, `bad slug "${req.slug}"`);
     const login = await this.login();
     const dir = await this.sync();
     const { remote, owner } = await this.pushRemote(login);
     const branch = `publish/${req.slug}`;
-    await this.run('git', ['switch', '--quiet', '--force-create', branch, `origin/${REGISTRY_BRANCH}`], dir);
+    await this.run('git', ['switch', '--quiet', '--force-create', branch, `origin/${this.branch}`], dir);
     await this.run('git', ['clean', '--quiet', '--force', '-d'], dir); // leftovers of an earlier, failed publish
     const root = resolve(dir);
     for (const f of req.files) {
@@ -150,7 +157,7 @@ export class RegistryPublisher {
     const hit = (JSON.parse(open || '[]') as { url: string; headRepositoryOwner?: { login: string } }[])
       .find((p) => !p.headRepositoryOwner || p.headRepositoryOwner.login === owner);
     if (hit) return { url: hit.url, branch, existing: true };
-    const created = await this.run('gh', ['pr', 'create', '--repo', this.repo, '--base', REGISTRY_BRANCH, '--head', head, '--title', req.title, '--body', req.body]);
+    const created = await this.run('gh', ['pr', 'create', '--repo', this.repo, '--base', this.branch, '--head', head, '--title', req.title, '--body', req.body]);
     const url = created.stdout.trim().split('\n').pop() ?? '';
     return { url, branch, existing: false };
   }

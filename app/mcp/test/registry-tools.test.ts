@@ -36,6 +36,7 @@ const publisher = new RegistryPublisher({
 });
 
 beforeEach(async () => {
+  vi.stubEnv('PRINTR_REGISTRIES', 'o/r');
   vi.stubGlobal('fetch', async (url: URL) => {
     const path = decodeURIComponent(new URL(url).pathname).split('/main/')[1] ?? '';
     const body = files[path];
@@ -45,11 +46,12 @@ beforeEach(async () => {
   await bridge.start();
   const [a, b] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: 'test', version: '0' });
-  await Promise.all([createServer({ bridge, repoRoot, libraryRoot, publisher }).connect(a), client.connect(b)]);
+  await Promise.all([createServer({ bridge, repoRoot, libraryRoot, publisherFor: () => publisher }).connect(a), client.connect(b)]);
 });
 
 afterEach(async () => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   await client.close();
   await bridge.stop();
 });
@@ -74,6 +76,18 @@ describe('registry tools', () => {
     const bad = await call('get_template', { id: 'registry:kitchen/jar' });
     expect(bad.text).toMatch(/doesn't match its index hash/);
     files['templates/kitchen/jar.json'] = jar;
+  });
+
+  it('has no built-in registry: refuses clearly when none is configured', async () => {
+    vi.stubEnv('PRINTR_REGISTRIES', '');
+    vi.stubEnv('PRINTR_REGISTRY_REPO', '');
+    expect((await call('list_registry')).text).toMatch(/^No template registry is configured/);
+    const pub = await call('publish_template', { id: 'test/pipe-tag', category: 'kitchen' });
+    expect(pub.isError).toBe(true);
+    expect(pub.text).toMatch(/No template registry is configured/);
+    expect((await call('get_template', { id: 'registry:kitchen/jar' })).text).toMatch(/No template registry is configured/);
+    // An explicit registry argument works without any configuration.
+    expect((await call('list_registry', { registry: 'https://github.com/o/r' })).text).toMatch(/registry:kitchen\/jar/);
   });
 
   it('refuses to publish without a matching confirm_token', async () => {

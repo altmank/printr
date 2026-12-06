@@ -4,42 +4,192 @@
   "id": "kitchen/opened-on",
   "name": "Opened On",
   "description": "Opened jar or bottle: when it was opened and the date to use it by",
-  "tags": ["kitchen", "opened", "use by", "date", "jar", "bottle", "sauce", "fridge", "once opened"],
+  "tags": [
+    "kitchen",
+    "opened",
+    "use by",
+    "date",
+    "jar",
+    "bottle",
+    "sauce",
+    "fridge",
+    "once opened"
+  ],
   "category": "kitchen",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "item", "label": "Product", "type": "text", "default": "Pesto", "placeholder": "Pesto", "required": true, "maxLength": 28 },
-    { "id": "opened", "label": "Opened", "type": "date", "default": "today", "required": true },
-    { "id": "days", "label": "Use within", "type": "number", "default": 5, "min": 1, "max": 365, "step": 1, "unit": "days", "help": "Leave empty to hide the use-by date" }
+    {
+      "id": "item",
+      "label": "Product",
+      "type": "text",
+      "default": "Pesto",
+      "placeholder": "Pesto",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "opened",
+      "label": "Opened",
+      "type": "date",
+      "default": "today",
+      "required": true
+    },
+    {
+      "id": "days",
+      "label": "Use within",
+      "type": "number",
+      "default": 5,
+      "min": 1,
+      "max": 365,
+      "step": 1,
+      "unit": "days",
+      "help": "Leave empty to hide the use-by date"
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 12, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "item", "type": "text", "grow": 1, "text": "{item}", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
-        { "id": "rule", "type": "rect", "h": 3, "fill": "black" },
         {
-          "id": "dates", "type": "group", "h": 64,
-          "stack": { "direction": "row", "gap": 16, "align": "end" },
+          "id": "item",
+          "type": "text",
+          "grow": 1,
+          "text": "{item}",
+          "weight": 800,
+          "size": 96,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 96,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          }
+        },
+        {
+          "id": "dates",
+          "type": "group",
+          "h": 64,
+          "stack": {
+            "direction": "row",
+            "gap": 16,
+            "align": "end"
+          },
           "children": [
             {
-              "id": "opened_col", "type": "group", "grow": 1,
-              "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+              "id": "opened_col",
+              "type": "group",
+              "grow": 1,
+              "stack": {
+                "direction": "column",
+                "gap": 4,
+                "align": "stretch"
+              },
               "children": [
-                { "id": "opened_k", "type": "text", "h": 20, "text": "OPENED", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
-                { "id": "opened", "type": "text", "h": 40, "text": "{opened|ddd D MMM}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left", "valign": "middle" }
+                {
+                  "id": "opened_k",
+                  "type": "text",
+                  "h": 20,
+                  "text": "OPENED",
+                  "weight": 800,
+                  "size": 18,
+                  "letterSpacing": 1,
+                  "align": "left"
+                },
+                {
+                  "id": "opened",
+                  "type": "text",
+                  "h": 40,
+                  "text": "{opened|ddd D MMM}",
+                  "weight": 800,
+                  "size": 32,
+                  "fit": "shrink",
+                  "minSize": 18,
+                  "maxLines": 1,
+                  "align": "left",
+                  "valign": "middle"
+                }
               ]
             },
             {
-              "id": "use_col", "type": "group", "grow": 1, "visibleIf": "days",
-              "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+              "id": "use_col",
+              "type": "group",
+              "grow": 1,
+              "visibleIf": "days",
+              "stack": {
+                "direction": "column",
+                "gap": 4,
+                "align": "stretch"
+              },
               "children": [
-                { "id": "use_k", "type": "text", "h": 20, "text": "USE BY · {days|plural:# DAY:# DAYS}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "left" },
-                { "id": "use_by", "type": "text", "h": 40, "text": "{opened|add:{days}d|ddd D MMM}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left", "valign": "middle", "invert": true, "radius": 8, "padding": [0, 8] }
+                {
+                  "id": "use_k",
+                  "type": "text",
+                  "h": 20,
+                  "text": "USE BY · {days|plural:# DAY:# DAYS}",
+                  "weight": 800,
+                  "size": 18,
+                  "letterSpacing": 1,
+                  "fit": "shrink",
+                  "minSize": 15,
+                  "maxLines": 1,
+                  "align": "left"
+                },
+                {
+                  "id": "use_by",
+                  "type": "text",
+                  "h": 40,
+                  "text": "{opened|add:{days}d|ddd D MMM}",
+                  "weight": 800,
+                  "size": 32,
+                  "fit": "shrink",
+                  "minSize": 18,
+                  "maxLines": 1,
+                  "align": "left",
+                  "valign": "middle",
+                  "invert": true,
+                  "radius": 8,
+                  "padding": [
+                    0,
+                    8
+                  ]
+                }
               ]
             }
           ]
@@ -48,8 +198,29 @@
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "item": "Pesto", "opened": "2026-12-05", "days": 5 } },
-    { "name": "Long values", "values": { "item": "Wholegrain mustard with honey", "opened": "2026-12-28", "days": 42 } },
-    { "name": "Minimal", "values": { "item": "Mayonnaise", "opened": "2026-12-05", "days": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "item": "Pesto",
+        "opened": "2026-12-05",
+        "days": 5
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "item": "Wholegrain mustard with honey",
+        "opened": "2026-12-28",
+        "days": 42
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "item": "Mayonnaise",
+        "opened": "2026-12-05",
+        "days": ""
+      }
+    }
   ]
 }

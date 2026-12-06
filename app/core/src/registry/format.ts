@@ -7,8 +7,6 @@ import { LibraryId } from '../schema/common.ts';
 import { LibraryIndex } from '../schema/template.ts';
 
 export const REGISTRY_SCHEMA = 'p1l-registry/1';
-/** The public registry (github.com/altmank/printr-templates, CC0). */
-export const DEFAULT_REGISTRY_URL = 'https://raw.githubusercontent.com/altmank/printr-templates/main/';
 
 /** Byte limits per file type. */
 export const REGISTRY_LIMITS = { index: 4 << 20, json: 512 << 10, asset: 1 << 20, preview: 256 << 10 } as const;

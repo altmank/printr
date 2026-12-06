@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { parseComponent, parseLayout, parseTemplate } from '../../app/core/src/schema/validate.ts';
 import type { Component, Layout, Template } from '../../app/core/src/schema/template.ts';
 import { render } from '../../app/core/src/render/render.ts';
+import { stickRisk } from '../../app/core/src/render/ink.ts';
 import { nodeCanvasFactory, nodeFontResolver, fileAssetResolver } from '../../app/core/src/node/index.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -59,6 +60,30 @@ const opts = {
 };
 
 const popts = { getLayout: opts.getLayout, getComponent: opts.getComponent };
+
+
+/** STYLE §2: rows that hold a ≥80 %-black span wider than half the label (house rule; core's stickRisk uses 55 %). */
+function halfBands(b: { width: number; height: number; stride: number; data: Uint8Array }): Array<[number, number]> {
+  const span = Math.floor(b.width / 2) + 1, out: Array<[number, number]> = [];
+  const bit = (y: number, x: number) => (b.data[y * b.stride + (x >> 3)] >> (7 - (x & 7))) & 1;
+  let start = -1;
+  for (let y = 0; y <= b.height; y++) {
+    let hit = false;
+    if (y < b.height) {
+      const P = new Int32Array(b.width + 1);
+      for (let x = 0; x < b.width; x++) P[x + 1] = P[x] + bit(y, x);
+      let minq = Infinity;
+      for (let e = span; e <= b.width && !hit; e++) {
+        const a = e - span;
+        if (bit(y, a)) minq = Math.min(minq, 5 * P[a] - 4 * a);
+        if (bit(y, e - 1) && 5 * P[e] - 4 * e >= minq) hit = true;
+      }
+    }
+    if (hit && start < 0) start = y;
+    if (!hit && start >= 0) { if (y - start >= 8) out.push([start, y]); start = -1; }
+  }
+  return out;
+}
 
 function coverage(b: { width: number; height: number; stride: number; data: Uint8Array }): number {
   let n = 0;
@@ -107,6 +132,8 @@ for (const f of walk(join(ROOT, 'templates')).sort()) {
     const tag = `${t.id} [${s.name}${altMedia ? ` @${altMedia}` : ''}]`;
     for (const is of res.layout.issues) note(tag, `${is.severity} ${is.path}: ${is.message}`);
     if (cov > 0.35) note(tag, `black coverage ${(cov * 100).toFixed(0)} % > 35 %`);
+    for (const band of stickRisk(res.bitmap as never).bands) note(tag, `STICK (core 55 %) rows ${band.y0}..${band.y1}`);
+    for (const [y0, y1] of halfBands(res.bitmap as never)) note(tag, `WIDE BLACK (> 50 %) rows ${y0}..${y1} (STYLE §2)`);
     const file = join(OUT, '_samples', `${t.id.replace('/', '--')}--${slug(s.name)}${altMedia ? `@${altMedia}` : ''}.png`);
     save(file, res.canvas);
     all.push({ file, caption: `${t.id} · ${s.name}` });

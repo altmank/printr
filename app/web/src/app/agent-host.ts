@@ -5,7 +5,7 @@
  */
 import type { Bitmap1, FieldValue, Template } from '@p1l/core';
 import type { AgentHost, DocumentDraft, PrintJob } from '@/agent/host';
-import { AGENT_COLLECTION, AgentError, ErrorCode, type LabelSummary, type OpenDocument, type Screen } from '@/agent/protocol';
+import { AGENT_COLLECTION, AgentError, ErrorCode, type LabelSummary, type OpenDocument, type RegistryInfo, type Screen } from '@/agent/protocol';
 import type { CatalogEntry } from '@/library/catalog-core';
 import type { SavedLabel } from '@/library/store/types';
 import type { OpenDesignerHandle } from './open-designer';
@@ -23,6 +23,8 @@ export interface AgentHostDeps {
     subscribe(cb: () => void): () => void;
   };
   readonly bundled: () => readonly CatalogEntry[];
+  /** The user's template sources (Settings › Template sources), in priority order. None by default. */
+  readonly registries?: () => readonly RegistryInfo[];
   readonly designer: {
     get(): OpenDesignerHandle | null;
     onChange(cb: () => void): () => void;
@@ -144,6 +146,7 @@ export function createAgentHost(deps: AgentHostDeps): AgentHost {
           ...(p.busy !== undefined ? { busy: p.busy } : {}),
         },
         agentPrinting: printingAllowed ? 'allowed' : 'ask',
+        registries: deps.registries?.() ?? [],
       };
     },
 

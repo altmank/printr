@@ -4,61 +4,303 @@
   "id": "workshop/battery-pack",
   "name": "Battery Pack",
   "description": "Power-tool battery: big volts and Ah, pack number, date bought, owner",
-  "tags": ["workshop", "battery", "power tool", "cordless", "drill", "charger", "volts", "amp hours", "pack"],
+  "tags": [
+    "workshop",
+    "battery",
+    "power tool",
+    "cordless",
+    "drill",
+    "charger",
+    "volts",
+    "amp hours",
+    "pack"
+  ],
   "category": "workshop",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/icon-left",
   "zones": [
-    { "id": "icon", "name": "Numbers", "w": 160 },
-    { "id": "text", "x": 188 }
+    {
+      "id": "icon",
+      "name": "Numbers",
+      "w": 160
+    },
+    {
+      "id": "text",
+      "x": 188
+    }
   ],
   "fields": [
-    { "id": "volts", "label": "Voltage", "type": "number", "default": 18, "min": 3, "max": 120, "step": 0.1, "unit": "V", "required": true },
-    { "id": "ah", "label": "Capacity", "type": "number", "default": 5, "min": 0.5, "max": 20, "step": 0.5, "unit": "Ah", "required": true },
-    { "id": "brand", "label": "Brand", "type": "text", "default": "Makita LXT", "placeholder": "Makita LXT", "required": true, "maxLength": 20 },
-    { "id": "pack", "label": "Pack", "type": "text", "default": "2 of 3", "placeholder": "2 of 3", "maxLength": 8 },
-    { "id": "bought", "label": "Date bought", "type": "date", "default": "today" },
-    { "id": "owner", "label": "Owner", "type": "text", "default": "", "placeholder": "R. Okafor", "maxLength": 20 }
+    {
+      "id": "volts",
+      "label": "Voltage",
+      "type": "number",
+      "default": 18,
+      "min": 3,
+      "max": 120,
+      "step": 0.1,
+      "unit": "V",
+      "required": true
+    },
+    {
+      "id": "ah",
+      "label": "Capacity",
+      "type": "number",
+      "default": 5,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.5,
+      "unit": "Ah",
+      "required": true
+    },
+    {
+      "id": "brand",
+      "label": "Brand",
+      "type": "text",
+      "default": "Makita LXT",
+      "placeholder": "Makita LXT",
+      "required": true,
+      "maxLength": 20
+    },
+    {
+      "id": "pack",
+      "label": "Pack",
+      "type": "text",
+      "default": "2 of 3",
+      "placeholder": "2 of 3",
+      "maxLength": 8
+    },
+    {
+      "id": "bought",
+      "label": "Date bought",
+      "type": "date",
+      "default": "today"
+    },
+    {
+      "id": "owner",
+      "label": "Owner",
+      "type": "text",
+      "default": "",
+      "placeholder": "R. Okafor",
+      "maxLength": 20
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "nums", "type": "group", "zone": "icon",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "nums",
+      "type": "group",
+      "zone": "icon",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "volts", "type": "text", "grow": 1, "text": "{volts}V", "font": "barlow-condensed", "weight": 800, "size": 120, "fit": "fill", "minSize": 40, "maxSize": 120, "maxLines": 1, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" },
-        { "id": "nums_rule", "type": "rect", "h": 3, "fill": "black" },
-        { "id": "ah", "type": "text", "grow": 1, "text": "{ah|fixed:1}Ah", "font": "barlow-condensed", "weight": 800, "size": 120, "fit": "fill", "minSize": 40, "maxSize": 120, "maxLines": 1, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" }
+        {
+          "id": "volts",
+          "type": "text",
+          "grow": 1,
+          "text": "{volts}V",
+          "font": "barlow-condensed",
+          "weight": 800,
+          "size": 120,
+          "fit": "fill",
+          "minSize": 40,
+          "maxSize": 120,
+          "maxLines": 1,
+          "letterSpacing": -1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "nums_rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          }
+        },
+        {
+          "id": "ah",
+          "type": "text",
+          "grow": 1,
+          "text": "{ah|fixed:1}Ah",
+          "font": "barlow-condensed",
+          "weight": 800,
+          "size": 120,
+          "fit": "fill",
+          "minSize": 40,
+          "maxSize": 120,
+          "maxLines": 1,
+          "letterSpacing": -1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        }
       ]
     },
     {
-      "id": "info", "type": "group", "zone": "text",
-      "stack": { "direction": "column", "gap": 12, "align": "stretch", "justify": "center" },
+      "id": "info",
+      "type": "group",
+      "zone": "text",
+      "stack": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "brand", "type": "text", "text": "{brand}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 20, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "align": "left", "hideIfEmpty": true },
         {
-          "id": "pack_row", "type": "group", "visibleIf": "pack",
-          "stack": { "direction": "row", "gap": 0, "align": "center", "justify": "start" },
+          "id": "brand",
+          "type": "text",
+          "text": "{brand}",
+          "weight": 800,
+          "size": 32,
+          "fit": "shrink",
+          "minSize": 20,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "align": "left",
+          "hideIfEmpty": true
+        },
+        {
+          "id": "pack_row",
+          "type": "group",
+          "visibleIf": "pack",
+          "stack": {
+            "direction": "row",
+            "gap": 0,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "pack", "type": "text", "w": 152, "h": 36, "text": "PACK {pack|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 12] }
+            {
+              "id": "pack",
+              "type": "text",
+              "w": 152,
+              "h": 36,
+              "text": "PACK {pack|upper}",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "align": "center",
+              "valign": "middle",
+              "invert": true,
+              "radius": "pill",
+              "padding": [
+                0,
+                12
+              ]
+            }
           ]
         },
         {
-          "id": "bought_col", "type": "group", "visibleIf": "bought",
-          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "id": "bought_col",
+          "type": "group",
+          "visibleIf": "bought",
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch"
+          },
           "children": [
-            { "id": "bought_k", "type": "text", "h": 20, "text": "BOUGHT", "weight": 800, "size": 18, "letterSpacing": 1, "align": "left" },
-            { "id": "bought", "type": "text", "h": 28, "text": "{bought|D MMM YYYY}", "weight": 800, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left", "valign": "middle" }
+            {
+              "id": "bought_k",
+              "type": "text",
+              "h": 20,
+              "text": "BOUGHT",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "align": "left"
+            },
+            {
+              "id": "bought",
+              "type": "text",
+              "h": 28,
+              "text": "{bought|D MMM YYYY}",
+              "weight": 800,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "align": "left",
+              "valign": "middle"
+            }
           ]
         },
-        { "id": "owner", "type": "text", "text": "{owner}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 16, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+        {
+          "id": "owner",
+          "type": "text",
+          "text": "{owner}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 16,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "hideIfEmpty": true
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "volts": 18, "ah": 5, "brand": "Makita LXT", "pack": "2 of 3", "bought": "2026-03-14", "owner": "" } },
-    { "name": "Long values", "values": { "volts": 10.8, "ah": 12, "brand": "Milwaukee M18 HIGH OUTPUT", "pack": "12 of 12", "bought": "2025-11-28", "owner": "Halverson & Daughter" } },
-    { "name": "Minimal", "values": { "volts": 20, "ah": 2, "brand": "Ryobi ONE+", "pack": "", "bought": "", "owner": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "volts": 18,
+        "ah": 5,
+        "brand": "Makita LXT",
+        "pack": "2 of 3",
+        "bought": "2026-03-14",
+        "owner": ""
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "volts": 10.8,
+        "ah": 12,
+        "brand": "Milwaukee M18 HIGH OUTPUT",
+        "pack": "12 of 12",
+        "bought": "2025-11-28",
+        "owner": "Halverson & Daughter"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "volts": 20,
+        "ah": 2,
+        "brand": "Ryobi ONE+",
+        "pack": "",
+        "bought": "",
+        "owner": ""
+      }
+    }
   ]
 }

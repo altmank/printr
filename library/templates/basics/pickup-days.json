@@ -303,23 +303,75 @@
   "elements": [
     {
       "id": "band",
-      "type": "text",
+      "name": "Header",
+      "type": "group",
       "zone": "header",
-      "text": "{title}",
-      "invert": true,
-      "padding": [
-        0,
-        12
-      ],
-      "weight": 800,
-      "size": 26,
-      "fit": "shrink",
-      "minSize": 18,
-      "maxLines": 1,
-      "transform": "upper",
-      "letterSpacing": 0.08,
-      "align": "center",
-      "valign": "middle"
+      "stack": {
+        "direction": "row",
+        "gap": 10,
+        "align": "stretch"
+      },
+      "children": [
+        {
+          "id": "band_icon",
+          "name": "Icon block",
+          "type": "icon",
+          "w": 40,
+          "icon": "lucide:calendar-days",
+          "strokeWidth": 2.25,
+          "invert": true,
+          "radius": 6,
+          "padding": 6
+        },
+        {
+          "id": "band_title",
+          "type": "group",
+          "grow": 1,
+          "stack": {
+            "direction": "column",
+            "gap": 0,
+            "align": "stretch"
+          },
+          "children": [
+            {
+              "id": "title",
+              "type": "text",
+              "grow": 1,
+              "text": "{title}",
+              "weight": 800,
+              "size": 28,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "transform": "upper",
+              "letterSpacing": 0.08,
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap"
+            },
+            {
+              "id": "band_rule_row",
+              "type": "group",
+              "h": 4,
+              "stack": {
+                "direction": "row",
+                "gap": 0,
+                "align": "stretch"
+              },
+              "children": [
+                {
+                  "id": "band_rule",
+                  "type": "rect",
+                  "h": 3,
+                  "fill": "black",
+                  "w": 120
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "rows",

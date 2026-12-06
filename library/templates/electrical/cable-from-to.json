@@ -4,41 +4,226 @@
   "id": "electrical/cable-from-to",
   "name": "Cable From → To",
   "description": "Cable label showing where it starts and where it ends",
-  "tags": ["electrical", "cable", "network", "patch", "from-to", "wire", "ethernet", "cat6"],
+  "tags": [
+    "electrical",
+    "cable",
+    "network",
+    "patch",
+    "from-to",
+    "wire",
+    "ethernet",
+    "cat6"
+  ],
   "category": "electrical",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body",
   "fields": [
-    { "id": "from", "label": "From", "type": "text", "default": "Patch panel A, port 12", "placeholder": "Patch panel A, port 12", "required": true, "maxLength": 28 },
-    { "id": "to", "label": "To", "type": "text", "default": "Office desk 4", "placeholder": "Office desk 4", "required": true, "maxLength": 28 },
-    { "id": "id", "label": "Cable ID", "type": "text", "default": "C-021", "placeholder": "C-021", "maxLength": 12 },
-    { "id": "type", "label": "Type", "type": "choice", "default": "Cat6", "allowCustom": true, "options": ["Cat6", "HDMI", "Power", "Fibre", "USB"] }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "type", "type": "text", "zone": "header", "anchor": "top-left", "w": 200, "h": 36, "text": "{type|upper|or:CABLE}", "weight": 800, "size": 24, "letterSpacing": 1, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle", "textBox": "cap" },
-    { "id": "id", "type": "text", "zone": "header", "anchor": "top-right", "w": 152, "h": 36, "text": "{id}", "font": "jetbrains-mono", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "middle", "textBox": "cap" },
-    { "id": "rule", "type": "rect", "zone": "header", "anchor": "bottom", "h": 3, "fill": "black" },
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "from",
+      "label": "From",
+      "type": "text",
+      "default": "Patch panel A, port 12",
+      "placeholder": "Patch panel A, port 12",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "to",
+      "label": "To",
+      "type": "text",
+      "default": "Office desk 4",
+      "placeholder": "Office desk 4",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "id",
+      "label": "Cable ID",
+      "type": "text",
+      "default": "C-021",
+      "placeholder": "C-021",
+      "maxLength": 12
+    },
+    {
+      "id": "type",
+      "label": "Type",
+      "type": "choice",
+      "default": "Cat6",
+      "allowCustom": true,
+      "options": [
+        "Cat6",
+        "HDMI",
+        "Power",
+        "Fibre",
+        "USB"
+      ]
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "type",
+      "type": "text",
+      "zone": "header",
+      "anchor": "top-left",
+      "w": 200,
+      "h": 36,
+      "text": "{type|upper|or:CABLE}",
+      "weight": 800,
+      "size": 24,
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "left",
+      "valign": "middle",
+      "textBox": "cap"
+    },
+    {
+      "id": "id",
+      "type": "text",
+      "zone": "header",
+      "anchor": "top-right",
+      "w": 152,
+      "h": 36,
+      "text": "{id}",
+      "font": "jetbrains-mono",
+      "weight": 700,
+      "size": 24,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "align": "right",
+      "valign": "middle",
+      "textBox": "cap"
+    },
+    {
+      "id": "rule",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "bottom",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "from", "type": "text", "h": 56, "text": "{from}", "font": "barlow-condensed", "weight": 800, "size": 48, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle", "textBox": "cap" },
         {
-          "id": "arrow_row", "type": "group", "h": 32, "padding": [0, 0, 0, 4],
-          "stack": { "direction": "row", "gap": 0, "align": "center", "justify": "start" },
+          "id": "from",
+          "type": "text",
+          "h": 56,
+          "text": "{from}",
+          "font": "barlow-condensed",
+          "weight": 800,
+          "size": 48,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "arrow_row",
+          "type": "group",
+          "h": 32,
+          "padding": [
+            0,
+            0,
+            0,
+            4
+          ],
+          "stack": {
+            "direction": "row",
+            "gap": 0,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "arrow", "type": "icon", "w": 32, "h": 32, "icon": "mdi:arrow-right-bold", "rotation": 90 }
+            {
+              "id": "arrow",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "mdi:arrow-right-bold",
+              "rotation": 90
+            }
           ]
         },
-        { "id": "to", "type": "text", "h": 56, "text": "{to}", "font": "barlow-condensed", "weight": 800, "size": 48, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle", "textBox": "cap" }
+        {
+          "id": "to",
+          "type": "text",
+          "h": 56,
+          "text": "{to}",
+          "font": "barlow-condensed",
+          "weight": 800,
+          "size": 48,
+          "fit": "shrink",
+          "minSize": 24,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "from": "Patch panel A, port 12", "to": "Office desk 4", "id": "C-021", "type": "Cat6" } },
-    { "name": "Long values", "values": { "from": "Comms cabinet 2, switch 1/48", "to": "Meeting room projector HDMI", "id": "AV-2026-0147", "type": "HDMI 2.1 active" } },
-    { "name": "Minimal", "values": { "from": "TV", "to": "Soundbar", "id": "", "type": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "from": "Patch panel A, port 12",
+        "to": "Office desk 4",
+        "id": "C-021",
+        "type": "Cat6"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "from": "Comms cabinet 2, switch 1/48",
+        "to": "Meeting room projector HDMI",
+        "id": "AV-2026-0147",
+        "type": "HDMI 2.1 active"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "from": "TV",
+        "to": "Soundbar",
+        "id": "",
+        "type": ""
+      }
+    }
   ]
 }

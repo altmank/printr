@@ -4,47 +4,225 @@
   "id": "retail/sale-tag",
   "name": "Sale Tag",
   "description": "Sale tag with new price, old price struck and percent off",
-  "tags": ["retail", "sale", "discount", "price", "offer", "reduced"],
+  "tags": [
+    "retail",
+    "sale",
+    "discount",
+    "price",
+    "offer",
+    "reduced"
+  ],
   "category": "retail",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "price", "label": "Sale price", "type": "number", "default": 17.5, "required": true, "min": 0, "step": 0.01 },
-    { "id": "was", "label": "Was", "type": "number", "default": 25, "required": true, "min": 0, "step": 0.01 },
-    { "id": "show_pct", "label": "Show percent off", "type": "boolean", "default": true, "help": "Worked out from the was and now prices" },
-    { "id": "currency", "label": "Currency", "type": "choice", "options": ["£", "€", "$"], "allowCustom": true, "default": "£" },
-    { "id": "item", "label": "Item", "type": "text", "default": "Linen tea towel", "placeholder": "Linen tea towel", "maxLength": 40 }
+    {
+      "id": "price",
+      "label": "Sale price",
+      "type": "number",
+      "default": 17.5,
+      "required": true,
+      "min": 0,
+      "step": 0.01
+    },
+    {
+      "id": "was",
+      "label": "Was",
+      "type": "number",
+      "default": 25,
+      "required": true,
+      "min": 0,
+      "step": 0.01
+    },
+    {
+      "id": "show_pct",
+      "label": "Show percent off",
+      "type": "boolean",
+      "default": true,
+      "help": "Worked out from the was and now prices"
+    },
+    {
+      "id": "currency",
+      "label": "Currency",
+      "type": "choice",
+      "options": [
+        "£",
+        "€",
+        "$"
+      ],
+      "allowCustom": true,
+      "default": "£"
+    },
+    {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "default": "Linen tea towel",
+      "placeholder": "Linen tea towel",
+      "maxLength": 40
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "top", "type": "group",
-          "stack": { "direction": "row", "gap": 12, "align": "center" },
+          "id": "top",
+          "type": "group",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
           "children": [
-            { "id": "pill", "type": "text", "w": 120, "h": 40, "visibleIf": "show_pct&was", "text": "{price|pct:{was}}", "weight": 800, "size": 28, "fit": "shrink", "minSize": 24, "maxLines": 1, "invert": true, "radius": "pill", "padding": [0, 12], "align": "center", "valign": "middle", "textBox": "cap" },
-            { "id": "item", "type": "text", "h": 40, "grow": 1, "text": "{item}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.1, "align": "left", "valign": "middle" }
+            {
+              "id": "pill",
+              "type": "text",
+              "w": 120,
+              "h": 40,
+              "visibleIf": "show_pct&was",
+              "text": "{price|pct:{was}}",
+              "weight": 800,
+              "size": 28,
+              "fit": "shrink",
+              "minSize": 24,
+              "maxLines": 1,
+              "invert": true,
+              "radius": "pill",
+              "padding": [
+                0,
+                12
+              ],
+              "align": "center",
+              "valign": "middle",
+              "textBox": "cap"
+            },
+            {
+              "id": "item",
+              "type": "text",
+              "h": 40,
+              "grow": 1,
+              "text": "{item}",
+              "weight": 700,
+              "size": 28,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 2,
+              "wrap": true,
+              "ellipsis": true,
+              "lineHeight": 1.1,
+              "align": "left",
+              "valign": "middle"
+            }
           ]
         },
-        { "id": "price", "type": "text", "grow": 1, "text": "{price|money:{currency}}", "weight": 800, "size": 120, "fit": "fill", "minSize": 48, "maxSize": 150, "maxLines": 1, "letterSpacing": -2, "align": "left", "valign": "middle", "textBox": "cap" },
         {
-          "id": "was_row", "type": "group",
-          "stack": { "direction": "row", "gap": 8, "align": "center" },
+          "id": "price",
+          "type": "text",
+          "grow": 1,
+          "text": "{price|money:{currency}}",
+          "weight": 800,
+          "size": 120,
+          "fit": "fill",
+          "minSize": 48,
+          "maxSize": 150,
+          "maxLines": 1,
+          "letterSpacing": -2,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "was_row",
+          "type": "group",
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center"
+          },
           "children": [
-            { "id": "was_kicker", "type": "text", "h": 28, "text": "WAS", "weight": 800, "size": 18, "letterSpacing": 1, "valign": "middle" },
-            { "id": "was", "type": "text", "h": 28, "grow": 1, "text": "{was|money:{currency}}", "weight": 700, "size": 28, "fit": "shrink", "minSize": 18, "maxLines": 1, "strike": true, "align": "left", "valign": "middle" }
+            {
+              "id": "was_kicker",
+              "type": "text",
+              "h": 28,
+              "text": "WAS",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "valign": "middle"
+            },
+            {
+              "id": "was",
+              "type": "text",
+              "h": 28,
+              "grow": 1,
+              "text": "{was|money:{currency}}",
+              "weight": 700,
+              "size": 28,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "strike": true,
+              "align": "left",
+              "valign": "middle"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "price": 17.5, "was": 25, "show_pct": true, "currency": "£", "item": "Linen tea towel" } },
-    { "name": "Long values", "values": { "price": 1199, "was": 1899.99, "show_pct": true, "currency": "€", "item": "Merino wool crew-neck jumper, navy, size XL" } },
-    { "name": "Minimal", "values": { "price": 4, "was": 6, "show_pct": false, "currency": "$", "item": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "price": 17.5,
+        "was": 25,
+        "show_pct": true,
+        "currency": "£",
+        "item": "Linen tea towel"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "price": 1199,
+        "was": 1899.99,
+        "show_pct": true,
+        "currency": "€",
+        "item": "Merino wool crew-neck jumper, navy, size XL"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "price": 4,
+        "was": 6,
+        "show_pct": false,
+        "currency": "$",
+        "item": ""
+      }
+    }
   ]
 }

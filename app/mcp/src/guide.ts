@@ -51,6 +51,7 @@ ${fonts}
 ## Rules that matter most
 - Think in 1-bit: no greys. Thin lines under 2 dots vanish; text under ~14 dots is hard to read.
 - Keep content inside a margin of about 8–12 dots. Thermal heads are blurry at the very edge.
+- Avoid wide solid black (bars or lines wider than half the label); it can stick on vinyl.
 - Fields are the print form: \`snake_case\` ids, sentence-case labels, realistic defaults, plus \`samples\` with
   "long values" and "minimal".
 - Icons are Iconify ids \`set:name\` from lucide, tabler or mdi (topic \`icons\` lists verified picks).

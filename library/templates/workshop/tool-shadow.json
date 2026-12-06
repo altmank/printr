@@ -4,51 +4,268 @@
   "id": "workshop/tool-shadow",
   "name": "Tool Spot",
   "description": "Marks where a tool lives on a pegboard or shelf",
-  "tags": ["workshop", "tool", "pegboard", "shelf", "shadow-board", "organiser", "garage"],
+  "tags": [
+    "workshop",
+    "tool",
+    "pegboard",
+    "shelf",
+    "shadow-board",
+    "organiser",
+    "garage"
+  ],
   "category": "workshop",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "zones": [
-    { "id": "body", "padding": 12 },
-    { "id": "frame", "name": "Frame (STYLE §4: inset 8 x, 12 y)", "x": 8, "y": 12, "right": 8, "bottom": 12 }
+    {
+      "id": "body",
+      "padding": 12
+    },
+    {
+      "id": "frame",
+      "name": "Frame (STYLE §4: inset 8 x, 12 y)",
+      "x": 8,
+      "y": 12,
+      "right": 8,
+      "bottom": 12
+    }
   ],
   "fields": [
-    { "id": "tool", "label": "Tool", "type": "text", "default": "Claw hammer", "placeholder": "Claw hammer", "required": true, "maxLength": 28 },
-    { "id": "location", "label": "Location", "type": "text", "default": "Pegboard B, hook 4", "placeholder": "Pegboard B, hook 4", "maxLength": 32 },
-    { "id": "icon", "label": "Icon", "type": "choice", "default": "lucide:hammer", "allowCustom": true, "help": "Leave empty for text only",
-      "options": [{ "value": "lucide:hammer", "label": "Hammer" }, { "value": "lucide:wrench", "label": "Wrench" }, { "value": "lucide:screwdriver", "label": "Screwdriver" }, { "value": "lucide:drill", "label": "Drill" }, { "value": "mdi:hand-saw", "label": "Saw" }, { "value": "mdi:tape-measure", "label": "Tape measure" }, { "value": "lucide:ruler", "label": "Ruler" }, { "value": "lucide:paintbrush", "label": "Paintbrush" }, { "value": "lucide:toolbox", "label": "Toolbox" }, { "value": "lucide:shovel", "label": "Shovel" }] }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "outline", "type": "rect", "name": "Dashed outline", "zone": "frame", "fill": "none", "stroke": 4, "strokeStyle": [12, 8], "radius": 8 },
     {
-      "id": "row", "type": "group", "zone": "body",
-      "stack": { "direction": "row", "gap": 12, "align": "stretch", "justify": "start" },
-      "children": [
-        { "id": "icon", "type": "icon", "visibleIf": "icon", "w": 72, "h": 72, "icon": "{icon}", "strokeWidth": 1.5 },
+      "id": "tool",
+      "label": "Tool",
+      "type": "text",
+      "default": "Claw hammer",
+      "placeholder": "Claw hammer",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "type": "text",
+      "default": "Pegboard B, hook 4",
+      "placeholder": "Pegboard B, hook 4",
+      "maxLength": 32
+    },
+    {
+      "id": "icon",
+      "label": "Icon",
+      "type": "choice",
+      "default": "lucide:hammer",
+      "allowCustom": true,
+      "help": "Leave empty for text only",
+      "options": [
         {
-          "id": "text", "type": "group", "visibleIf": "icon", "grow": 1,
-          "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+          "value": "lucide:hammer",
+          "label": "Hammer"
+        },
+        {
+          "value": "lucide:wrench",
+          "label": "Wrench"
+        },
+        {
+          "value": "lucide:screwdriver",
+          "label": "Screwdriver"
+        },
+        {
+          "value": "lucide:drill",
+          "label": "Drill"
+        },
+        {
+          "value": "mdi:hand-saw",
+          "label": "Saw"
+        },
+        {
+          "value": "mdi:tape-measure",
+          "label": "Tape measure"
+        },
+        {
+          "value": "lucide:ruler",
+          "label": "Ruler"
+        },
+        {
+          "value": "lucide:paintbrush",
+          "label": "Paintbrush"
+        },
+        {
+          "value": "lucide:toolbox",
+          "label": "Toolbox"
+        },
+        {
+          "value": "lucide:shovel",
+          "label": "Shovel"
+        }
+      ]
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "outline",
+      "type": "rect",
+      "name": "Dashed outline",
+      "zone": "frame",
+      "fill": "none",
+      "stroke": 4,
+      "strokeStyle": [
+        3,
+        11
+      ],
+      "radius": 8
+    },
+    {
+      "id": "row",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "row",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "start"
+      },
+      "children": [
+        {
+          "id": "icon",
+          "type": "icon",
+          "visibleIf": "icon",
+          "w": 72,
+          "h": 72,
+          "icon": "{icon}",
+          "strokeWidth": 1.5
+        },
+        {
+          "id": "text",
+          "type": "group",
+          "visibleIf": "icon",
+          "grow": 1,
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch",
+            "justify": "center"
+          },
           "children": [
-            { "id": "tool", "type": "text", "text": "{tool}", "font": "barlow-condensed", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap", "grow": 1 },
-            { "id": "location", "type": "text", "text": "{location}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "hideIfEmpty": true }
+            {
+              "id": "tool",
+              "type": "text",
+              "text": "{tool}",
+              "font": "barlow-condensed",
+              "weight": 800,
+              "size": 96,
+              "fit": "fill",
+              "minSize": 32,
+              "maxSize": 96,
+              "maxLines": 2,
+              "wrap": true,
+              "ellipsis": true,
+              "lineHeight": 1,
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap",
+              "grow": 1
+            },
+            {
+              "id": "location",
+              "type": "text",
+              "text": "{location}",
+              "weight": 600,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "left",
+              "hideIfEmpty": true
+            }
           ]
         },
         {
-          "id": "text_c", "type": "group", "visibleIf": "!icon", "grow": 1,
-          "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+          "id": "text_c",
+          "type": "group",
+          "visibleIf": "!icon",
+          "grow": 1,
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch",
+            "justify": "center"
+          },
           "children": [
-            { "id": "tool_c", "type": "text", "text": "{tool}", "font": "barlow-condensed", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "center", "valign": "middle", "textBox": "cap", "grow": 1 },
-            { "id": "location_c", "type": "text", "text": "{location}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "hideIfEmpty": true }
+            {
+              "id": "tool_c",
+              "type": "text",
+              "text": "{tool}",
+              "font": "barlow-condensed",
+              "weight": 800,
+              "size": 96,
+              "fit": "fill",
+              "minSize": 32,
+              "maxSize": 96,
+              "maxLines": 2,
+              "wrap": true,
+              "ellipsis": true,
+              "lineHeight": 1,
+              "align": "center",
+              "valign": "middle",
+              "textBox": "cap",
+              "grow": 1
+            },
+            {
+              "id": "location_c",
+              "type": "text",
+              "text": "{location}",
+              "weight": 600,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "center",
+              "hideIfEmpty": true
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "tool": "Claw hammer", "location": "Pegboard B, hook 4", "icon": "lucide:hammer" } },
-    { "name": "Long values", "values": { "tool": "Cordless impact driver", "location": "Van racking, top shelf, left", "icon": "lucide:drill" } },
-    { "name": "Minimal", "values": { "tool": "Mallet", "location": "", "icon": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "tool": "Claw hammer",
+        "location": "Pegboard B, hook 4",
+        "icon": "lucide:hammer"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "tool": "Cordless impact driver",
+        "location": "Van racking, top shelf, left",
+        "icon": "lucide:drill"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "tool": "Mallet",
+        "location": "",
+        "icon": ""
+      }
+    }
   ]
 }

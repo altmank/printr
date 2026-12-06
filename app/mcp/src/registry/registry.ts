@@ -1,6 +1,7 @@
 /**
- * The public template registry (docs/registry.md, `p1l-registry/1`): reading its index over HTTPS, and preparing a
- * template for publishing with core's rules (`preparePublish`) plus core's `registry build` in the clone.
+ * Template registries the user configured (docs/registry.md, `p1l-registry/1`): reading an index over HTTPS, and
+ * preparing a template for publishing with core's rules (`preparePublish`) plus core's `registry build` in a clone.
+ * There is no built-in registry: every call names its source.
  */
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -10,9 +11,60 @@ import type { BundledLibrary } from '../library.ts';
 import type { Issue } from '../../../core/src/schema/validate.ts';
 import type { Template } from '../../../core/src/schema/template.ts';
 import { AgentError, ErrorCode } from '../shared/protocol.ts';
-import { REGISTRY_BRANCH, REGISTRY_REPO } from './git.ts';
 
-export const REGISTRY_BASE_URL = process.env.PRINTR_REGISTRY_URL ?? `https://raw.githubusercontent.com/${REGISTRY_REPO}/${REGISTRY_BRANCH}/`;
+/** A configured registry (core's RegistrySource, plus where to publish when it isn't derivable from the URL). */
+export interface RegistrySource {
+  readonly id: string;
+  /** Base URL; `index.json` and every path are relative to it. */
+  readonly url: string;
+  readonly name?: string;
+  /** GitHub `owner/name` to publish to. Derived from github.com / raw.githubusercontent.com URLs when absent. */
+  readonly repo?: string;
+  readonly branch?: string;
+}
+
+const REPO = /^([\w.-]+)\/([\w.-]+)$/;
+
+/**
+ * A registry named by the agent: `owner/name` (GitHub), `https://github.com/owner/name[/tree/branch]`, a
+ * raw.githubusercontent.com base URL, or any other https base URL (read-only).
+ */
+export function registryFromArg(arg: string): RegistrySource {
+  const a = arg.trim();
+  const repo = REPO.exec(a);
+  if (repo) return github(repo[1]!, repo[2]!, 'main');
+  let u: URL;
+  try {
+    u = new URL(a);
+  } catch {
+    throw new AgentError(ErrorCode.InvalidParams, `registry "${arg}" is neither owner/name nor a URL`);
+  }
+  if (u.protocol !== 'https:' && !(u.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(u.hostname))) {
+    throw new AgentError(ErrorCode.InvalidParams, `registry URL must be https: ${arg}`);
+  }
+  const parts = u.pathname.split('/').filter(Boolean);
+  if (u.hostname === 'github.com' && parts.length >= 2) return github(parts[0]!, parts[1]!.replace(/\.git$/, ''), parts[2] === 'tree' && parts[3] ? parts[3] : 'main');
+  if (u.hostname === 'raw.githubusercontent.com' && parts.length >= 3) return github(parts[0]!, parts[1]!, parts[2]!);
+  const url = u.href.endsWith('/') ? u.href : `${u.href}/`;
+  return { id: url, url };
+}
+
+function github(owner: string, name: string, branch: string): RegistrySource {
+  return { id: `${owner}/${name}`, url: `https://raw.githubusercontent.com/${owner}/${name}/${branch}/`, name: `${owner}/${name}`, repo: `${owner}/${name}`, branch };
+}
+
+/** Where to open pull requests for a registry, or null if it isn't on GitHub. */
+export function publishTarget(src: RegistrySource): { repo: string; branch: string } | null {
+  if (src.repo && REPO.test(src.repo)) return { repo: src.repo, branch: src.branch ?? 'main' };
+  try {
+    const derived = registryFromArg(src.url);
+    return derived.repo ? { repo: derived.repo, branch: derived.branch ?? 'main' } : null;
+  } catch {
+    return null;
+  }
+}
+
+export const label = (src: RegistrySource): string => src.name ?? src.repo ?? src.url;
 
 export interface RegistryEntry {
   readonly kind: 'template' | 'component' | 'layout' | 'asset';
@@ -37,45 +89,52 @@ export interface RegistryIndex {
 }
 
 const CACHE_MS = 60_000;
-let cached: { at: number; index: RegistryIndex | null } | undefined;
+const cache = new Map<string, { at: number; index: RegistryIndex | null }>();
 
-async function get(path: string): Promise<Response> {
-  const res = await fetch(new URL(path, REGISTRY_BASE_URL), { signal: AbortSignal.timeout(10_000), cache: 'no-store' });
-  return res;
+async function get(src: RegistrySource, path: string): Promise<Response> {
+  return fetch(new URL(path, src.url), { signal: AbortSignal.timeout(10_000), cache: 'no-store' });
 }
 
-/** The registry index, or null while the registry has none yet. Cached for a minute. */
-export async function fetchIndex(fresh = false): Promise<RegistryIndex | null> {
-  if (!fresh && cached && Date.now() - cached.at < CACHE_MS) return cached.index;
+/** A registry's index, or null while it has none yet. Cached for a minute. */
+export async function fetchIndex(src: RegistrySource, fresh = false): Promise<RegistryIndex | null> {
+  const hit = cache.get(src.url);
+  if (!fresh && hit && Date.now() - hit.at < CACHE_MS) return hit.index;
   let res: Response;
   try {
-    res = await get('index.json');
+    res = await get(src, 'index.json');
   } catch (e) {
-    throw new AgentError(ErrorCode.Unsupported, `can't reach the registry at ${REGISTRY_BASE_URL}: ${(e as Error).message}`);
+    throw new AgentError(ErrorCode.Unsupported, `can't reach registry ${label(src)} (${src.url}): ${(e as Error).message}`);
   }
   if (res.status === 404) {
-    cached = { at: Date.now(), index: null };
+    cache.set(src.url, { at: Date.now(), index: null });
     return null;
   }
-  if (!res.ok) throw new AgentError(ErrorCode.Unsupported, `registry index: HTTP ${res.status}`);
+  if (!res.ok) throw new AgentError(ErrorCode.Unsupported, `registry ${label(src)} index: HTTP ${res.status}`);
   const index = (await res.json()) as RegistryIndex;
-  if (index.schema !== 'p1l-registry/1') throw new AgentError(ErrorCode.Unsupported, `registry index has unknown schema "${String(index.schema)}"`);
-  cached = { at: Date.now(), index };
+  if (index.schema !== 'p1l-registry/1') throw new AgentError(ErrorCode.Unsupported, `registry ${label(src)} has unknown schema "${String(index.schema)}"`);
+  cache.set(src.url, { at: Date.now(), index });
   return index;
 }
 
-/** A registry template by id (`kitchen/jar`), checked against its index hash. */
-export async function fetchRegistryTemplate(id: string): Promise<{ template: Template; entry: RegistryEntry }> {
-  const index = await fetchIndex();
-  const entry = index?.entries.find((e) => e.kind === 'template' && e.id === id);
-  if (!entry) throw new AgentError(ErrorCode.NotFound, `the registry has no template "${id}". Use list_registry.`);
-  const res = await get(entry.path);
-  if (!res.ok) throw new AgentError(ErrorCode.Unsupported, `registry ${entry.path}: HTTP ${res.status}`);
+/** A template by id (`kitchen/jar`) from the first source that has it, checked against its index hash. */
+export async function fetchRegistryTemplate(sources: readonly RegistrySource[], id: string): Promise<{ template: Template; entry: RegistryEntry; source: RegistrySource }> {
+  let src: RegistrySource | undefined;
+  let entry: RegistryEntry | undefined;
+  for (const s of sources) {
+    entry = (await fetchIndex(s))?.entries.find((e) => e.kind === 'template' && e.id === id);
+    if (entry) {
+      src = s;
+      break;
+    }
+  }
+  if (!src || !entry) throw new AgentError(ErrorCode.NotFound, `no configured registry has template "${id}" (${sources.map(label).join(', ')}). Use list_registry.`);
+  const res = await get(src, entry.path);
+  if (!res.ok) throw new AgentError(ErrorCode.Unsupported, `registry ${label(src)} ${entry.path}: HTTP ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   if (sha256(bytes) !== entry.sha256) {
     throw new AgentError(ErrorCode.Unsupported, `registry ${entry.path} doesn't match its index hash (the registry is mid-update; try again shortly)`);
   }
-  return { template: JSON.parse(new TextDecoder().decode(bytes)) as Template, entry };
+  return { template: JSON.parse(new TextDecoder().decode(bytes)) as Template, entry, source: src };
 }
 
 export function sha256(data: Uint8Array | string): string {
@@ -147,12 +206,12 @@ function strippedSummary(before: Template, after: Template): string[] {
  */
 export async function planPublish(
   input: Template,
-  opts: { category: string; slug: string; author: string; version?: string; library: BundledLibrary; libraryRoot: string },
+  opts: { source: RegistrySource; category: string; slug: string; author: string; version?: string; library: BundledLibrary; libraryRoot: string },
 ): Promise<PublishPlan> {
   if (!SLUG.test(opts.slug)) throw new AgentError(ErrorCode.InvalidParams, `slug must be lower-case words with dashes, e.g. "spice-jar"; got "${opts.slug}"`);
   if (!SLUG.test(opts.category)) throw new AgentError(ErrorCode.InvalidParams, `bad category "${opts.category}"`);
-  const index = await fetchIndex(true);
-  const categories = index?.categories.length ? index.categories : await fetchCategories();
+  const index = await fetchIndex(opts.source, true);
+  const categories = index?.categories.length ? index.categories : await fetchCategories(opts.source);
   if (categories.length && !categories.some((c) => c.id === opts.category)) {
     throw new AgentError(ErrorCode.InvalidParams, `unknown category "${opts.category}". Registry categories: ${categories.map((c) => c.id).join(', ')}`);
   }
@@ -179,16 +238,17 @@ export async function planPublish(
   const { dependencies, keptRegistryCopies } = await collectDependencies(r.value, lib, opts.libraryRoot, index);
   return {
     dependencies, keptRegistryCopies,
-    template: r.value, id, path: `templates/${id}.json`, json, token: sha256(json).slice(0, 12), issues: r.issues,
+    template: r.value, id, path: `templates/${id}.json`, json, token: sha256(`${opts.source.url}
+${json}`).slice(0, 12), issues: r.issues,
     stripped: strippedSummary(doc as Template, r.value),
     ...(existing ? { existing } : {}),
   };
 }
 
 /** The registry's categories from its hand-edited `registry.json` (used before any index exists). */
-async function fetchCategories(): Promise<readonly { id: string; name: string }[]> {
+async function fetchCategories(src: RegistrySource): Promise<readonly { id: string; name: string }[]> {
   try {
-    const res = await get('registry.json');
+    const res = await get(src, 'registry.json');
     if (!res.ok) return [];
     return ((await res.json()) as { categories?: { id: string; name: string }[] }).categories ?? [];
   } catch {

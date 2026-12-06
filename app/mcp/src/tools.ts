@@ -13,21 +13,25 @@ import { describeApp, type AppBridge } from './bridge.ts';
 import { GUIDE_TOPICS, authoringGuide } from './guide.ts';
 import { loadLibrary, matches, type BundledLibrary } from './library.ts';
 import { RegistryPublisher } from './registry/git.ts';
-import { REGISTRY_BASE_URL, fetchIndex, fetchRegistryTemplate, planPublish, registryBuild, registryMatches } from './registry/registry.ts';
+import {
+  fetchIndex, fetchRegistryTemplate, label as registryLabel, planPublish, publishTarget, registryBuild, registryFromArg, registryMatches,
+  type RegistrySource,
+} from './registry/registry.ts';
 import { renderPreview } from './render.ts';
 
-/** Ids with this prefix name public registry templates, e.g. `registry:kitchen/jar`. */
+/** Ids with this prefix name templates in the user's configured registries, e.g. `registry:kitchen/jar`. */
 const REGISTRY_PREFIX = 'registry:';
 import {
   AgentError, EDIT_OPS, ErrorCode, MAX_COPIES, SCREENS, type EditOp, type LabelSummary, type OpenDocument,
+  type RegistryInfo,
 } from './shared/protocol.ts';
 
 export interface ToolContext {
   readonly bridge: AppBridge;
   readonly repoRoot: string;
   readonly libraryRoot: string;
-  /** git/gh publishing to the public registry (default: the real one). */
-  readonly publisher?: RegistryPublisher;
+  /** git/gh publishing for a registry repo (tests fake it; default: a real RegistryPublisher). */
+  readonly publisherFor?: (target: { repo: string; branch: string }) => RegistryPublisher;
 }
 
 export type ContentPart =
@@ -103,11 +107,43 @@ function summarize(t: Template, path: string): LabelSummary {
 }
 
 /** A template by id: the bundled library first, then the connected app's saved labels. */
+const NO_REGISTRY =
+  'No template registry is configured. Add one in PrintR › Settings › Template sources (with the Agent link on), ' +
+  'set PRINTR_REGISTRIES (owner/name or https URLs, comma-separated) for printr-mcp, or pass registry: "owner/name" or a URL.';
+
+/** The user's registries, in priority order: the app's enabled template sources, then PRINTR_REGISTRIES. No default. */
+async function configuredRegistries(ctx: ToolContext): Promise<RegistrySource[]> {
+  let fromApp: RegistrySource[] = [];
+  try {
+    const st = await ctx.bridge.pick().call('status', {});
+    fromApp = (st.registries ?? []).filter((r: RegistryInfo) => r.enabled !== false).map((r: RegistryInfo) => ({ id: r.id, url: r.url, name: r.name }));
+  } catch {
+    /* no app: env only */
+  }
+  const env = process.env.PRINTR_REGISTRIES ?? process.env.PRINTR_REGISTRY_REPO ?? '';
+  const fromEnv = env.split(',').map((x) => x.trim()).filter(Boolean).map(registryFromArg);
+  const seen = new Set<string>();
+  return [...fromApp, ...fromEnv].filter((r) => !seen.has(r.url) && !!seen.add(r.url));
+}
+
+/** One registry if `arg` names one (a configured id/name/url, else parsed as owner/name or URL), else all configured. */
+async function registriesFor(ctx: ToolContext, arg?: string): Promise<RegistrySource[]> {
+  const configured = await configuredRegistries(ctx);
+  if (!arg) return configured;
+  return [configured.find((r) => [r.id, r.name, r.url, r.repo].includes(arg)) ?? registryFromArg(arg)];
+}
+
+async function registriesOrThrow(ctx: ToolContext, arg?: string): Promise<RegistrySource[]> {
+  const regs = await registriesFor(ctx, arg);
+  if (!regs.length) throw new AgentError(ErrorCode.NotFound, NO_REGISTRY);
+  return regs;
+}
+
 type ResolvedLabel = LabelSummary | (Omit<LabelSummary, 'source'> & { source: 'registry' });
 
 async function resolveTemplate(id: string, ctx: ToolContext, lib: BundledLibrary): Promise<{ template: Template; label: ResolvedLabel }> {
   if (id.startsWith(REGISTRY_PREFIX)) {
-    const { template, entry } = await fetchRegistryTemplate(id.slice(REGISTRY_PREFIX.length));
+    const { template, entry } = await fetchRegistryTemplate(await registriesOrThrow(ctx), id.slice(REGISTRY_PREFIX.length));
     return { template, label: { ...summarize(template, entry.path), id, source: 'registry' } };
   }
   const hit = lib.templates.find((t) => t.doc.id === id);
@@ -295,42 +331,60 @@ export const TOOLS: readonly ToolDef[] = [
     },
   },
 
-  // ── Public registry (github.com/altmank/printr-templates; no app needed) ──
+  // ── Template registries: only the ones the user configured (app settings, PRINTR_REGISTRIES, or `registry`) ──
   {
     name: 'list_registry',
-    title: 'Browse the public template registry',
+    title: 'Browse your template registries',
     description:
-      'List templates in the public PrintR registry (community templates, CC0). Use an id as "registry:<id>" with ' +
-      'get_template, render_preview, save_template… Filter with query and category.',
-    input: { query: z.string().optional(), category: z.string().optional() },
+      'List templates in the registries the user configured (PrintR › Settings › Template sources, or PRINTR_REGISTRIES). ' +
+      'There is no built-in registry. Use an id as "registry:<id>" with get_template, render_preview, save_template… ' +
+      'Filter with query and category; registry picks one source (configured name/id, owner/name or URL).',
+    input: { query: z.string().optional(), category: z.string().optional(), registry: z.string().optional() },
     readOnly: true,
-    async run(args) {
-      const index = await fetchIndex();
-      if (!index) return [text(`The registry (${REGISTRY_BASE_URL}) has no templates yet. publish_template adds the first.`)];
-      const hits = index.entries.filter((e) => e.kind === 'template' && registryMatches(e, args.query as string | undefined, args.category as string | undefined));
-      const cats = index.categories.map((c) => c.id).join(', ');
-      return [text([
-        `Registry "${index.name ?? 'PrintR'}" (${hits.length} of ${index.entries.filter((e) => e.kind === 'template').length} templates; categories: ${cats || '(none)'}):`,
-        ...hits.map((e) => `- registry:${e.id}: ${e.title ?? e.id}${e.sizes?.length ? ` [${e.sizes.join(', ')}]` : ''} v${e.version ?? '?'}${e.description ? `: ${e.description}` : ''}`),
-      ].join('\n'))];
+    async run(args, ctx) {
+      const regs = await registriesFor(ctx, args.registry as string | undefined);
+      if (!regs.length) return [text(NO_REGISTRY)];
+      const out: string[] = [];
+      for (const reg of regs) {
+        let index;
+        try {
+          index = await fetchIndex(reg);
+        } catch (e) {
+          out.push(`Registry ${registryLabel(reg)}: unavailable (${(e as Error).message})`);
+          continue;
+        }
+        if (!index) {
+          out.push(`Registry ${registryLabel(reg)} (${reg.url}): no index.json yet.`);
+          continue;
+        }
+        const templates = index.entries.filter((e) => e.kind === 'template');
+        const hits = templates.filter((e) => registryMatches(e, args.query as string | undefined, args.category as string | undefined));
+        out.push(
+          `Registry ${registryLabel(reg)} (${hits.length} of ${templates.length} templates; categories: ${index.categories.map((c) => c.id).join(', ') || '(none)'}):`,
+          ...hits.map((e) => `- registry:${e.id}: ${e.title ?? e.id}${e.sizes?.length ? ` [${e.sizes.join(', ')}]` : ''} v${e.version ?? '?'}${e.description ? `: ${e.description}` : ''}`),
+        );
+      }
+      if (regs.length > 1) out.push('(When registries share an id, registry:<id> takes the first one listed.)');
+      return [text(out.join('\n'))];
     },
   },
   {
     name: 'publish_template',
-    title: 'Publish to the public registry',
+    title: 'Publish to your template registry',
     description:
-      'Publish a template to the public PrintR registry as a GitHub pull request (CC0, public). Two steps: call ' +
-      'WITHOUT confirm to get the exact file, what gets stripped and a preview, and show them to the user; only after ' +
-      'the user agrees, call again with confirm: true and the confirm_token from step one. Filled-in values ' +
-      '(samples, text/number/date defaults) are stripped; personal data is refused.',
+      'Publish a template to one of the user\'s configured registries (a GitHub repo) as a pull request, CC0-1.0. Two ' +
+      'steps: call WITHOUT confirm to get the exact file, what gets stripped and a preview, and show them to the user; ' +
+      'only after the user agrees, call again with confirm: true and the confirm_token from step one. Filled-in values ' +
+      '(samples, text/number/date defaults) are stripped; personal data is refused. Refuses when no registry is configured.',
     input: {
       id: z.string().optional().describe('Bundled template id or saved label id.'),
       template: TemplateInput.optional(),
+      registry: z.string().optional().describe('Which registry (configured name/id, or owner/name). Needed when several are configured.'),
       category: z.string().optional().describe('Registry category (default: the template\'s category).'),
       slug: z.string().optional().describe('File name, lower-case-with-dashes (default: from the template id or name).'),
       version: z.string().optional().describe('meta.version (default: next after the registry\'s, or "1").'),
       confirm: z.boolean().optional(),
-      confirm_token: z.string().optional().describe('The token from the unconfirmed call; publishing refuses if the file changed since.'),
+      confirm_token: z.string().optional().describe('The token from the unconfirmed call; publishing refuses if the file or registry changed since.'),
     },
     sideEffects: true,
     async run(args, ctx) {
@@ -339,7 +393,12 @@ export const TOOLS: readonly ToolDef[] = [
       const source = args.template !== undefined
         ? (args.template as Template)
         : (await resolveTemplate(args.id as string, ctx, lib)).template;
-      const publisher = ctx.publisher ?? new RegistryPublisher();
+      const regs = (await registriesOrThrow(ctx, args.registry as string | undefined)).filter((r) => publishTarget(r));
+      if (!regs.length) throw new AgentError(ErrorCode.Unsupported, 'publishing needs a registry on GitHub (owner/name); the configured ones are read-only URLs. Pass registry: "owner/name".');
+      if (regs.length > 1) throw new AgentError(ErrorCode.InvalidParams, `several registries are configured; pass registry: one of ${regs.map((r) => `"${r.repo ?? r.id}"`).join(', ')}`);
+      const reg = regs[0]!;
+      const target = publishTarget(reg)!;
+      const publisher = ctx.publisherFor?.(target) ?? new RegistryPublisher(target);
       const fromId = (source.id ?? '').split('/').pop();
       const slug = (args.slug as string | undefined) ?? (fromId || (source.name ?? 'label').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
       const category = (args.category as string | undefined) ?? source.category ?? (source.id?.includes('/') ? source.id.split('/')[0] : undefined);
@@ -351,7 +410,7 @@ export const TOOLS: readonly ToolDef[] = [
         if (args.confirm === true) throw e;
         author = '<your GitHub login>';
       }
-      const plan = await planPublish(source, { category, slug, author, library: lib, libraryRoot: ctx.libraryRoot, ...(args.version ? { version: args.version as string } : {}) });
+      const plan = await planPublish(source, { source: reg, category, slug, author, library: lib, libraryRoot: ctx.libraryRoot, ...(args.version ? { version: args.version as string } : {}) });
 
       if (args.confirm !== true) {
         const warnings = plan.issues.filter((i) => i.severity !== 'error');
@@ -514,23 +573,15 @@ export const TOOLS: readonly ToolDef[] = [
     sideEffects: true,
     async run(args, ctx) {
       if ((args.id === undefined) === (args.template === undefined)) throw new AgentError(ErrorCode.InvalidParams, 'give exactly one of id or template');
-      const lib = await library(ctx);
       const target = args.id !== undefined
         ? { id: args.id as string }
-        : { template: checkTemplate(args.template, lib).template };
-      const values = (args.values ?? {}) as FieldValues;
+        : { template: checkTemplate(args.template, await library(ctx)).template };
       const r = await ctx.bridge.pick().call('print', {
         ...target,
-        ...(args.values ? { values: values as Record<string, string | number | boolean> } : {}),
+        ...(args.values ? { values: args.values as Record<string, string | number | boolean> } : {}),
         ...(args.copies ? { copies: args.copies as number } : {}),
       });
-      // Advice for next time (e.g. full-width bands that stick on vinyl); best effort, the print already happened.
-      let advice: readonly string[] = [];
-      try {
-        const template = 'template' in target ? (target.template as Template) : (await resolveTemplate(target.id, ctx, lib)).template;
-        advice = (await renderPreview(template, values, { libraryRoot: ctx.libraryRoot, ...lookups(lib) }, 1)).notes.filter((n) => n.startsWith('Full-width black band'));
-      } catch { /* no preview, no advice */ }
-      return [text([`Printed ${r.printed} label(s).`, ...advice.map((n) => `Note: ${n}`)].join('\n'))];
+      return [text(`Printed ${r.printed} label(s).`)];
     },
   },
 ];

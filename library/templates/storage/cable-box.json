@@ -4,45 +4,207 @@
   "id": "storage/cable-box",
   "name": "Cable Box",
   "description": "Box of cables sorted by type: big type name, what's inside, count",
-  "tags": ["storage", "cable", "leads", "usb", "hdmi", "charger", "wires", "box", "adaptor", "cords"],
+  "tags": [
+    "storage",
+    "cable",
+    "leads",
+    "usb",
+    "hdmi",
+    "charger",
+    "wires",
+    "box",
+    "adaptor",
+    "cords"
+  ],
   "category": "storage",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "type", "label": "Cable type", "type": "text", "default": "USB-C", "placeholder": "USB-C", "required": true, "maxLength": 16 },
-    { "id": "contents", "label": "Contents", "type": "text", "default": "1 m and 2 m leads, 2 wall chargers", "placeholder": "1 m and 2 m leads, wall chargers", "maxLength": 56 },
-    { "id": "qty", "label": "Count", "type": "number", "default": 6, "min": 1, "max": 999, "step": 1, "help": "Leave empty to hide the count" }
+    {
+      "id": "type",
+      "label": "Cable type",
+      "type": "text",
+      "default": "USB-C",
+      "placeholder": "USB-C",
+      "required": true,
+      "maxLength": 16
+    },
+    {
+      "id": "contents",
+      "label": "Contents",
+      "type": "text",
+      "default": "1 m and 2 m leads, 2 wall chargers",
+      "placeholder": "1 m and 2 m leads, wall chargers",
+      "maxLength": 56
+    },
+    {
+      "id": "qty",
+      "label": "Count",
+      "type": "number",
+      "default": 6,
+      "min": 1,
+      "max": 999,
+      "step": 1,
+      "help": "Leave empty to hide the count"
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 12, "align": "stretch", "justify": "center" },
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "hero", "type": "group", "grow": 1,
-          "stack": { "direction": "row", "gap": 12, "align": "center" },
+          "id": "hero",
+          "type": "group",
+          "grow": 1,
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
           "children": [
-            { "id": "icon", "type": "icon", "w": 64, "h": 64, "icon": "lucide:cable", "strokeWidth": 2 },
-            { "id": "type", "type": "text", "grow": 1, "text": "{type}", "weight": 800, "size": 112, "fit": "fill", "minSize": 40, "maxSize": 112, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "cap" }
+            {
+              "id": "icon",
+              "type": "icon",
+              "w": 64,
+              "h": 64,
+              "icon": "lucide:cable",
+              "strokeWidth": 2
+            },
+            {
+              "id": "type",
+              "type": "text",
+              "grow": 1,
+              "text": "{type}",
+              "weight": 800,
+              "size": 112,
+              "fit": "fill",
+              "minSize": 40,
+              "maxSize": 112,
+              "maxLines": 2,
+              "wrap": true,
+              "ellipsis": true,
+              "lineHeight": 1,
+              "letterSpacing": -1,
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap"
+            }
           ]
         },
-        { "id": "rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "contents|qty" },
         {
-          "id": "foot", "type": "group", "h": 56, "visibleIf": "contents|qty",
-          "stack": { "direction": "row", "gap": 12, "align": "center" },
+          "id": "rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          },
+          "visibleIf": "contents|qty"
+        },
+        {
+          "id": "foot",
+          "type": "group",
+          "h": 56,
+          "visibleIf": "contents|qty",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
           "children": [
-            { "id": "contents", "type": "text", "grow": 1, "h": 56, "text": "{contents}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "left", "valign": "middle", "hideIfEmpty": false },
-            { "id": "qty", "type": "text", "w": 96, "h": 36, "visibleIf": "qty", "text": "QTY {qty}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 12] }
+            {
+              "id": "contents",
+              "type": "text",
+              "grow": 1,
+              "h": 56,
+              "text": "{contents}",
+              "weight": 600,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 2,
+              "wrap": true,
+              "ellipsis": true,
+              "lineHeight": 1.15,
+              "align": "left",
+              "valign": "middle",
+              "hideIfEmpty": false
+            },
+            {
+              "id": "qty",
+              "type": "text",
+              "w": 96,
+              "h": 36,
+              "visibleIf": "qty",
+              "text": "QTY {qty}",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "align": "center",
+              "valign": "middle",
+              "invert": true,
+              "radius": "pill",
+              "padding": [
+                0,
+                12
+              ]
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "type": "USB-C", "contents": "1 m and 2 m leads, 2 wall chargers", "qty": 6 } },
-    { "name": "Long values", "values": { "type": "Extension leads", "contents": "4-way and 6-way strips, two 10 m reels, travel adaptors", "qty": 112 } },
-    { "name": "Minimal", "values": { "type": "HDMI", "contents": "", "qty": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "type": "USB-C",
+        "contents": "1 m and 2 m leads, 2 wall chargers",
+        "qty": 6
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "type": "Extension leads",
+        "contents": "4-way and 6-way strips, two 10 m reels, travel adaptors",
+        "qty": 112
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "type": "HDMI",
+        "contents": "",
+        "qty": ""
+      }
+    }
   ]
 }

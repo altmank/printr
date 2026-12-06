@@ -19,6 +19,7 @@ const registryJson = JSON.stringify({ name: 'Test', categories: [{ id: 'plumbing
 
 afterAll(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   rmSync(tmp, { recursive: true, force: true });
 });
 
@@ -33,6 +34,7 @@ describe('publish_template (offline end to end)', () => {
     await git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--quiet', '-m', 'init'], seed);
     await git(['push', '--quiet', origin, 'main'], seed);
 
+    vi.stubEnv('PRINTR_REGISTRIES', 'o/r');
     vi.stubGlobal('fetch', async (url: URL) =>
       new URL(url).pathname.endsWith('/registry.json') ? new Response(registryJson) : new Response('', { status: 404 }));
     const gh: string[][] = [];
@@ -50,7 +52,7 @@ describe('publish_template (offline end to end)', () => {
     const bridge = new AppBridge({ port: 20000 + Math.floor(Math.random() * 20000) });
     const [a, b] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 't', version: '0' });
-    await Promise.all([createServer({ bridge, repoRoot, libraryRoot: join(repoRoot, 'library'), publisher }).connect(a), client.connect(b)]);
+    await Promise.all([createServer({ bridge, repoRoot, libraryRoot: join(repoRoot, 'library'), publisherFor: () => publisher }).connect(a), client.connect(b)]);
     const call = async (args: Record<string, unknown>) => {
       const r = await client.callTool({ name: 'publish_template', arguments: args });
       return { isError: r.isError === true, text: (r.content as { type: string; text?: string }[]).filter((c) => c.type === 'text').map((c) => c.text).join('\n') };

@@ -4,57 +4,322 @@
   "id": "shipping/shipping-label-tall",
   "name": "Shipping Label Tall",
   "description": "Tall parcel label with recipient, service and barcode",
-  "tags": ["shipping", "parcel", "address", "post", "barcode", "courier", "mail"],
+  "tags": [
+    "shipping",
+    "parcel",
+    "address",
+    "post",
+    "barcode",
+    "courier",
+    "mail"
+  ],
   "category": "shipping",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "50x80",
+    "margin": 12,
+    "supports": [
+      "40x60"
+    ]
+  },
   "zones": [
-    { "id": "from", "name": "From", "x": 12, "right": 12, "y": 12, "h": "18%" },
-    { "id": "to", "name": "Ship to", "x": 12, "right": 12, "y": "22.5%", "bottom": 12 }
+    {
+      "id": "from",
+      "name": "From",
+      "x": 12,
+      "right": 12,
+      "y": 12,
+      "h": "18%"
+    },
+    {
+      "id": "to",
+      "name": "Ship to",
+      "x": 12,
+      "right": 12,
+      "y": "22.5%",
+      "bottom": 12
+    }
   ],
   "fields": [
-    { "id": "to_name", "label": "Recipient", "type": "text", "default": "Jane Doe", "placeholder": "Jane Doe", "required": true, "maxLength": 40 },
-    { "id": "to_address", "label": "Address", "type": "multiline", "default": "123 Example St\nSpringfield\nUnited Kingdom", "placeholder": "123 Example St\nSpringfield", "required": true, "maxLines": 4, "maxLength": 120 },
-    { "id": "from", "label": "From", "type": "multiline", "default": "Kiln Lane Ceramics\n123 Example St\nSpringfield", "placeholder": "Kiln Lane Ceramics\n123 Example St", "required": true, "maxLines": 3, "maxLength": 90 },
-    { "id": "service", "label": "Service", "type": "text", "default": "Tracked 48 · 1.2 kg", "placeholder": "Tracked 48 · 1.2 kg", "maxLength": 26 },
-    { "id": "tracking", "label": "Tracking no.", "type": "text", "default": "", "placeholder": "9400111899223857604315", "help": "Printed as a barcode; digits-only numbers scan best", "maxLength": 24 },
-    { "id": "fragile", "label": "Fragile", "type": "boolean", "default": false }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "from_rule", "type": "rect", "zone": "from", "fill": "none", "stroke": 3, "sides": ["bottom"] },
     {
-      "id": "from_block", "type": "group", "zone": "from", "padding": [0, 0, 12, 0],
-      "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+      "id": "to_name",
+      "label": "Recipient",
+      "type": "text",
+      "default": "Jane Doe",
+      "placeholder": "Jane Doe",
+      "required": true,
+      "maxLength": 40
+    },
+    {
+      "id": "to_address",
+      "label": "Address",
+      "type": "multiline",
+      "default": "123 Example St\nSpringfield\nUnited Kingdom",
+      "placeholder": "123 Example St\nSpringfield",
+      "required": true,
+      "maxLines": 4,
+      "maxLength": 120
+    },
+    {
+      "id": "from",
+      "label": "From",
+      "type": "multiline",
+      "default": "Kiln Lane Ceramics\n123 Example St\nSpringfield",
+      "placeholder": "Kiln Lane Ceramics\n123 Example St",
+      "required": true,
+      "maxLines": 3,
+      "maxLength": 90
+    },
+    {
+      "id": "service",
+      "label": "Service",
+      "type": "text",
+      "default": "Tracked 48 · 1.2 kg",
+      "placeholder": "Tracked 48 · 1.2 kg",
+      "maxLength": 26
+    },
+    {
+      "id": "tracking",
+      "label": "Tracking no.",
+      "type": "text",
+      "default": "",
+      "placeholder": "9400111899223857604315",
+      "help": "Printed as a barcode; digits-only numbers scan best",
+      "maxLength": 24
+    },
+    {
+      "id": "fragile",
+      "label": "Fragile",
+      "type": "boolean",
+      "default": false
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "from_rule",
+      "type": "rect",
+      "zone": "from",
+      "anchor": "bottom",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "from_block",
+      "type": "group",
+      "zone": "from",
+      "padding": [
+        0,
+        0,
+        12,
+        0
+      ],
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch"
+      },
       "children": [
-        { "id": "from_kicker", "type": "text", "h": 20, "text": "FROM", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
-        { "id": "from_text", "type": "text", "grow": 1, "text": "{from}", "size": 24, "weight": 600, "fit": "shrink", "minSize": 15, "wrap": true, "maxLines": 3, "ellipsis": true, "lineHeight": 1.05, "valign": "top" }
+        {
+          "id": "from_kicker",
+          "type": "text",
+          "h": 20,
+          "text": "FROM",
+          "size": 18,
+          "weight": 700,
+          "letterSpacing": 1,
+          "valign": "top"
+        },
+        {
+          "id": "from_text",
+          "type": "text",
+          "grow": 1,
+          "text": "{from}",
+          "size": 24,
+          "weight": 600,
+          "fit": "shrink",
+          "minSize": 15,
+          "wrap": true,
+          "maxLines": 3,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "valign": "top"
+        }
       ]
     },
     {
-      "id": "to_block", "type": "group", "zone": "to",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch" },
+      "id": "to_block",
+      "type": "group",
+      "zone": "to",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch"
+      },
       "children": [
         {
-          "id": "to_head", "type": "group", "h": 32,
-          "stack": { "direction": "row", "gap": 8, "align": "stretch" },
+          "id": "to_head",
+          "type": "group",
+          "h": 32,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "stretch"
+          },
           "children": [
-            { "id": "to_kicker", "type": "text", "grow": 1, "text": "SHIP TO", "size": 18, "weight": 800, "letterSpacing": 1, "valign": "middle" },
-            { "id": "fragile_icon", "type": "icon", "w": 32, "h": 32, "icon": "mdi:glass-fragile", "visibleIf": "fragile" },
-            { "id": "fragile_pill", "type": "text", "w": 120, "h": 32, "text": "FRAGILE", "size": 20, "weight": 800, "letterSpacing": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 12], "visibleIf": "fragile" }
+            {
+              "id": "to_kicker",
+              "type": "text",
+              "grow": 1,
+              "text": "SHIP TO",
+              "size": 18,
+              "weight": 800,
+              "letterSpacing": 1,
+              "valign": "middle"
+            },
+            {
+              "id": "fragile_icon",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "mdi:glass-fragile",
+              "visibleIf": "fragile"
+            },
+            {
+              "id": "fragile_pill",
+              "type": "text",
+              "w": 120,
+              "h": 32,
+              "text": "FRAGILE",
+              "size": 20,
+              "weight": 800,
+              "letterSpacing": 1,
+              "align": "center",
+              "valign": "middle",
+              "invert": true,
+              "radius": "pill",
+              "padding": [
+                0,
+                12
+              ],
+              "visibleIf": "fragile"
+            }
           ]
         },
-        { "id": "to_name", "type": "text", "h": 64, "text": "{to_name}", "size": 56, "weight": 800, "fit": "shrink", "minSize": 28, "wrap": true, "maxLines": 2, "ellipsis": true, "lineHeight": 1.05, "valign": "top" },
-        { "id": "to_address", "type": "text", "grow": 1, "text": "{to_address}", "size": 40, "weight": 600, "fit": "fill", "minSize": 20, "maxSize": 44, "wrap": false, "maxLines": 4, "ellipsis": true, "lineHeight": 1.15, "valign": "top" },
-        { "id": "service", "type": "text", "h": 36, "text": "{service|upper}", "size": 32, "weight": 800, "fit": "shrink", "minSize": 20, "maxLines": 1, "ellipsis": true, "valign": "middle" },
-        { "id": "tracking_rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "tracking" },
-        { "id": "tracking", "type": "barcode", "h": 88, "format": "code128", "data": "{tracking}", "showText": true, "textFont": "jetbrains-mono", "textSize": 24, "visibleIf": "tracking" }
+        {
+          "id": "to_name",
+          "type": "text",
+          "h": 64,
+          "text": "{to_name}",
+          "size": 56,
+          "weight": 800,
+          "fit": "shrink",
+          "minSize": 28,
+          "wrap": true,
+          "maxLines": 2,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "valign": "top"
+        },
+        {
+          "id": "to_address",
+          "type": "text",
+          "grow": 1,
+          "text": "{to_address}",
+          "size": 40,
+          "weight": 600,
+          "fit": "fill",
+          "minSize": 20,
+          "maxSize": 44,
+          "wrap": false,
+          "maxLines": 4,
+          "ellipsis": true,
+          "lineHeight": 1.15,
+          "valign": "top"
+        },
+        {
+          "id": "service",
+          "type": "text",
+          "h": 36,
+          "text": "{service|upper}",
+          "size": 32,
+          "weight": 800,
+          "fit": "shrink",
+          "minSize": 20,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle"
+        },
+        {
+          "id": "tracking_rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          },
+          "visibleIf": "tracking"
+        },
+        {
+          "id": "tracking",
+          "type": "barcode",
+          "h": 88,
+          "format": "code128",
+          "data": "{tracking}",
+          "showText": true,
+          "textFont": "jetbrains-mono",
+          "textSize": 24,
+          "visibleIf": "tracking"
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "to_name": "Jane Doe", "to_address": "123 Example St\nSpringfield\nUnited Kingdom", "from": "Kiln Lane Ceramics\n123 Example St\nSpringfield", "service": "Tracked 48 · 1.2 kg", "tracking": "9400111899223857604315", "fragile": true } },
-    { "name": "Long values", "values": { "to_name": "Harborview Veterinary Clinic", "to_address": "Attn: Dr. Jane Doe\nUnit 14B, Riverside Park\nLower Ashcombe Road\nWestfield-on-Sea", "from": "Northgate Outdoor Supply Co.\nWarehouse 7, Canal Wharf Estate\nSpringfield", "service": "Express next day · 4.8 kg", "tracking": "9205590164917312751089", "fragile": true } },
-    { "name": "Minimal", "values": { "to_name": "John Doe", "to_address": "123 Example St\nSpringfield", "from": "A. Becker\n123 Example St\nSpringfield", "service": "", "tracking": "", "fragile": false } }
+    {
+      "name": "Typical",
+      "values": {
+        "to_name": "Jane Doe",
+        "to_address": "123 Example St\nSpringfield\nUnited Kingdom",
+        "from": "Kiln Lane Ceramics\n123 Example St\nSpringfield",
+        "service": "Tracked 48 · 1.2 kg",
+        "tracking": "9400111899223857604315",
+        "fragile": true
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "to_name": "Harborview Veterinary Clinic",
+        "to_address": "Attn: Dr. Jane Doe\nUnit 14B, Riverside Park\nLower Ashcombe Road\nWestfield-on-Sea",
+        "from": "Northgate Outdoor Supply Co.\nWarehouse 7, Canal Wharf Estate\nSpringfield",
+        "service": "Express next day · 4.8 kg",
+        "tracking": "9205590164917312751089",
+        "fragile": true
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "to_name": "John Doe",
+        "to_address": "123 Example St\nSpringfield",
+        "from": "A. Becker\n123 Example St\nSpringfield",
+        "service": "",
+        "tracking": "",
+        "fragile": false
+      }
+    }
   ]
 }

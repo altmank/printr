@@ -1,5 +1,6 @@
 /**
- * Settings › Template sources: the public PrintR registry plus any registries the user adds (p1l-registry/1).
+ * Settings › Template sources: registries the user adds (p1l-registry/1). There is no built-in one; a new install
+ * starts empty.
  * Each source: enable switch, status + last sync, Sync now, and a menu (move up/down, copy address, remove).
  * Order matters: earlier sources win when two share a template id.
  */
@@ -33,17 +34,24 @@ export function TemplateSources() {
 
   return (
     <Group icon={<Library />} title="Template sources">
-      <Row title="Shared templates" hint="Ready-made labels from online libraries. They update by themselves and stay available offline.">
-        <Button icon={<RefreshCw className={cx(anySyncing && s.spin)} />} disabled={anySyncing || !sources.some((x) => x.enabled)} onClick={() => void syncAll(sources)}>
-          {anySyncing ? 'Syncing…' : 'Sync all'}
-        </Button>
+      <Row
+        title="Shared templates"
+        hint={sources.length ? 'Labels from template registries you’ve added. They update by themselves and stay available offline.' : 'Add a registry URL or GitHub repo to get its templates. They update by themselves and stay available offline.'}
+      >
+        {sources.length > 0 && (
+          <Button icon={<RefreshCw className={cx(anySyncing && s.spin)} />} disabled={anySyncing || !sources.some((x) => x.enabled)} onClick={() => void syncAll(sources)}>
+            {anySyncing ? 'Syncing…' : 'Sync all'}
+          </Button>
+        )}
       </Row>
       {sources.map((src, i) => (
         <SourceRow key={src.id} src={src} st={state[src.id] ?? { status: 'never' }} first={i === 0} last={i === sources.length - 1} now={now} />
       ))}
       <div className={s.subRow}>
         <div className={s.rowText}>
-          <div className={s.rowHint}>Add your team’s or your own registry. Sources higher in the list win when two have the same template.</div>
+          <div className={s.rowHint}>
+            {sources.length ? 'Sources higher in the list win when two have the same template.' : 'No template sources yet. A source is a URL that serves index.json, or a GitHub repo like github.com/you/labels.'}
+          </div>
         </div>
         <Button icon={<Plus />} onClick={() => setAdding(true)}>
           Add source
@@ -62,7 +70,6 @@ function SourceRow({ src, st, first, last, now }: { src: TemplateSource; st: Sou
       <div className={s.rowText}>
         <div className={s.rowTitle}>
           {src.name}
-          {src.builtin && <span className={s.muted}> · built in</span>}
         </div>
         <div className={s.rowHint}>{src.enabled ? <StatusLine st={st} now={now} /> : 'Off: its templates are hidden.'}</div>
       </div>
@@ -86,20 +93,16 @@ function SourceRow({ src, st, first, last, now }: { src: TemplateSource; st: Sou
                 () => toast.error('Couldn’t copy'),
               ),
           },
-          ...(src.builtin
-            ? []
-            : [
-                'separator' as const,
-                {
-                  label: 'Remove source',
-                  icon: <Trash2 />,
-                  danger: true,
-                  onSelect: () => {
-                    removeSource(src.id);
-                    toast(`Removed ${src.name}`);
-                  },
-                },
-              ]),
+          'separator' as const,
+          {
+            label: 'Remove source',
+            icon: <Trash2 />,
+            danger: true,
+            onSelect: () => {
+              removeSource(src.id);
+              toast(`Removed ${src.name}`);
+            },
+          },
         ]}
       />
     </div>

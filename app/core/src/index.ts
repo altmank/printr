@@ -36,7 +36,7 @@ export { bindParamRefs, type ParamRefIssue } from './layout/params.ts';
 
 // ── Render ───────────────────────────────────────────────────────────────────────────────────────────────
 export { render, drawBitmap, type RenderOptions, type RenderResult } from './render/render.ts';
-export { stickRisk, STICK_BAND_ROWS, STICK_EDGE_DOTS, STICK_ROW_FRACTION, type StickBand, type StickRisk } from './render/ink.ts';
+export { stickRisk, stickSpanDots, STICK_BAND_ROWS, STICK_ROW_FRACTION, STICK_SPAN_FRACTION, type StickBand, type StickRisk } from './render/ink.ts';
 export type { TextReport } from './render/text.ts';
 export {
   browserCanvasFactory,

@@ -1,11 +1,9 @@
 /**
  * Template sources: where synced templates come from (p1l-registry/1, docs/registry.md).
- * The list is ordered: earlier sources win on id collisions. The default public registry is always first and
- * can be turned off but not removed. Stored in localStorage separately from Settings (it carries sync state).
+ * The list is ordered: earlier sources win on id collisions. There is no built-in registry: a new install starts
+ * empty and the user adds their own. Stored in localStorage separately from Settings (it carries sync state).
  */
 import { useSyncExternalStore } from 'react';
-
-export const DEFAULT_SOURCE_URL = 'https://raw.githubusercontent.com/altmank/printr-templates/main/';
 
 export interface TemplateSource {
   readonly id: string;
@@ -13,8 +11,6 @@ export interface TemplateSource {
   readonly url: string;
   readonly name: string;
   readonly enabled: boolean;
-  /** The built-in public registry: can be disabled, not removed. */
-  readonly builtin?: boolean;
 }
 
 export type SourceSyncStatus = 'never' | 'syncing' | 'updated' | 'unchanged' | 'offline' | 'error';
@@ -31,9 +27,6 @@ export interface SourceState {
 
 const KEY = 'printr.templateSources';
 
-export const DEFAULT_SOURCES: readonly TemplateSource[] = [
-  { id: 'printr', url: DEFAULT_SOURCE_URL, name: 'PrintR templates', enabled: true, builtin: true },
-];
 
 interface Stored {
   sources: TemplateSource[];
@@ -44,16 +37,15 @@ function load(): Stored {
   try {
     const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);
     const parsed = raw ? (JSON.parse(raw) as Partial<Stored>) : {};
-    const sources = Array.isArray(parsed.sources) && parsed.sources.length ? parsed.sources : [...DEFAULT_SOURCES];
-    // the builtin source is always present (first if it was lost)
-    if (!sources.some((s) => s.builtin)) sources.unshift(DEFAULT_SOURCES[0]!);
+    // Older installs carried a built-in source flagged `builtin`; it stays as an ordinary, removable source.
+    const sources = Array.isArray(parsed.sources) ? parsed.sources.map(({ builtin: _b, ...src }: TemplateSource & { builtin?: boolean }) => src) : [];
     // a sync interrupted by closing the app is not "syncing" any more
     const state = Object.fromEntries(
       Object.entries(parsed.state ?? {}).map(([k, v]) => [k, v.status === 'syncing' ? { ...v, status: 'never' as const } : v]),
     );
     return { sources, state };
   } catch {
-    return { sources: [...DEFAULT_SOURCES], state: {} };
+    return { sources: [], state: {} };
   }
 }
 
@@ -120,14 +112,14 @@ export function sourceNameFromUrl(url: string): string {
 export function addSource(input: string, name?: string): TemplateSource {
   const url = normaliseSourceUrl(input);
   if (current.sources.some((s) => s.url === url)) throw new Error('That source is already in the list.');
-  const src: TemplateSource = { id: `src-${Date.now().toString(36)}`, url, name: name?.trim() || sourceNameFromUrl(url), enabled: true };
+  const src: TemplateSource = { id: `src-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, url, name: name?.trim() || sourceNameFromUrl(url), enabled: true };
   commit({ ...current, sources: [...current.sources, src] });
   return src;
 }
 
 export function removeSource(id: string): void {
   const { [id]: _gone, ...state } = current.state;
-  commit({ sources: current.sources.filter((s) => s.id !== id || s.builtin), state });
+  commit({ sources: current.sources.filter((s) => s.id !== id), state });
 }
 
 export function setSourceEnabled(id: string, enabled: boolean): void {
@@ -147,7 +139,16 @@ export function setSourceState(id: string, patch: Partial<SourceState>): void {
   commit({ ...current, state: { ...current.state, [id]: { ...getSourceState(id), ...patch } } });
 }
 
-/** Tests only. */
-export function __resetSources(): void {
-  commit({ sources: [...DEFAULT_SOURCES], state: {} });
+/** "owner/name" when the source is a GitHub repo (raw.githubusercontent.com), else null. Publishing needs one. */
+export function githubRepoOf(url: string): string | null {
+  const m = /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\//.exec(url);
+  return m ? `${m[1]}/${m[2]}` : null;
+}
+
+/** Tests only: reload from storage (as on app start), or reset to empty. */
+export function __resetSources(fromStorage = false): void {
+  if (fromStorage) {
+    current = load();
+    listeners.forEach((l) => l());
+  } else commit({ sources: [], state: {} });
 }

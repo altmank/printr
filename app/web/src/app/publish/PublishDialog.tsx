@@ -1,6 +1,7 @@
 /**
- * "Publish to library" (desktop app only): shares a label with everyone through the public template repo,
- * using the user's own `gh` login. Shows exactly what will be published (values stripped by core) before sending.
+ * "Publish to library" (desktop app only): sends a label to one of the user's own template registries (a GitHub repo
+ * they added in Settings › Template sources), using their own `gh` login. There is no default repo: with no GitHub
+ * source the dialog explains how to add one and publishes nothing. Shows exactly what will be published (values stripped by core) before sending.
  *
  * Open it from anywhere with `openPublish(template)`; `<PublishHost />` is mounted once in App.
  */
@@ -12,6 +13,8 @@ import type { PublishResult, PublishStatus, TemplatePublisher } from '@/platform
 import { Badge, Button, Dialog, Field, LabelThumb, Segmented, Select, TextArea, TextField, toast } from '@/ui';
 import { catalog } from '@/library/catalog';
 import { useRegistryLibrary } from '@/app/registry/service';
+import { githubRepoOf, useTemplateSources } from '@/app/registry/sources';
+import { routes } from '@/app/routes';
 import { useThumbnail, labelDims } from '@/render';
 import { buildDraft, buildRequest, describePublishError, initialForm, issueWhere, slugify, type PublishForm } from './publish';
 import s from './Publish.module.css';
@@ -60,44 +63,87 @@ const WRITE = new Set(['ADMIN', 'MAINTAIN', 'WRITE']);
 type Phase = { kind: 'checking' } | { kind: 'setup'; status: PublishStatus | null; error?: string } | { kind: 'form'; status: PublishStatus } | { kind: 'sending'; status: PublishStatus } | { kind: 'done'; result: PublishResult; status: PublishStatus };
 
 export function PublishDialog({ template, onClose, publisher = getPlatform().publisher }: { template: Template; onClose: () => void; publisher?: TemplatePublisher | undefined }) {
+  const { sources } = useTemplateSources();
+  const repos = useMemo(() => [...new Set(sources.map((x) => githubRepoOf(x.url)).filter((r): r is string => !!r))], [sources]);
+  const [repo, setRepo] = useState<string | null>(repos[0] ?? null);
   const [phase, setPhase] = useState<Phase>({ kind: 'checking' });
 
-  const check = () => {
+  const check = (target = repo) => {
     if (!publisher) return setPhase({ kind: 'setup', status: null, error: 'Publishing needs the PrintR desktop app.' });
+    if (!target) return;
     setPhase({ kind: 'checking' });
-    publisher.status().then(
+    publisher.status(target).then(
       (st) => setPhase(st.git && st.gh && st.login ? { kind: 'form', status: st } : { kind: 'setup', status: st }),
       (e) => setPhase({ kind: 'setup', status: null, error: describePublishError(e) }),
     );
   };
-  useEffect(check, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => check(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const title = phase.kind === 'done' ? (phase.result.unchanged ? 'Already up to date' : 'Shared') : 'Publish to library';
+  const title = phase.kind === 'done' ? (phase.result.unchanged ? 'Already up to date' : 'Sent') : 'Publish to registry';
+  const pickRepo = (r: string) => {
+    setRepo(r);
+    check(r);
+  };
   return (
-    <Dialog open onOpenChange={(o) => !o && phase.kind !== 'sending' && onClose()} title={title} width={720} description={phase.kind === 'done' ? undefined : 'Share this label with everyone who uses PrintR.'}>
-      {phase.kind === 'checking' && <p className={s.muted}>Checking your GitHub sign-in…</p>}
-      {phase.kind === 'setup' && <Setup status={phase.status} error={phase.error} onRetry={check} onClose={onClose} />}
-      {(phase.kind === 'form' || phase.kind === 'sending') && (
-        <PublishFormView
-          template={template}
-          status={phase.status}
-          sending={phase.kind === 'sending'}
-          onCancel={onClose}
-          onSend={async (req) => {
-            if (!publisher) return;
-            setPhase({ kind: 'sending', status: phase.status });
-            try {
-              const result = await publisher.publish(req);
-              setPhase({ kind: 'done', result, status: phase.status });
-            } catch (e) {
-              toast.error(describePublishError(e));
-              setPhase({ kind: 'form', status: phase.status });
-            }
-          }}
-        />
+    <Dialog open onOpenChange={(o) => !o && phase.kind !== 'sending' && onClose()} title={title} width={720} description={phase.kind === 'done' || !repo ? undefined : 'Add this label to one of your template registries.'}>
+      {!repo ? (
+        <NoRegistry onClose={onClose} />
+      ) : (
+        <>
+          {repos.length > 1 && phase.kind !== 'done' && (
+            <Field label="Registry">
+              {(id) => <Select id={id} value={repo} disabled={phase.kind === 'sending'} onChange={(e) => pickRepo(e.target.value)} options={repos.map((r) => ({ value: r, label: r }))} />}
+            </Field>
+          )}
+          {phase.kind === 'checking' && <p className={s.muted}>Checking your GitHub sign-in…</p>}
+          {phase.kind === 'setup' && <Setup status={phase.status} error={phase.error} onRetry={() => check()} onClose={onClose} />}
+          {(phase.kind === 'form' || phase.kind === 'sending') && (
+            <PublishFormView
+              template={template}
+              status={phase.status}
+              sending={phase.kind === 'sending'}
+              onCancel={onClose}
+              onSend={async (req) => {
+                if (!publisher) return;
+                setPhase({ kind: 'sending', status: phase.status });
+                try {
+                  const result = await publisher.publish({ ...req, repo });
+                  setPhase({ kind: 'done', result, status: phase.status });
+                } catch (e) {
+                  toast.error(describePublishError(e));
+                  setPhase({ kind: 'form', status: phase.status });
+                }
+              }}
+            />
+          )}
+          {phase.kind === 'done' && <Done result={phase.result} repo={repo} onClose={onClose} />}
+        </>
       )}
-      {phase.kind === 'done' && <Done result={phase.result} onClose={onClose} />}
     </Dialog>
+  );
+}
+
+/** No GitHub registry added yet: say where publishing goes and how to add one. Sends nothing. */
+function NoRegistry({ onClose }: { onClose: () => void }) {
+  return (
+    <div className={s.stack}>
+      <p>Labels are published to a template registry of your own: a GitHub repo you’ve added as a template source.</p>
+      <p className={s.muted}>Add one in Settings › Template sources (for example github.com/you/labels), then publish again.</p>
+      <div className={s.footer}>
+        <Button variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          variant="primary"
+          onClick={() => {
+            onClose();
+            location.hash = routes.settings;
+          }}
+        >
+          Open Settings
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -169,7 +215,7 @@ function PublishFormView({ template, status, sending, onCancel, onSend }: { temp
     <div className={s.layout}>
       <div className={s.previewCol} ref={thumb.ref}>
         <LabelThumb widthDots={dims.width} heightDots={dims.height} src={thumb.label?.canvas ?? null} alt={`Preview of ${form.name}`} />
-        <p className={s.caption}>Shown with example text. Everyone gets the design with empty fields{stripped ? '; your filled-in values are removed' : ''}.</p>
+        <p className={s.caption}>Shown with example text. The registry gets the design with empty fields{stripped ? '; your filled-in values are removed' : ''}.</p>
       </div>
       <div className={s.stack}>
         <Field label="Name">{(id) => <TextField id={id} value={form.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} />}</Field>
@@ -230,7 +276,7 @@ function PublishFormView({ template, status, sending, onCancel, onSend }: { temp
             ]}
           />
         )}
-        <p className={s.muted}>{mode === 'pr' ? `Opens a pull request on ${status.repo}${canPush ? '' : ' from your fork'}. It appears for everyone once it's merged.` : `Commits straight to ${status.repo}. Everyone gets it on their next sync.`}</p>
+        <p className={s.muted}>{mode === 'pr' ? `Opens a pull request on ${status.repo}${canPush ? '' : ' from your fork'}. It syncs once it's merged.` : `Commits straight to ${status.repo}. It arrives on the next sync.`}</p>
 
         <div className={s.footer}>
           <Button variant="ghost" onClick={onCancel} disabled={sending}>
@@ -246,13 +292,13 @@ function PublishFormView({ template, status, sending, onCancel, onSend }: { temp
 }
 
 
-function Done({ result, onClose }: { result: PublishResult; onClose: () => void }) {
+function Done({ result, repo, onClose }: { result: PublishResult; repo: string; onClose: () => void }) {
   const open = () => result.url && getPlatform().app.openExternal(result.url);
   return (
     <div className={s.stack}>
       <p className={s.success}>
         <CheckCircle2 size={20} aria-hidden />
-        {result.unchanged ? 'The library already has exactly this label. Nothing was sent.' : result.mode === 'pr' ? 'Pull request opened. Everyone gets the label once it’s merged.' : 'Published. Everyone gets it on their next library sync.'}
+        {result.unchanged ? `${repo} already has exactly this label. Nothing was sent.` : result.mode === 'pr' ? `Pull request opened on ${repo}. The label syncs once it’s merged.` : `Published to ${repo}. It arrives on the next sync.`}
       </p>
       {!result.unchanged && <p className={s.muted}>Commit {result.commit.slice(0, 7)} on {result.branch}</p>}
       <div className={s.footer}>

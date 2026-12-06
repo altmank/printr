@@ -1,5 +1,5 @@
 export {
-  REGISTRY_SCHEMA, DEFAULT_REGISTRY_URL, REGISTRY_LIMITS, KIND_DIRS, PREVIEW_DIR, RegistryIndex, RegistryEntry, RegistryFileRef, RegistryKind,
+  REGISTRY_SCHEMA, REGISTRY_LIMITS, KIND_DIRS, PREVIEW_DIR, RegistryIndex, RegistryEntry, RegistryFileRef, RegistryKind,
   RegistryPath, sha256Hex, documentPath, documentId, type RegistryCategory,
 } from './format.ts';
 export { memoryCache, type RegistryCache } from './cache.ts';

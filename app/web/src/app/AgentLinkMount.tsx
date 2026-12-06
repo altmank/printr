@@ -4,6 +4,7 @@
  * the print-confirm sheet and the "Agent connected" pill.
  */
 import { Bot, Printer as PrinterIcon } from 'lucide-react';
+import { getSources } from '@/app/registry/sources';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { stickRisk, type Bitmap1, type FieldValue, type Template } from '@p1l/core';
 import { disconnectAgent, startAgentLink, useAgentLinkState, type AgentHost } from '@/agent';
@@ -116,6 +117,7 @@ function createAppAgentHost(): AgentHost {
       },
       onChange: (cb) => printerStore.subscribe(cb),
     },
+    registries: () => getSources().map((x) => ({ id: x.id, url: x.url, name: x.name, enabled: x.enabled })),
     render: renderCopies,
     confirmPrint,
     notifyOverwrite: (name, restore) =>

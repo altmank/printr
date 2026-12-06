@@ -7,7 +7,6 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 use tauri::{AppHandle, Manager};
 
-const DEFAULT_REPO: &str = "altmank/printr-templates";
 const DEFAULT_BRANCH: &str = "main";
 
 fn err(code: &str, detail: impl std::fmt::Display) -> String {
@@ -132,7 +131,7 @@ pub struct PublishRequest {
     /// PR body.
     #[serde(default)]
     body: Option<String>,
-    /// "owner/name"; default altmank/printr-templates.
+    /// Required: "owner/name" or a git URL (https://, ssh://, git@). There is no default repo.
     #[serde(default)]
     repo: Option<String>,
 }
@@ -182,9 +181,28 @@ fn run(cmd: &str, args: &[&str], cwd: Option<&Path>) -> Result<String, String> {
     }
 }
 
+/// The caller names the repo; there is no default (each user picks their own registry).
+fn require_repo(repo: Option<String>) -> Result<String, String> {
+    let repo = repo.map(|r| r.trim().to_string()).unwrap_or_default();
+    if repo.is_empty() {
+        return Err(err("no-repo", "no template repo given: pass \"owner/name\" or a git URL"));
+    }
+    let is_url = ["https://", "http://", "ssh://", "git@"].iter().any(|p| repo.starts_with(p));
+    let part_ok = |p: &str| !p.is_empty() && p != "." && p != ".." && p.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+    let slug_ok = matches!(repo.split('/').collect::<Vec<_>>().as_slice(), [o, n] if part_ok(o) && part_ok(n));
+    if is_url || slug_ok { Ok(repo) } else { Err(err("invalid-repo", format!("{repo}: expected \"owner/name\" or a git URL"))) }
+}
+
+/// One clone per repo: <app data>/templates/<repo with unsafe bytes as '_'>, e.g. templates/alice_labels.
+fn clone_name(repo: &str) -> String {
+    let r = repo.trim_end_matches('/').trim_end_matches(".git");
+    let r = r.split_once("://").map_or(r, |(_, rest)| rest).trim_start_matches("git@");
+    let r = r.strip_prefix("github.com/").or_else(|| r.strip_prefix("github.com:")).unwrap_or(r);
+    r.bytes().map(|b| if b.is_ascii_alphanumeric() || b"._-".contains(&b) { b as char } else { '_' }).collect()
+}
+
 fn clone_dir(app: &AppHandle, repo: &str) -> Result<PathBuf, String> {
-    let name = repo.rsplit('/').next().unwrap_or("templates");
-    Ok(app.path().app_data_dir().map_err(|e| err("io", e))?.join(name))
+    Ok(app.path().app_data_dir().map_err(|e| err("io", e))?.join("templates").join(clone_name(repo)))
 }
 
 /// Remote to clone from: PRINTR_TEMPLATES_REMOTE (tests, any git URL or path) or GitHub via gh.
@@ -210,8 +228,8 @@ fn safe_rel(path: &str) -> Result<PathBuf, String> {
 }
 
 #[tauri::command]
-pub fn publish_status(app: AppHandle, repo: Option<String>) -> PublishStatus {
-    let repo = repo.unwrap_or_else(|| DEFAULT_REPO.into());
+pub fn publish_status(app: AppHandle, repo: Option<String>) -> Result<PublishStatus, String> {
+    let repo = require_repo(repo)?;
     let git = run("git", &["--version"], None).is_ok();
     let gh = run("gh", &["--version"], None).is_ok();
     let login = if gh { run("gh", &["api", "user", "--jq", ".login"], None).ok() } else { None };
@@ -223,7 +241,7 @@ pub fn publish_status(app: AppHandle, repo: Option<String>) -> PublishStatus {
         None
     };
     let clone_dir = clone_dir(&app, &repo).map(|p| p.to_string_lossy().to_string()).unwrap_or_default();
-    PublishStatus { git, gh, login, repo, permission, clone_dir }
+    Ok(PublishStatus { git, gh, login, repo, permission, clone_dir })
 }
 
 /// Blocking git/gh work runs on a worker thread so the UI stays responsive.
@@ -238,7 +256,7 @@ fn publish_blocking(app: &AppHandle, req: PublishRequest) -> Result<PublishResul
     if req.files.is_empty() {
         return Err(err("invalid", "no files"));
     }
-    let repo = req.repo.clone().unwrap_or_else(|| DEFAULT_REPO.into());
+    let repo = require_repo(req.repo.clone())?;
     let mode = req.mode.clone().unwrap_or_else(|| "pr".into());
     if mode != "pr" && mode != "push" {
         return Err(err("invalid", format!("mode {mode}")));
@@ -303,6 +321,28 @@ fn publish_blocking(app: &AppHandle, req: PublishRequest) -> Result<PublishResul
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn repo_is_required_and_checked() {
+        use super::require_repo;
+        assert!(require_repo(None).unwrap_err().starts_with("no-repo:"));
+        assert!(require_repo(Some("  ".into())).unwrap_err().starts_with("no-repo:"));
+        assert!(require_repo(Some("alice".into())).unwrap_err().starts_with("invalid-repo:"));
+        assert!(require_repo(Some("a/b/c".into())).unwrap_err().starts_with("invalid-repo:"));
+        assert!(require_repo(Some("../x".into())).unwrap_err().starts_with("invalid-repo:"));
+        assert_eq!(require_repo(Some(" alice/my-labels ".into())).unwrap(), "alice/my-labels");
+        assert!(require_repo(Some("https://github.com/alice/labels.git".into())).is_ok());
+        assert!(require_repo(Some("git@github.com:alice/labels.git".into())).is_ok());
+    }
+
+    #[test]
+    fn clone_names_are_per_repo() {
+        use super::clone_name;
+        assert_eq!(clone_name("alice/labels"), "alice_labels");
+        assert_eq!(clone_name("https://github.com/alice/labels.git"), "alice_labels");
+        assert_eq!(clone_name("git@github.com:alice/labels.git"), "alice_labels");
+        assert_ne!(clone_name("alice/labels"), clone_name("bob/labels"));
+    }
+
     use super::*;
     #[test]
     fn key_roundtrip() {

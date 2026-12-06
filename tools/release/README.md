@@ -12,6 +12,11 @@ pwsh tools/release/release.ps1 -Version 0.1.0     # -SkipWindows / -SkipAndroid 
      shortcuts; WebView2 is fetched if missing.
    - `PrintR-<ver>-android.apk`: release build, signed and checked with `apksigner verify`.
    - `SHA256SUMS` and `NOTES.md` (edit the notes before publishing).
+   - `PrintR-<ver>-windows-x64-setup.exe.sig` and `latest.json`: the self-update manifest both apps read from
+     `releases/latest/download/latest.json` (it only resolves once the release is published, not as a draft).
+   - Then `tools/release/verify-release.mjs <dir> <ver>` checks the .sig against the pubkey in `tauri.conf.json`
+     (minisign: key id, file, trusted comment, rejects a modified exe), and latest.json against the files. CI runs it
+     before uploading; a failure stops the release.
 4. Prints the `gh release create v<ver> --repo altmank/printr --target main …` command. **It publishes nothing.**
 
 CI builds the same artifacts: `.github/workflows/release.yml` runs on a `v*` tag push or by hand, and uses `tools/release/set-version.mjs`.

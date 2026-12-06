@@ -141,8 +141,11 @@ export interface PublishRequest {
   /** 'pr' (default): a branch and a pull request (via the user's fork if they can't push). 'push': straight to main. */
   mode?: 'pr' | 'push';
   body?: string;
-  /** "owner/name"; default altmank/printr-templates. */
-  repo?: string;
+  /**
+   * The user's registry: "owner/name" or a git URL. There is no default repo; the desktop app rejects a malformed one
+   * with "invalid-repo: …" (and a missing one with "no-repo: …").
+   */
+  repo: string;
 }
 export interface PublishResult {
   mode: 'pr' | 'push';
@@ -165,13 +168,14 @@ export interface PublishStatus {
 }
 /** Publishing templates to the shared GitHub repo with the user's `gh` login. Only the desktop app has one. */
 export interface TemplatePublisher {
-  status(repo?: string): Promise<PublishStatus>;
+  /** repo: the user's registry ("owner/name" or a git URL). */
+  status(repo: string): Promise<PublishStatus>;
   publish(req: PublishRequest): Promise<PublishResult>;
 }
 
 export function tauriPublisher(api: Pick<TauriApi, 'invoke'>): TemplatePublisher {
   return {
-    status: async (repo) => (await api.invoke('publish_status', { repo: repo ?? null })) as PublishStatus,
+    status: async (repo) => (await api.invoke('publish_status', { repo })) as PublishStatus,
     publish: async (req) => (await api.invoke('publish_template', { req })) as PublishResult,
   };
 }

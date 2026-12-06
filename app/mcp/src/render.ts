@@ -72,16 +72,7 @@ export async function renderPreview(template: Template, values: FieldValues, ctx
   }
   const { bitmap } = result;
   const { png, width, height } = bitmapToPng(bitmap, { scale, border: 4 });
-  return { png, width, height, dots: { width: bitmap.width, height: bitmap.height }, notes: [...layoutNotes(result.layout), ...textNotes(result.text), ...stickNotes(result.stickRisk)] };
-}
-
-/**
- * Full-width black bands (core `stickRisk`): on vinyl stock the label can stick where such a band ends. Advice only;
- * printing is never refused for it.
- */
-function stickNotes(risk: { readonly bands: readonly { readonly y0: number; readonly y1: number }[] } | undefined): string[] {
-  return (risk?.bands ?? []).map(({ y0, y1 }) =>
-    `Full-width black band at rows ${y0}–${y1 - 1}: on vinyl labels this may stick where it ends. Insetting it ≥2 mm (16 dots) from both edges avoids it.`);
+  return { png, width, height, dots: { width: bitmap.width, height: bitmap.height }, notes: [...layoutNotes(result.layout), ...textNotes(result.text)] };
 }
 
 /** Text that didn't fit, so the agent can fix the design (shorter text, smaller size, bigger box, maxLines). */

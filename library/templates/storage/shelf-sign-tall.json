@@ -4,50 +4,274 @@
   "id": "storage/shelf-sign-tall",
   "name": "Shelf Sign Tall",
   "description": "Tall shelf sign with a big icon, name and location",
-  "tags": ["storage", "shelf", "sign", "bin", "location", "rack", "aisle", "warehouse"],
+  "tags": [
+    "storage",
+    "shelf",
+    "sign",
+    "bin",
+    "location",
+    "rack",
+    "aisle",
+    "warehouse"
+  ],
   "category": "storage",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "50x80",
+    "margin": 12,
+    "supports": [
+      "40x60"
+    ]
+  },
   "zones": [
-    { "id": "icon", "name": "Icon", "x": 12, "right": 12, "y": 12, "h": 168 },
-    { "id": "main", "name": "Name and location", "x": 12, "right": 12, "y": 196, "bottom": 12, "stack": { "direction": "column", "gap": 16, "align": "stretch" } }
+    {
+      "id": "icon",
+      "name": "Icon",
+      "x": 12,
+      "right": 12,
+      "y": 12,
+      "h": 168
+    },
+    {
+      "id": "main",
+      "name": "Name and location",
+      "x": 12,
+      "right": 12,
+      "y": 196,
+      "bottom": 12,
+      "stack": {
+        "direction": "column",
+        "gap": 16,
+        "align": "stretch"
+      }
+    }
   ],
   "fields": [
-    { "id": "name", "label": "Name", "type": "multiline", "default": "Cables", "placeholder": "Cables", "required": true, "maxLines": 2, "maxLength": 24, "help": "Press Enter to split a long name over two lines" },
-    { "id": "icon", "label": "Icon", "type": "choice", "required": true, "default": "lucide:package", "options": [
-      { "value": "lucide:package", "label": "Box" }, { "value": "lucide:boxes", "label": "Bulk boxes" }, { "value": "lucide:archive", "label": "Bin" },
-      { "value": "lucide:container", "label": "Tote" }, { "value": "lucide:shelving-unit", "label": "Shelf" }, { "value": "lucide:cable", "label": "Cables" },
-      { "value": "lucide:wrench", "label": "Tools" }, { "value": "lucide:paintbrush", "label": "Paint" }, { "value": "lucide:lightbulb", "label": "Bulbs" },
-      { "value": "lucide:book-open", "label": "Books" }, { "value": "lucide:shirt", "label": "Clothes" }, { "value": "lucide:toy-brick", "label": "Toys" },
-      { "value": "lucide:cooking-pot", "label": "Kitchen" }
-    ] },
-    { "id": "location", "label": "Location", "type": "text", "default": "B-04", "placeholder": "B-04", "maxLength": 12 },
-    { "id": "url", "label": "QR link", "type": "text", "default": "", "placeholder": "inv.example.net/B-04", "help": "Short links scan best", "maxLength": 50 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "icon", "type": "icon", "zone": "icon", "w": 152, "h": 152, "icon": "{icon}", "strokeWidth": 1.5 },
-    { "id": "name", "type": "text", "zone": "main", "grow": 1, "text": "{name|upper}", "font": "archivo-black", "size": 200, "fit": "fill", "minSize": 48, "maxSize": 200, "maxLines": 2, "wrap": true, "lineHeight": 1.0, "letterSpacing": -2, "align": "center", "valign": "middle" },
-    { "id": "foot_rule", "type": "rect", "zone": "main", "h": 3, "fill": "black", "visibleIf": "location|url" },
     {
-      "id": "foot", "type": "group", "zone": "main",
-      "stack": { "direction": "row", "gap": 16, "align": "center" },
+      "id": "name",
+      "label": "Name",
+      "type": "multiline",
+      "default": "Cables",
+      "placeholder": "Cables",
+      "required": true,
+      "maxLines": 2,
+      "maxLength": 24,
+      "help": "Press Enter to split a long name over two lines"
+    },
+    {
+      "id": "icon",
+      "label": "Icon",
+      "type": "choice",
+      "required": true,
+      "default": "lucide:package",
+      "options": [
+        {
+          "value": "lucide:package",
+          "label": "Box"
+        },
+        {
+          "value": "lucide:boxes",
+          "label": "Bulk boxes"
+        },
+        {
+          "value": "lucide:archive",
+          "label": "Bin"
+        },
+        {
+          "value": "lucide:container",
+          "label": "Tote"
+        },
+        {
+          "value": "lucide:shelving-unit",
+          "label": "Shelf"
+        },
+        {
+          "value": "lucide:cable",
+          "label": "Cables"
+        },
+        {
+          "value": "lucide:wrench",
+          "label": "Tools"
+        },
+        {
+          "value": "lucide:paintbrush",
+          "label": "Paint"
+        },
+        {
+          "value": "lucide:lightbulb",
+          "label": "Bulbs"
+        },
+        {
+          "value": "lucide:book-open",
+          "label": "Books"
+        },
+        {
+          "value": "lucide:shirt",
+          "label": "Clothes"
+        },
+        {
+          "value": "lucide:toy-brick",
+          "label": "Toys"
+        },
+        {
+          "value": "lucide:cooking-pot",
+          "label": "Kitchen"
+        }
+      ]
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "type": "text",
+      "default": "B-04",
+      "placeholder": "B-04",
+      "maxLength": 12
+    },
+    {
+      "id": "url",
+      "label": "QR link",
+      "type": "text",
+      "default": "",
+      "placeholder": "inv.example.net/B-04",
+      "help": "Short links scan best",
+      "maxLength": 50
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "icon",
+      "type": "icon",
+      "zone": "icon",
+      "w": 152,
+      "h": 152,
+      "icon": "{icon}",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "zone": "main",
+      "grow": 1,
+      "text": "{name|upper}",
+      "font": "archivo-black",
+      "size": 200,
+      "fit": "fill",
+      "minSize": 48,
+      "maxSize": 200,
+      "maxLines": 2,
+      "wrap": true,
+      "lineHeight": 1,
+      "letterSpacing": -2,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "id": "foot_rule",
+      "type": "rect",
+      "zone": "main",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      },
+      "visibleIf": "location|url"
+    },
+    {
+      "id": "foot",
+      "type": "group",
+      "zone": "main",
+      "stack": {
+        "direction": "row",
+        "gap": 16,
+        "align": "center"
+      },
       "children": [
         {
-          "id": "location_block", "type": "group", "grow": 1, "visibleIf": "location",
-          "stack": { "direction": "column", "gap": 4, "align": "stretch" },
+          "id": "location_block",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "location",
+          "stack": {
+            "direction": "column",
+            "gap": 4,
+            "align": "stretch"
+          },
           "children": [
-            { "id": "location_kicker", "type": "text", "h": 20, "text": "LOCATION", "size": 18, "weight": 700, "letterSpacing": 1, "valign": "top" },
-            { "id": "location", "type": "text", "h": 64, "text": "{location|upper}", "font": "jetbrains-mono", "size": 56, "weight": 800, "fit": "shrink", "minSize": 28, "maxLines": 1, "ellipsis": true, "valign": "middle" }
+            {
+              "id": "location_kicker",
+              "type": "text",
+              "h": 20,
+              "text": "LOCATION",
+              "size": 18,
+              "weight": 700,
+              "letterSpacing": 1,
+              "valign": "top"
+            },
+            {
+              "id": "location",
+              "type": "text",
+              "h": 64,
+              "text": "{location|upper}",
+              "font": "jetbrains-mono",
+              "size": 56,
+              "weight": 800,
+              "fit": "shrink",
+              "minSize": 28,
+              "maxLines": 1,
+              "ellipsis": true,
+              "valign": "middle"
+            }
           ]
         },
-        { "id": "qr", "type": "qr", "w": 116, "h": 116, "data": "{url}", "ecc": "M", "quietZone": 2, "visibleIf": "url" }
+        {
+          "id": "qr",
+          "type": "qr",
+          "w": 116,
+          "h": 116,
+          "data": "{url}",
+          "ecc": "M",
+          "quietZone": 2,
+          "visibleIf": "url"
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "name": "Cables", "icon": "lucide:cable", "location": "B-04", "url": "" } },
-    { "name": "Long values", "values": { "name": "Paint\nsupplies", "icon": "lucide:paintbrush", "location": "AISLE3-R2", "url": "inv.example.net/s/aisle3-r2" } },
-    { "name": "Minimal", "values": { "name": "Tape", "icon": "lucide:package", "location": "", "url": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "name": "Cables",
+        "icon": "lucide:cable",
+        "location": "B-04",
+        "url": ""
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "name": "Paint\nsupplies",
+        "icon": "lucide:paintbrush",
+        "location": "AISLE3-R2",
+        "url": "inv.example.net/s/aisle3-r2"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "name": "Tape",
+        "icon": "lucide:package",
+        "location": "",
+        "url": ""
+      }
+    }
   ]
 }

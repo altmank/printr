@@ -4,35 +4,240 @@
   "id": "basics/icon-label",
   "name": "Icon Label",
   "description": "A big icon beside a word, for bins, drawers and doors",
-  "tags": ["basic", "icon", "bin", "door", "drawer", "symbol", "pictogram", "cupboard"],
+  "tags": [
+    "basic",
+    "icon",
+    "bin",
+    "door",
+    "drawer",
+    "symbol",
+    "pictogram",
+    "cupboard"
+  ],
   "category": "basics",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/icon-left",
   "zones": [
-    { "id": "text", "x": 120 }
+    {
+      "id": "text",
+      "x": 120
+    }
   ],
   "fields": [
-    { "id": "title", "label": "Title", "type": "text", "default": "Batteries", "placeholder": "Batteries", "required": true, "maxLength": 24 },
-    { "id": "icon", "label": "Icon", "type": "choice", "default": "lucide:battery-full", "required": true, "allowCustom": true, "help": "Or any icon id, e.g. lucide:wrench",
-      "options": [{ "value": "lucide:battery-full", "label": "Battery" }, { "value": "lucide:box", "label": "Box" }, { "value": "lucide:package", "label": "Package" }, { "value": "lucide:archive", "label": "Archive" }, { "value": "lucide:cable", "label": "Cable" }, { "value": "lucide:plug", "label": "Plug" }, { "value": "lucide:lightbulb", "label": "Lightbulb" }, { "value": "lucide:wrench", "label": "Wrench" }, { "value": "lucide:screwdriver", "label": "Screwdriver" }, { "value": "lucide:hammer", "label": "Hammer" }, { "value": "lucide:paintbrush", "label": "Paintbrush" }, { "value": "lucide:book-open", "label": "Book" }, { "value": "lucide:shirt", "label": "Shirt" }, { "value": "lucide:toy-brick", "label": "Toy brick" }, { "value": "lucide:coffee", "label": "Coffee" }, { "value": "lucide:snowflake", "label": "Snowflake" }, { "value": "lucide:sprout", "label": "Sprout" }, { "value": "lucide:house", "label": "House" }, { "value": "lucide:star", "label": "Star" }, { "value": "lucide:heart", "label": "Heart" }, { "value": "lucide:tag", "label": "Tag" }, { "value": "lucide:info", "label": "Info" }] },
-    { "id": "subtitle", "label": "Subtitle", "type": "text", "default": "AA, AAA and 9 V", "placeholder": "AA, AAA and 9 V", "maxLength": 40 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "icon", "type": "icon", "zone": "icon", "anchor": "center", "w": 96, "h": 96, "icon": "{icon}", "strokeWidth": 1.5 },
     {
-      "id": "stack", "type": "group", "zone": "text",
-      "stack": { "direction": "column", "gap": 12, "align": "stretch", "justify": "center" },
+      "id": "title",
+      "label": "Title",
+      "type": "text",
+      "default": "Batteries",
+      "placeholder": "Batteries",
+      "required": true,
+      "maxLength": 24
+    },
+    {
+      "id": "icon",
+      "label": "Icon",
+      "type": "choice",
+      "default": "lucide:battery-full",
+      "required": true,
+      "allowCustom": true,
+      "help": "Or any icon id, e.g. lucide:wrench",
+      "options": [
+        {
+          "value": "lucide:battery-full",
+          "label": "Battery"
+        },
+        {
+          "value": "lucide:box",
+          "label": "Box"
+        },
+        {
+          "value": "lucide:package",
+          "label": "Package"
+        },
+        {
+          "value": "lucide:archive",
+          "label": "Archive"
+        },
+        {
+          "value": "lucide:cable",
+          "label": "Cable"
+        },
+        {
+          "value": "lucide:plug",
+          "label": "Plug"
+        },
+        {
+          "value": "lucide:lightbulb",
+          "label": "Lightbulb"
+        },
+        {
+          "value": "lucide:wrench",
+          "label": "Wrench"
+        },
+        {
+          "value": "lucide:screwdriver",
+          "label": "Screwdriver"
+        },
+        {
+          "value": "lucide:hammer",
+          "label": "Hammer"
+        },
+        {
+          "value": "lucide:paintbrush",
+          "label": "Paintbrush"
+        },
+        {
+          "value": "lucide:book-open",
+          "label": "Book"
+        },
+        {
+          "value": "lucide:shirt",
+          "label": "Shirt"
+        },
+        {
+          "value": "lucide:toy-brick",
+          "label": "Toy brick"
+        },
+        {
+          "value": "lucide:coffee",
+          "label": "Coffee"
+        },
+        {
+          "value": "lucide:snowflake",
+          "label": "Snowflake"
+        },
+        {
+          "value": "lucide:sprout",
+          "label": "Sprout"
+        },
+        {
+          "value": "lucide:house",
+          "label": "House"
+        },
+        {
+          "value": "lucide:star",
+          "label": "Star"
+        },
+        {
+          "value": "lucide:heart",
+          "label": "Heart"
+        },
+        {
+          "value": "lucide:tag",
+          "label": "Tag"
+        },
+        {
+          "value": "lucide:info",
+          "label": "Info"
+        }
+      ]
+    },
+    {
+      "id": "subtitle",
+      "label": "Subtitle",
+      "type": "text",
+      "default": "AA, AAA and 9 V",
+      "placeholder": "AA, AAA and 9 V",
+      "maxLength": 40
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "icon",
+      "type": "icon",
+      "zone": "icon",
+      "anchor": "center",
+      "w": 96,
+      "h": 96,
+      "icon": "{icon}",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "stack",
+      "type": "group",
+      "zone": "text",
+      "stack": {
+        "direction": "column",
+        "gap": 12,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "title", "type": "text", "h": 112, "text": "{title}", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
-        { "id": "subtitle", "type": "text", "text": "{subtitle}", "weight": 600, "size": 28, "fit": "shrink", "minSize": 20, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.15, "align": "left", "valign": "top", "hideIfEmpty": true }
+        {
+          "id": "title",
+          "type": "text",
+          "h": 112,
+          "text": "{title}",
+          "weight": 800,
+          "size": 96,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 96,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "subtitle",
+          "type": "text",
+          "text": "{subtitle}",
+          "weight": 600,
+          "size": 28,
+          "fit": "shrink",
+          "minSize": 20,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.15,
+          "align": "left",
+          "valign": "top",
+          "hideIfEmpty": true
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "title": "Batteries", "icon": "lucide:battery-full", "subtitle": "AA, AAA and 9 V" } },
-    { "name": "Long values", "values": { "title": "Rechargeables", "icon": "lucide:plug", "subtitle": "Charged and tested, oldest at the front" } },
-    { "name": "Minimal", "values": { "title": "Fuses", "icon": "lucide:box", "subtitle": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "title": "Batteries",
+        "icon": "lucide:battery-full",
+        "subtitle": "AA, AAA and 9 V"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "title": "Rechargeables",
+        "icon": "lucide:plug",
+        "subtitle": "Charged and tested, oldest at the front"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "title": "Fuses",
+        "icon": "lucide:box",
+        "subtitle": ""
+      }
+    }
   ]
 }

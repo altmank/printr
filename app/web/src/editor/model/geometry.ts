@@ -63,10 +63,22 @@ export function setDrawnLayout(doc: Template, lay: LayoutResult): void {
   cache.delete(doc);
 }
 
+/**
+ * Geometry from the drawn layout, everything else from the editor's own: the drawn one may come from a render of a
+ * changed copy (the text being edited is escaped so it draws as typed), and its elements must never leak into the
+ * editor as the document's content.
+ */
 function withDrawn(own: LayoutResult, d: LayoutResult | undefined): LayoutResult {
   if (!d) return own;
   const byId = new Map(d.elements.map((e) => [e.id, e]));
-  return { ...own, zones: d.zones, elements: own.elements.map((e) => byId.get(e.id) ?? e) };
+  return {
+    ...own,
+    zones: d.zones,
+    elements: own.elements.map((e) => {
+      const de = byId.get(e.id);
+      return de ? { ...e, box: de.box, rotation: de.rotation } : e;
+    }),
+  };
 }
 
 function indexed(doc: Template): Indexed {

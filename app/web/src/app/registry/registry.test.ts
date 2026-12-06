@@ -3,8 +3,19 @@ import { memoryRegistryCache } from './cache';
 import type { RegistryLibrary } from '@p1l/core';
 import { setRegistryEngine, syncNow, getRegistryLibrary, type RegistryEngine } from './service';
 import {
-  __resetSources, addSource, DEFAULT_SOURCE_URL, getSourceState, getSources, moveSource, normaliseSourceUrl, removeSource, setSourceEnabled,
+  __resetSources, addSource, getSourceState, githubRepoOf, getSources, moveSource, normaliseSourceUrl, removeSource, setSourceEnabled,
 } from './sources';
+
+// node has no localStorage: a minimal in-memory one for the sources store
+const mem = new Map<string, string>();
+globalThis.localStorage ??= {
+  getItem: (k: string) => mem.get(k) ?? null,
+  setItem: (k: string, v: string) => void mem.set(k, v),
+  removeItem: (k: string) => void mem.delete(k),
+  clear: () => mem.clear(),
+  key: (i: number) => [...mem.keys()][i] ?? null,
+  get length() { return mem.size; },
+} as Storage;
 
 beforeEach(() => {
 
@@ -29,21 +40,40 @@ describe('normaliseSourceUrl', () => {
 });
 
 describe('sources', () => {
-  it('starts with the builtin PrintR registry that cannot be removed', () => {
-    expect(getSources().map((s) => s.url)).toEqual([DEFAULT_SOURCE_URL]);
+  it('starts with no sources on a new install', () => {
+    localStorage.removeItem('printr.templateSources');
+    __resetSources(true);
+    expect(getSources()).toEqual([]);
+  });
+  it('keeps an old built-in source as an ordinary removable source', () => {
+    const old = 'https://raw.githubusercontent.com/altmank/printr-templates/main/';
+    localStorage.setItem('printr.templateSources', JSON.stringify({
+      sources: [{ id: 'printr', url: old, name: 'PrintR templates', enabled: true, builtin: true }],
+      state: { printr: { status: 'unchanged', templates: 74, lastSyncedAt: 1 } },
+    }));
+    __resetSources(true);
+    expect(getSources()).toEqual([{ id: 'printr', url: old, name: 'PrintR templates', enabled: true }]);
+    expect(getSourceState('printr').templates).toBe(74);
     removeSource('printr');
-    expect(getSources()).toHaveLength(1);
+    expect(getSources()).toEqual([]);
+    __resetSources(true);
+    expect(getSources()).toEqual([]);
+  });
+  it('knows which sources are GitHub repos', () => {
+    expect(githubRepoOf('https://raw.githubusercontent.com/you/labels/main/')).toBe('you/labels');
+    expect(githubRepoOf('https://example.com/reg/')).toBeNull();
   });
   it('adds, reorders, toggles and removes; rejects duplicates', () => {
     const a = addSource('github.com/team/labels');
     expect(a.name).toBe('team/labels');
     expect(() => addSource('https://github.com/team/labels')).toThrow(/already/);
-    moveSource(a.id, -1);
-    expect(getSources()[0]!.id).toBe(a.id);
+    const b = addSource('example.com/reg');
+    moveSource(b.id, -1);
+    expect(getSources()[0]!.id).toBe(b.id);
     setSourceEnabled(a.id, false);
-    expect(getSources()[0]!.enabled).toBe(false);
+    expect(getSources()[1]!.enabled).toBe(false);
     removeSource(a.id);
-    expect(getSources().map((s) => s.id)).toEqual(['printr']);
+    expect(getSources().map((s) => s.id)).toEqual([b.id]);
   });
 });
 
@@ -62,7 +92,8 @@ describe('syncNow', () => {
   });
   it('marks sources as errored when the engine throws, keeping the last sync time', async () => {
     setRegistryEngine({ load: async () => ({}) as RegistryLibrary, sync: async () => { throw new Error('boom'); } });
-    await syncNow('printr');
-    expect(getSourceState('printr')).toMatchObject({ status: 'error', error: 'boom' });
+    const src = addSource('github.com/you/labels');
+    await syncNow(src.id);
+    expect(getSourceState(src.id)).toMatchObject({ status: 'error', error: 'boom' });
   });
 });

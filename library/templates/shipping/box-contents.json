@@ -4,37 +4,182 @@
   "id": "shipping/box-contents",
   "name": "Box Contents",
   "description": "Box number in big type over a short contents list",
-  "tags": ["shipping", "box", "contents", "moving", "storage", "carton", "packing"],
+  "tags": [
+    "shipping",
+    "box",
+    "contents",
+    "moving",
+    "storage",
+    "carton",
+    "packing"
+  ],
   "category": "shipping",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body",
   "zones": [
-    { "id": "header", "h": 60 },
-    { "id": "rule", "x": 12, "y": 76, "w": 360, "h": 4 },
-    { "id": "body", "y": 88, "h": 140 }
+    {
+      "id": "header",
+      "h": 60
+    },
+    {
+      "id": "rule",
+      "x": 12,
+      "y": 76,
+      "w": 360,
+      "h": 4
+    },
+    {
+      "id": "body",
+      "y": 88,
+      "h": 140
+    }
   ],
   "fields": [
-    { "id": "box_id", "label": "Box ID", "type": "text", "default": "BOX 07", "placeholder": "BOX 07", "required": true, "maxLength": 12 },
-    { "id": "contents", "label": "Contents", "type": "multiline", "default": "Wine glasses (6)\nCake stand\nTablecloths and napkins", "placeholder": "Wine glasses (6)", "required": true, "maxLength": 140, "maxLines": 5, "help": "One item per line" },
-    { "id": "owner", "label": "Owner", "type": "text", "default": "", "placeholder": "Priya", "maxLength": 20 }
+    {
+      "id": "box_id",
+      "label": "Box ID",
+      "type": "text",
+      "default": "BOX 07",
+      "placeholder": "BOX 07",
+      "required": true,
+      "maxLength": 12
+    },
+    {
+      "id": "contents",
+      "label": "Contents",
+      "type": "multiline",
+      "default": "Wine glasses (6)\nCake stand\nTablecloths and napkins",
+      "placeholder": "Wine glasses (6)",
+      "required": true,
+      "maxLength": 140,
+      "maxLines": 5,
+      "help": "One item per line"
+    },
+    {
+      "id": "owner",
+      "label": "Owner",
+      "type": "text",
+      "default": "",
+      "placeholder": "Priya",
+      "maxLength": 20
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "head", "type": "group", "zone": "header",
-      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "space-between" },
+      "id": "head",
+      "type": "group",
+      "zone": "header",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center",
+        "justify": "space-between"
+      },
       "children": [
-        { "id": "box_id", "type": "text", "h": 60, "grow": 1, "text": "{box_id|upper}", "font": "jetbrains-mono", "weight": 800, "size": 56, "fit": "shrink", "minSize": 32, "maxLines": 1, "ellipsis": true, "valign": "middle" },
-        { "id": "owner", "type": "text", "w": 136, "h": 48, "text": "{owner|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "wrap": true, "maxLines": 2, "lineHeight": 1.15, "align": "right", "valign": "middle", "hideIfEmpty": true }
+        {
+          "id": "box_id",
+          "type": "text",
+          "h": 60,
+          "grow": 1,
+          "text": "{box_id|upper}",
+          "font": "jetbrains-mono",
+          "weight": 800,
+          "size": 56,
+          "fit": "shrink",
+          "minSize": 32,
+          "maxLines": 1,
+          "ellipsis": true,
+          "valign": "middle"
+        },
+        {
+          "id": "owner",
+          "type": "text",
+          "w": 136,
+          "h": 48,
+          "text": "{owner|upper}",
+          "weight": 800,
+          "size": 18,
+          "letterSpacing": 1,
+          "fit": "shrink",
+          "minSize": 15,
+          "wrap": true,
+          "maxLines": 2,
+          "lineHeight": 1.15,
+          "align": "right",
+          "valign": "middle",
+          "hideIfEmpty": true
+        }
       ]
     },
-    { "id": "rule", "type": "rect", "zone": "rule", "anchor": "top", "w": 360, "h": 3, "fill": "black" },
-    { "id": "contents", "type": "text", "zone": "body", "text": "{contents}", "weight": 700, "size": 32, "fit": "shrink", "minSize": 20, "wrap": true, "maxLines": 5, "ellipsis": true, "lineHeight": 1.15, "valign": "top", "textBox": "em" }
+    {
+      "id": "rule",
+      "type": "rect",
+      "zone": "rule",
+      "anchor": "top",
+      "w": 360,
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "contents",
+      "type": "text",
+      "zone": "body",
+      "text": "{contents}",
+      "weight": 700,
+      "size": 32,
+      "fit": "shrink",
+      "minSize": 20,
+      "wrap": true,
+      "maxLines": 5,
+      "ellipsis": true,
+      "lineHeight": 1.15,
+      "valign": "top",
+      "textBox": "em"
+    }
   ],
   "samples": [
-    { "name": "Typical", "values": { "box_id": "BOX 07", "contents": "Wine glasses (6)\nCake stand\nTablecloths and napkins", "owner": "" } },
-    { "name": "Long values", "values": { "box_id": "LOFT-0142", "contents": "Christmas lights (3 strings)\nTree stand and skirt\nBaubles, the fragile ones\nAdvent calendar\nSpare fuses and extension lead", "owner": "Priya and Tom" } },
-    { "name": "Minimal", "values": { "box_id": "B3", "contents": "Books", "owner": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "box_id": "BOX 07",
+        "contents": "Wine glasses (6)\nCake stand\nTablecloths and napkins",
+        "owner": ""
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "box_id": "LOFT-0142",
+        "contents": "Christmas lights (3 strings)\nTree stand and skirt\nBaubles, the fragile ones\nAdvent calendar\nSpare fuses and extension lead",
+        "owner": "Priya and Tom"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "box_id": "B3",
+        "contents": "Books",
+        "owner": ""
+      }
+    }
   ]
 }

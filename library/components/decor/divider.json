@@ -113,7 +113,12 @@
       "id": "solid_rule",
       "type": "rect",
       "zone": "z_rule",
-      "fill": "black",
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      },
       "visibleIf": "style!=dashed&style!=dotted&style!=double&weight=rule"
     },
     {
@@ -127,82 +132,85 @@
       "id": "dashed_hair",
       "type": "rect",
       "zone": "z_hair",
-      "fill": "none",
-      "stroke": 2,
-      "strokeStyle": [
-        8,
-        6
-      ],
-      "sides": [
-        "top"
-      ],
-      "visibleIf": "style=dashed&weight!=rule&weight!=frame"
+      "visibleIf": "style=dashed&weight!=rule&weight!=frame",
+      "anchor": "top",
+      "h": 2,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "dashed_rule",
       "type": "rect",
       "zone": "z_rule",
-      "fill": "none",
-      "stroke": 3,
-      "strokeStyle": [
-        8,
-        6
-      ],
-      "sides": [
-        "top"
-      ],
-      "visibleIf": "style=dashed&weight=rule"
+      "visibleIf": "style=dashed&weight=rule",
+      "anchor": "top",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "dashed_frame",
       "type": "rect",
       "zone": "z_frame",
-      "fill": "none",
-      "stroke": 4,
-      "strokeStyle": [
-        8,
-        6
-      ],
-      "sides": [
-        "top"
-      ],
-      "visibleIf": "style=dashed&weight=frame"
+      "visibleIf": "style=dashed&weight=frame",
+      "anchor": "top",
+      "h": 4,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "dotted_hair",
       "type": "rect",
       "zone": "z_hair",
-      "fill": "none",
-      "stroke": 2,
-      "strokeStyle": "dotted",
-      "sides": [
-        "top"
-      ],
-      "visibleIf": "style=dotted&weight!=rule&weight!=frame"
+      "visibleIf": "style=dotted&weight!=rule&weight!=frame",
+      "anchor": "top",
+      "h": 2,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "dotted_rule",
       "type": "rect",
       "zone": "z_rule",
-      "fill": "none",
-      "stroke": 3,
-      "strokeStyle": "dotted",
-      "sides": [
-        "top"
-      ],
-      "visibleIf": "style=dotted&weight=rule"
+      "visibleIf": "style=dotted&weight=rule",
+      "anchor": "top",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "dotted_frame",
       "type": "rect",
       "zone": "z_frame",
-      "fill": "none",
-      "stroke": 4,
-      "strokeStyle": "dotted",
-      "sides": [
-        "top"
-      ],
-      "visibleIf": "style=dotted&weight=frame"
+      "visibleIf": "style=dotted&weight=frame",
+      "anchor": "top",
+      "h": 4,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "double",
@@ -214,7 +222,11 @@
         "top",
         "bottom"
       ],
-      "visibleIf": "style=double"
+      "visibleIf": "style=double",
+      "strokeStyle": [
+        6,
+        8
+      ]
     }
   ],
   "samples": [

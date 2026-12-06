@@ -1,5 +1,6 @@
-import type { Template } from '@p1l/core';
+import { layout, type Template } from '@p1l/core';
 import { describe, expect, it } from 'vitest';
+import { laidOut, setDrawnLayout } from '../model/geometry';
 import { literalWhileEditing } from './useLabelBitmap';
 
 const doc = {
@@ -22,5 +23,14 @@ describe('literalWhileEditing', () => {
 
   it('leaves the doc alone when nothing is edited', () => {
     expect(literalWhileEditing(doc, null)).toBe(doc);
+  });
+});
+
+describe('drawn layout while editing', () => {
+  it('never feeds the escaped copy back as the element (typing must not double braces)', () => {
+    const d = structuredClone(doc);
+    setDrawnLayout(d, layout(literalWhileEditing(d, 'b'), {}));
+    const el = laidOut(d, 'b')?.element;
+    expect(el?.type === 'text' && el.text).toBe('{tag}');
   });
 });

@@ -224,6 +224,15 @@ export interface PrinterInfo {
   readonly lidOpen?: boolean;
 }
 
+/** A template registry the user configured in the app (p1l-registry/1). */
+export interface RegistryInfo {
+  readonly id: string;
+  /** Base URL holding index.json. */
+  readonly url: string;
+  readonly name?: string;
+  readonly enabled?: boolean;
+}
+
 export interface AppStatus {
   readonly app: HelloParams['app'];
   readonly screen: Screen;
@@ -234,6 +243,11 @@ export interface AppStatus {
   readonly printer: PrinterInfo;
   /** `ask`: every agent print shows a confirmation sheet. `allowed`: the user allowed agent printing this session. */
   readonly agentPrinting: 'ask' | 'allowed';
+  /**
+   * The user's template registries (Settings › Template sources), in priority order. printr-mcp's list_registry and
+   * publish_template use only these (or PRINTR_REGISTRIES / an explicit argument); there is no built-in registry.
+   */
+  readonly registries?: readonly RegistryInfo[];
 }
 
 export type PrintTarget =

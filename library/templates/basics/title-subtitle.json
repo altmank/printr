@@ -4,7 +4,15 @@
   "id": "basics/title-subtitle",
   "name": "Title & Subtitle",
   "description": "A big title over a smaller subtitle",
-  "tags": ["basic", "title", "general", "quick", "text", "heading", "simple"],
+  "tags": [
+    "basic",
+    "title",
+    "general",
+    "quick",
+    "text",
+    "heading",
+    "simple"
+  ],
   "category": "basics",
   "meta": {
     "version": "1.0.0",
@@ -12,7 +20,10 @@
     "license": "CC0-1.0"
   },
   "media": {
-    "size": "30x50", "supports": ["40x60"],
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
     "margin": 12
   },
   "layout": "layouts/full",

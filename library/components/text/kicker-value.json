@@ -4,35 +4,269 @@
   "id": "text/kicker-value",
   "name": "Kicker + Value",
   "description": "A small tracked-caps kicker over a bold value, for specs and short facts; the kicker hides when empty.",
-  "tags": ["kicker", "value", "spec", "caption"],
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "size": { "w": 176, "h": 64 },
-  "minSize": { "w": 64, "h": 40 },
+  "tags": [
+    "kicker",
+    "value",
+    "spec",
+    "caption"
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "size": {
+    "w": 176,
+    "h": 64
+  },
+  "minSize": {
+    "w": 64,
+    "h": 40
+  },
   "stretch": "both",
   "params": [
-    { "id": "value", "label": "Value", "type": "text", "default": "210 °C", "placeholder": "210 °C", "required": true, "maxLength": 32 },
-    { "id": "kicker", "label": "Kicker", "type": "text", "default": "NOZZLE", "placeholder": "NOZZLE", "maxLength": 24 },
-    { "id": "size", "label": "Value size", "type": "choice", "options": [{ "value": "small", "label": "Small (24)" }, { "value": "body", "label": "Body (32)" }, { "value": "title", "label": "Title (44)" }], "default": "body" },
-    { "id": "align", "label": "Alignment", "type": "choice", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Centre" }], "default": "left" }
+    {
+      "id": "value",
+      "label": "Value",
+      "type": "text",
+      "default": "210 °C",
+      "placeholder": "210 °C",
+      "required": true,
+      "maxLength": 32
+    },
+    {
+      "id": "kicker",
+      "label": "Kicker",
+      "type": "text",
+      "default": "NOZZLE",
+      "placeholder": "NOZZLE",
+      "maxLength": 24
+    },
+    {
+      "id": "size",
+      "label": "Value size",
+      "type": "choice",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small (24)"
+        },
+        {
+          "value": "body",
+          "label": "Body (32)"
+        },
+        {
+          "value": "title",
+          "label": "Title (44)"
+        }
+      ],
+      "default": "body"
+    },
+    {
+      "id": "align",
+      "label": "Alignment",
+      "type": "choice",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Centre"
+        }
+      ],
+      "default": "left"
+    }
   ],
   "zones": [
-    { "id": "box", "x": 0, "y": 0, "right": 0, "bottom": 0, "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "start" } }
+    {
+      "id": "box",
+      "x": 0,
+      "y": 0,
+      "right": 0,
+      "bottom": 0,
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "start"
+      }
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
-    { "id": "kicker_left", "type": "text", "zone": "box", "h": 20, "text": "{kicker}", "transform": "upper", "weight": 700, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "bottom", "visibleIf": "align!=center" },
-    { "id": "kicker_center", "type": "text", "zone": "box", "h": 20, "text": "{kicker}", "transform": "upper", "weight": 700, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "bottom", "visibleIf": "align=center" },
-    { "id": "value_small_left", "type": "text", "zone": "box", "grow": 1, "text": "{value}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "top", "visibleIf": "size=small&align!=center" },
-    { "id": "value_small_center", "type": "text", "zone": "box", "grow": 1, "text": "{value}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "top", "visibleIf": "size=small&align=center" },
-    { "id": "value_body_left", "type": "text", "zone": "box", "grow": 1, "text": "{value}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "top", "visibleIf": "size=body&align!=center" },
-    { "id": "value_body_center", "type": "text", "zone": "box", "grow": 1, "text": "{value}", "weight": 800, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "top", "visibleIf": "size=body&align=center" },
-    { "id": "value_title_left", "type": "text", "zone": "box", "grow": 1, "text": "{value}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "top", "visibleIf": "size=title&align!=center" },
-    { "id": "value_title_center", "type": "text", "zone": "box", "grow": 1, "text": "{value}", "weight": 800, "size": 44, "fit": "shrink", "minSize": 24, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "top", "visibleIf": "size=title&align=center" }
+    {
+      "id": "kicker_left",
+      "type": "text",
+      "zone": "box",
+      "h": 20,
+      "text": "{kicker}",
+      "transform": "upper",
+      "weight": 700,
+      "size": 18,
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "left",
+      "valign": "bottom",
+      "visibleIf": "align!=center"
+    },
+    {
+      "id": "kicker_center",
+      "type": "text",
+      "zone": "box",
+      "h": 20,
+      "text": "{kicker}",
+      "transform": "upper",
+      "weight": 700,
+      "size": 18,
+      "letterSpacing": 1,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "bottom",
+      "visibleIf": "align=center"
+    },
+    {
+      "id": "value_small_left",
+      "type": "text",
+      "zone": "box",
+      "grow": 1,
+      "text": "{value}",
+      "weight": 700,
+      "size": 24,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "left",
+      "valign": "top",
+      "visibleIf": "size=small&align!=center"
+    },
+    {
+      "id": "value_small_center",
+      "type": "text",
+      "zone": "box",
+      "grow": 1,
+      "text": "{value}",
+      "weight": 700,
+      "size": 24,
+      "fit": "shrink",
+      "minSize": 15,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "top",
+      "visibleIf": "size=small&align=center"
+    },
+    {
+      "id": "value_body_left",
+      "type": "text",
+      "zone": "box",
+      "grow": 1,
+      "text": "{value}",
+      "weight": 800,
+      "size": 32,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "left",
+      "valign": "top",
+      "visibleIf": "size=body&align!=center"
+    },
+    {
+      "id": "value_body_center",
+      "type": "text",
+      "zone": "box",
+      "grow": 1,
+      "text": "{value}",
+      "weight": 800,
+      "size": 32,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "top",
+      "visibleIf": "size=body&align=center"
+    },
+    {
+      "id": "value_title_left",
+      "type": "text",
+      "zone": "box",
+      "grow": 1,
+      "text": "{value}",
+      "weight": 800,
+      "size": 44,
+      "fit": "shrink",
+      "minSize": 24,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "left",
+      "valign": "top",
+      "visibleIf": "size=title&align!=center"
+    },
+    {
+      "id": "value_title_center",
+      "type": "text",
+      "zone": "box",
+      "grow": 1,
+      "text": "{value}",
+      "weight": 800,
+      "size": 44,
+      "fit": "shrink",
+      "minSize": 24,
+      "maxLines": 1,
+      "ellipsis": true,
+      "align": "center",
+      "valign": "top",
+      "visibleIf": "size=title&align=center"
+    }
   ],
   "samples": [
-    { "name": "Typical", "values": { "kicker": "NOZZLE", "value": "210 °C", "size": "body", "align": "left" } },
-    { "name": "Centred title", "values": { "kicker": "QTY", "value": "24", "size": "title", "align": "center" } },
-    { "name": "Long values", "values": { "kicker": "Recommended storage", "value": "Cool, dry place below 25 °C", "size": "body", "align": "left" } },
-    { "name": "Minimal", "values": { "kicker": "", "value": "PETG", "size": "body", "align": "left" } }
+    {
+      "name": "Typical",
+      "values": {
+        "kicker": "NOZZLE",
+        "value": "210 °C",
+        "size": "body",
+        "align": "left"
+      }
+    },
+    {
+      "name": "Centred title",
+      "values": {
+        "kicker": "QTY",
+        "value": "24",
+        "size": "title",
+        "align": "center"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "kicker": "Recommended storage",
+        "value": "Cool, dry place below 25 °C",
+        "size": "body",
+        "align": "left"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "kicker": "",
+        "value": "PETG",
+        "size": "body",
+        "align": "left"
+      }
+    }
   ]
 }

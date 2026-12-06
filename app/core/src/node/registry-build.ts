@@ -2,7 +2,7 @@
  * `registry build <dir>`: validate a registry folder, render previews, write `index.json` (docs/registry.md).
  * Nothing is written unless every file passes.
  *
- *   pnpm --dir app/core registry build ../printr-templates
+ *   pnpm --dir app/core registry build ../my-registry
  */
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';

@@ -13,6 +13,9 @@ import type { Component, Layout, Template } from '../../app/core/src/schema/temp
 import type { Element } from '../../app/core/src/schema/elements.ts';
 import { MEDIA_SIZES, resolveMedia, orientFor } from '../../app/core/src/schema/media.ts';
 import { resolveZoneBox } from '../../app/core/src/layout/layout.ts';
+import { render } from '../../app/core/src/render/render.ts';
+import { nodeCanvasFactory, nodeFontResolver, fileAssetResolver } from '../../app/core/src/node/index.ts';
+import { withoutText, componentWithoutText, wideRows } from './ink-rule.ts';
 
 type AnyZone = { id: string; x?: number | string; y?: number | string; w?: number | string; h?: number | string; right?: number | string; bottom?: number | string };
 /** Sizes a doc claims: native + media.supports ('any' = every built-in). */
@@ -153,6 +156,12 @@ for (const f of compFiles) {
 }
 
 // ---- templates ----
+const ropts = {
+  canvasFactory: nodeCanvasFactory(), fonts: nodeFontResolver, assets: fileAssetResolver(ROOT),
+  getLayout: (id: string) => layouts.get(id),
+  getComponent: (id: string) => { const c = components.get(id); return c && componentWithoutText(c); },
+  resolve: { now: new Date(2026, 11, 5, 10, 30) },
+};
 let templateCount = 0;
 const ids = new Set<string>();
 for (const f of walk(join(ROOT, 'templates'))) {
@@ -193,6 +202,16 @@ for (const f of walk(join(ROOT, 'templates'))) {
     if (n) out.push(err('elements', `${n} element(s) use absolute coordinates but media.supports claims other sizes; place them by zone (absolute never moves)`));
   }
   lintElements(t.elements, 'elements', canvas, out);
+  // STYLE §2 ink rule on the rendered bitmap: no row more than half black (plain text excluded for now).
+  const plain = withoutText(t);
+  for (const [i, k] of sizes.entries()) {
+    for (const s of samples.length ? samples : [{ name: 'Default', values: {} }]) {
+      const res = await render(plain, s.values ?? {}, { ...ropts, ...(i ? { media: k } : {}) });
+      for (const [y0, y1, n] of wideRows(res.bitmap as never)) {
+        out.push(err('ink', `${k} "${s.name}": rows ${y0}–${y1 - 1} have up to ${n} black dots of ${res.bitmap.width}; max is half (STYLE §2)`));
+      }
+    }
+  }
   if (/lorem|ipsum|text here/i.test(JSON.stringify(t))) out.push(err('', 'placeholder copy (lorem / "text here")'));
   add(file, out);
 }

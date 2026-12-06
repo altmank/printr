@@ -121,7 +121,11 @@
       "fill": "none",
       "stroke": 4,
       "radius": 0,
-      "visibleIf": "style!=double&style!=ticket&radius!=8&radius!=16"
+      "visibleIf": "style!=double&style!=ticket&radius!=8&radius!=16",
+      "strokeStyle": [
+        6,
+        8
+      ]
     },
     {
       "id": "double_r0",
@@ -141,7 +145,11 @@
       "fill": "none",
       "stroke": 4,
       "radius": 0,
-      "visibleIf": "style=ticket&radius!=8&radius!=16"
+      "visibleIf": "style=ticket&radius!=8&radius!=16",
+      "strokeStyle": [
+        6,
+        8
+      ]
     },
     {
       "id": "thin_r8",
@@ -150,7 +158,11 @@
       "fill": "none",
       "stroke": 4,
       "radius": 8,
-      "visibleIf": "style!=double&style!=ticket&radius=8"
+      "visibleIf": "style!=double&style!=ticket&radius=8",
+      "strokeStyle": [
+        6,
+        8
+      ]
     },
     {
       "id": "double_r8",
@@ -170,7 +182,11 @@
       "fill": "none",
       "stroke": 4,
       "radius": 8,
-      "visibleIf": "style=ticket&radius=8"
+      "visibleIf": "style=ticket&radius=8",
+      "strokeStyle": [
+        6,
+        8
+      ]
     },
     {
       "id": "thin_r16",
@@ -179,7 +195,11 @@
       "fill": "none",
       "stroke": 4,
       "radius": 16,
-      "visibleIf": "style!=double&style!=ticket&radius=16"
+      "visibleIf": "style!=double&style!=ticket&radius=16",
+      "strokeStyle": [
+        6,
+        8
+      ]
     },
     {
       "id": "double_r16",
@@ -199,7 +219,11 @@
       "fill": "none",
       "stroke": 4,
       "radius": 16,
-      "visibleIf": "style=ticket&radius=16"
+      "visibleIf": "style=ticket&radius=16",
+      "strokeStyle": [
+        6,
+        8
+      ]
     },
     {
       "id": "notch_l",

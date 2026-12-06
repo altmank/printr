@@ -4,33 +4,175 @@
   "id": "retail/price-tag",
   "name": "Price Tag",
   "description": "Price tag with the item name and the price as big as fits",
-  "tags": ["retail", "price", "shop", "market", "shelf", "sale"],
+  "tags": [
+    "retail",
+    "price",
+    "shop",
+    "market",
+    "shelf",
+    "sale"
+  ],
   "category": "retail",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body",
   "fields": [
-    { "id": "price", "label": "Price", "type": "number", "default": 3.49, "required": true, "min": 0, "step": 0.01, "help": "Shown with two decimals" },
-    { "id": "currency", "label": "Currency", "type": "choice", "options": ["£", "€", "$"], "allowCustom": true, "default": "£" },
-    { "id": "item", "label": "Item", "type": "text", "default": "Sourdough loaf", "placeholder": "Sourdough loaf", "required": true, "maxLength": 48 },
-    { "id": "unit", "label": "Unit", "type": "text", "default": "", "placeholder": "per 100 g", "maxLength": 24 }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "item", "type": "text", "zone": "header", "anchor": "top", "h": 40, "text": "{item}", "weight": 700, "size": 32, "fit": "shrink", "minSize": 18, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.1, "align": "left", "valign": "middle" },
-    { "id": "rule", "type": "rect", "zone": "header", "anchor": "bottom", "h": 3, "fill": "black" },
     {
-      "id": "price_stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "price",
+      "label": "Price",
+      "type": "number",
+      "default": 3.49,
+      "required": true,
+      "min": 0,
+      "step": 0.01,
+      "help": "Shown with two decimals"
+    },
+    {
+      "id": "currency",
+      "label": "Currency",
+      "type": "choice",
+      "options": [
+        "£",
+        "€",
+        "$"
+      ],
+      "allowCustom": true,
+      "default": "£"
+    },
+    {
+      "id": "item",
+      "label": "Item",
+      "type": "text",
+      "default": "Sourdough loaf",
+      "placeholder": "Sourdough loaf",
+      "required": true,
+      "maxLength": 48
+    },
+    {
+      "id": "unit",
+      "label": "Unit",
+      "type": "text",
+      "default": "",
+      "placeholder": "per 100 g",
+      "maxLength": 24
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "item",
+      "type": "text",
+      "zone": "header",
+      "anchor": "top",
+      "h": 40,
+      "text": "{item}",
+      "weight": 700,
+      "size": 32,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 2,
+      "wrap": true,
+      "ellipsis": true,
+      "lineHeight": 1.1,
+      "align": "left",
+      "valign": "middle"
+    },
+    {
+      "id": "rule",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "bottom",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "price_stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "price", "type": "text", "text": "{price|money:{currency}}", "weight": 800, "size": 140, "fit": "fill", "minSize": 48, "maxSize": 150, "maxLines": 1, "letterSpacing": -2, "align": "center", "valign": "middle", "textBox": "cap", "grow": 1 },
-        { "id": "unit", "type": "text", "h": 28, "text": "{unit}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle" }
+        {
+          "id": "price",
+          "type": "text",
+          "text": "{price|money:{currency}}",
+          "weight": 800,
+          "size": 140,
+          "fit": "fill",
+          "minSize": 48,
+          "maxSize": 150,
+          "maxLines": 1,
+          "letterSpacing": -2,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
+        },
+        {
+          "id": "unit",
+          "type": "text",
+          "h": 28,
+          "text": "{unit}",
+          "weight": 600,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle"
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "price": 1.29, "currency": "£", "item": "Pick & mix sweets", "unit": "per 100 g" } },
-    { "name": "Long values", "values": { "price": 1249.99, "currency": "€", "item": "Organic Fairtrade Ethiopian Yirgacheffe beans", "unit": "per 250 g bag, whole bean" } },
-    { "name": "Minimal", "values": { "price": 5, "currency": "$", "item": "Mug", "unit": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "price": 1.29,
+        "currency": "£",
+        "item": "Pick & mix sweets",
+        "unit": "per 100 g"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "price": 1249.99,
+        "currency": "€",
+        "item": "Organic Fairtrade Ethiopian Yirgacheffe beans",
+        "unit": "per 250 g bag, whole bean"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "price": 5,
+        "currency": "$",
+        "item": "Mug",
+        "unit": ""
+      }
+    }
   ]
 }

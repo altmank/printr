@@ -41,6 +41,8 @@ A ~95% black 30x50 label (12.7 KB job, every row distinct) printed complete, but
 - It is not the transport. It fails from Python, the desktop app and the phone app at 23 ms and at 40 ms, and in the official app (photo of the same bitmap).
 - A faint burn line appears at the stall, which points at the paper stopping while the head keeps firing. Turned 180° (bar last) it printed correctly but the feed stopped short.
 - Labels without a heavy band (breaker, plant marker) print clean.
+- Bar width (user tests, 2026-12-06): bars about 50% of the label width print fine. The 12-dot inset bar (360 of 384 dots, 94%) still sticks, so insetting doesn't help: the label is wider than the head, and the old "full-width" bar was already inset on the paper. The threshold between 50% and 94% is unknown and is being narrowed with test prints. Core's `stickRisk` flags bands of 8+ rows that are 80% black across a span wider than 55% of the label (212+ of 384 dots).
+- A single thin full-width black line seems to trigger it too (user, 2026-12-06). So it looks like black dots per row, not bar thickness; `stickRisk`'s 8-row minimum would miss that. The threshold is still unknown.
 - Leading guess (independent review, 2026-12-06): the paper stalls at the change from the heavy band to the blank run. Re-encoding the blank runs (below) didn't help.
 - The gap sensor is on the roll side of the head, so printed ink never passes it.
 - Re-encoding the blank runs (`3C cnt 00 2F 00 00`, Job A, 2026-12-06): the motor ran but the label didn't move. After a manual feed it printed and stopped at the bar. That's mechanical, not encoding.

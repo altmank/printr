@@ -4,7 +4,17 @@
   "id": "kitchen/pantry-jar",
   "name": "Pantry Jar",
   "description": "Jar label with contents and a best-before date",
-  "tags": ["kitchen", "pantry", "jar", "date", "food", "spice", "container", "best before", "flour"],
+  "tags": [
+    "kitchen",
+    "pantry",
+    "jar",
+    "date",
+    "food",
+    "spice",
+    "container",
+    "best before",
+    "flour"
+  ],
   "category": "kitchen",
   "meta": {
     "version": "1.0.0",
@@ -12,7 +22,10 @@
     "license": "CC0-1.0"
   },
   "media": {
-    "size": "30x50", "supports": ["40x60"],
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
     "margin": 12
   },
   "layout": "layouts/header-body-footer",
@@ -107,7 +120,12 @@
       "anchor": "top",
       "w": 360,
       "h": 3,
-      "fill": "black"
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
       "id": "packed",

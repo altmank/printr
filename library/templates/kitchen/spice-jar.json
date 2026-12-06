@@ -4,56 +4,236 @@
   "id": "kitchen/spice-jar",
   "name": "Spice Jar",
   "description": "Spice name in a rounded frame with optional heat dots",
-  "tags": ["kitchen", "spice", "jar", "pantry", "herbs", "seasoning", "chilli", "food"],
+  "tags": [
+    "kitchen",
+    "spice",
+    "jar",
+    "pantry",
+    "herbs",
+    "seasoning",
+    "chilli",
+    "food"
+  ],
   "category": "kitchen",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "zones": [
-    { "id": "frame", "x": 8, "y": 12, "right": 8, "bottom": 12 },
-    { "id": "body", "x": 24, "y": 32, "right": 24, "bottom": 24 }
+    {
+      "id": "frame",
+      "x": 8,
+      "y": 12,
+      "right": 8,
+      "bottom": 12
+    },
+    {
+      "id": "body",
+      "x": 24,
+      "y": 32,
+      "right": 24,
+      "bottom": 24
+    }
   ],
   "fields": [
-    { "id": "spice", "label": "Spice", "type": "text", "default": "Chilli flakes", "placeholder": "Smoked paprika", "required": true, "maxLength": 30 },
     {
-      "id": "heat", "label": "Heat", "type": "number", "default": 0, "min": 0, "max": 5, "step": 1,
+      "id": "spice",
+      "label": "Spice",
+      "type": "text",
+      "default": "Chilli flakes",
+      "placeholder": "Smoked paprika",
+      "required": true,
+      "maxLength": 30
+    },
+    {
+      "id": "heat",
+      "label": "Heat",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 5,
+      "step": 1,
       "help": "0 hides the dots"
     }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
-    { "id": "frame", "type": "rect", "zone": "frame", "stroke": 4, "radius": 16, "fill": "none" },
     {
-      "id": "stack", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 16, "align": "stretch", "justify": "center" },
+      "id": "frame",
+      "type": "rect",
+      "zone": "frame",
+      "stroke": 4,
+      "radius": 16,
+      "fill": "none",
+      "strokeStyle": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "stack",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 16,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "spice", "type": "text", "text": "{spice}", "font": "roboto-slab", "weight": 700, "size": 72,
-          "fit": "fill", "minSize": 28, "maxSize": 72, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05,
-          "align": "center", "valign": "middle", "textBox": "cap", "grow": 1
+          "id": "spice",
+          "type": "text",
+          "text": "{spice}",
+          "font": "roboto-slab",
+          "weight": 700,
+          "size": 72,
+          "fit": "fill",
+          "minSize": 28,
+          "maxSize": 72,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
         },
         {
-          "id": "heat", "type": "group", "visibleIf": "heat>=1", "h": 24,
-          "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "center" },
+          "id": "heat",
+          "type": "group",
+          "visibleIf": "heat>=1",
+          "h": 24,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center",
+            "justify": "center"
+          },
           "children": [
-            { "id": "dot1_on", "type": "ellipse", "w": 20, "h": 20, "fill": "black", "visibleIf": "heat>=1" },
-            { "id": "dot1_off", "type": "ellipse", "w": 20, "h": 20, "fill": "none", "stroke": 3, "visibleIf": "heat<1" },
-            { "id": "dot2_on", "type": "ellipse", "w": 20, "h": 20, "fill": "black", "visibleIf": "heat>=2" },
-            { "id": "dot2_off", "type": "ellipse", "w": 20, "h": 20, "fill": "none", "stroke": 3, "visibleIf": "heat<2" },
-            { "id": "dot3_on", "type": "ellipse", "w": 20, "h": 20, "fill": "black", "visibleIf": "heat>=3" },
-            { "id": "dot3_off", "type": "ellipse", "w": 20, "h": 20, "fill": "none", "stroke": 3, "visibleIf": "heat<3" },
-            { "id": "dot4_on", "type": "ellipse", "w": 20, "h": 20, "fill": "black", "visibleIf": "heat>=4" },
-            { "id": "dot4_off", "type": "ellipse", "w": 20, "h": 20, "fill": "none", "stroke": 3, "visibleIf": "heat<4" },
-            { "id": "dot5_on", "type": "ellipse", "w": 20, "h": 20, "fill": "black", "visibleIf": "heat>=5" },
-            { "id": "dot5_off", "type": "ellipse", "w": 20, "h": 20, "fill": "none", "stroke": 3, "visibleIf": "heat<5" }
+            {
+              "id": "dot1_on",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "black",
+              "visibleIf": "heat>=1"
+            },
+            {
+              "id": "dot1_off",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "none",
+              "stroke": 3,
+              "visibleIf": "heat<1"
+            },
+            {
+              "id": "dot2_on",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "black",
+              "visibleIf": "heat>=2"
+            },
+            {
+              "id": "dot2_off",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "none",
+              "stroke": 3,
+              "visibleIf": "heat<2"
+            },
+            {
+              "id": "dot3_on",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "black",
+              "visibleIf": "heat>=3"
+            },
+            {
+              "id": "dot3_off",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "none",
+              "stroke": 3,
+              "visibleIf": "heat<3"
+            },
+            {
+              "id": "dot4_on",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "black",
+              "visibleIf": "heat>=4"
+            },
+            {
+              "id": "dot4_off",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "none",
+              "stroke": 3,
+              "visibleIf": "heat<4"
+            },
+            {
+              "id": "dot5_on",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "black",
+              "visibleIf": "heat>=5"
+            },
+            {
+              "id": "dot5_off",
+              "type": "ellipse",
+              "w": 20,
+              "h": 20,
+              "fill": "none",
+              "stroke": 3,
+              "visibleIf": "heat<5"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "spice": "Smoked paprika", "heat": 2 } },
-    { "name": "Long values", "values": { "spice": "Smoked sweet Spanish paprika", "heat": 5 } },
-    { "name": "Minimal", "values": { "spice": "Salt", "heat": 0 } }
+    {
+      "name": "Typical",
+      "values": {
+        "spice": "Smoked paprika",
+        "heat": 2
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "spice": "Smoked sweet Spanish paprika",
+        "heat": 5
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "spice": "Salt",
+        "heat": 0
+      }
+    }
   ]
 }

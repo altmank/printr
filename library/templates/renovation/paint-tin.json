@@ -4,50 +4,274 @@
   "id": "renovation/paint-tin",
   "name": "Paint Tin",
   "description": "Paint tin lid or leftover pot: colour, brand, code, finish and room",
-  "tags": ["renovation", "paint", "tin", "colour", "color", "decorating", "leftover", "touch up", "emulsion"],
+  "tags": [
+    "renovation",
+    "paint",
+    "tin",
+    "colour",
+    "color",
+    "decorating",
+    "leftover",
+    "touch up",
+    "emulsion"
+  ],
   "category": "renovation",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "colour", "label": "Colour name", "type": "text", "default": "Pebble Shore", "placeholder": "Pebble Shore", "required": true, "maxLength": 28 },
-    { "id": "brand", "label": "Brand", "type": "text", "default": "Hartley Paints", "placeholder": "Hartley Paints", "maxLength": 20 },
-    { "id": "code", "label": "Colour code", "type": "text", "default": "30GG 72/052", "placeholder": "30GG 72/052", "maxLength": 16 },
-    { "id": "finish", "label": "Finish", "type": "choice", "default": "Matt", "allowCustom": true, "maxLength": 10, "options": ["Matt", "Silk", "Eggshell", "Gloss", "Satin"] },
-    { "id": "room", "label": "Room", "type": "text", "default": "Living room", "placeholder": "Living room", "maxLength": 20 },
-    { "id": "date", "label": "Date painted", "type": "date", "default": "today" }
+    {
+      "id": "colour",
+      "label": "Colour name",
+      "type": "text",
+      "default": "Pebble Shore",
+      "placeholder": "Pebble Shore",
+      "required": true,
+      "maxLength": 28
+    },
+    {
+      "id": "brand",
+      "label": "Brand",
+      "type": "text",
+      "default": "Hartley Paints",
+      "placeholder": "Hartley Paints",
+      "maxLength": 20
+    },
+    {
+      "id": "code",
+      "label": "Colour code",
+      "type": "text",
+      "default": "30GG 72/052",
+      "placeholder": "30GG 72/052",
+      "maxLength": 16
+    },
+    {
+      "id": "finish",
+      "label": "Finish",
+      "type": "choice",
+      "default": "Matt",
+      "allowCustom": true,
+      "maxLength": 10,
+      "options": [
+        "Matt",
+        "Silk",
+        "Eggshell",
+        "Gloss",
+        "Satin"
+      ]
+    },
+    {
+      "id": "room",
+      "label": "Room",
+      "type": "text",
+      "default": "Living room",
+      "placeholder": "Living room",
+      "maxLength": 20
+    },
+    {
+      "id": "date",
+      "label": "Date painted",
+      "type": "date",
+      "default": "today"
+    }
   ],
-  "defaults": { "font": "barlow-condensed" },
+  "defaults": {
+    "font": "barlow-condensed"
+  },
   "elements": [
     {
-      "id": "main", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "start" },
+      "id": "main",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "start"
+      },
       "children": [
         {
-          "id": "top", "type": "group", "h": 32, "visibleIf": "brand|finish",
-          "stack": { "direction": "row", "gap": 12, "align": "center", "justify": "start" },
+          "id": "top",
+          "type": "group",
+          "h": 32,
+          "visibleIf": "brand|finish",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "brand", "type": "text", "grow": 1, "text": "{brand}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" },
-            { "id": "finish", "type": "text", "h": 32, "text": "{finish|upper}", "weight": 800, "size": 20, "letterSpacing": 1, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 14] }
+            {
+              "id": "brand",
+              "type": "text",
+              "grow": 1,
+              "text": "{brand}",
+              "weight": 700,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "finish",
+              "type": "text",
+              "h": 32,
+              "text": "{finish|upper}",
+              "weight": 800,
+              "size": 20,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "align": "center",
+              "valign": "middle",
+              "invert": true,
+              "radius": "pill",
+              "padding": [
+                0,
+                14
+              ]
+            }
           ]
         },
-        { "id": "colour", "type": "text", "grow": 1, "text": "{colour}", "weight": 800, "size": 80, "fit": "fill", "minSize": 32, "maxSize": 96, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "letterSpacing": -1, "align": "left", "valign": "middle", "textBox": "em" },
-        { "id": "code", "type": "text", "h": 28, "text": "{code}", "font": "jetbrains-mono", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" },
-        { "id": "rule", "type": "rect", "h": 3, "fill": "black", "visibleIf": "room|date" },
         {
-          "id": "foot", "type": "group", "h": 28, "visibleIf": "room|date",
-          "stack": { "direction": "row", "gap": 12, "align": "center", "justify": "start" },
+          "id": "colour",
+          "type": "text",
+          "grow": 1,
+          "text": "{colour}",
+          "weight": 800,
+          "size": 80,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 96,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "letterSpacing": -1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "em"
+        },
+        {
+          "id": "code",
+          "type": "text",
+          "h": 28,
+          "text": "{code}",
+          "font": "jetbrains-mono",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "left",
+          "valign": "middle"
+        },
+        {
+          "id": "rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          },
+          "visibleIf": "room|date"
+        },
+        {
+          "id": "foot",
+          "type": "group",
+          "h": 28,
+          "visibleIf": "room|date",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "room", "type": "text", "grow": 1, "text": "{room}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" },
-            { "id": "date", "type": "text", "text": "PAINTED {date|D MMM YYYY|upper}", "weight": 800, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "right", "valign": "middle", "visibleIf": "date" }
+            {
+              "id": "room",
+              "type": "text",
+              "grow": 1,
+              "text": "{room}",
+              "weight": 700,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "date",
+              "type": "text",
+              "text": "PAINTED {date|D MMM YYYY|upper}",
+              "weight": 800,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "align": "right",
+              "valign": "middle",
+              "visibleIf": "date"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "colour": "Pebble Shore", "brand": "Hartley Paints", "code": "30GG 72/052", "finish": "Matt", "room": "Living room", "date": "2026-12-05" } },
-    { "name": "Long values", "values": { "colour": "Smoked Juniper Green No. 47", "brand": "Brookfield & Hallam", "code": "10BG 55/118 DX", "finish": "Eggshell", "room": "Downstairs cloakroom", "date": "2026-09-28" } },
-    { "name": "Minimal", "values": { "colour": "Chalk White", "brand": "", "code": "", "finish": "", "room": "", "date": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "colour": "Pebble Shore",
+        "brand": "Hartley Paints",
+        "code": "30GG 72/052",
+        "finish": "Matt",
+        "room": "Living room",
+        "date": "2026-12-05"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "colour": "Smoked Juniper Green No. 47",
+        "brand": "Brookfield & Hallam",
+        "code": "10BG 55/118 DX",
+        "finish": "Eggshell",
+        "room": "Downstairs cloakroom",
+        "date": "2026-09-28"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "colour": "Chalk White",
+        "brand": "",
+        "code": "",
+        "finish": "",
+        "room": "",
+        "date": ""
+      }
+    }
   ]
 }

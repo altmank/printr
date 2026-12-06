@@ -4,58 +4,215 @@
   "id": "garden/seed-packet",
   "name": "Seed Packet",
   "description": "Seed packet with variety, species and where it came from",
-  "tags": ["garden", "seeds", "packet", "variety", "saved", "envelope", "saved seed"],
+  "tags": [
+    "garden",
+    "seeds",
+    "packet",
+    "variety",
+    "saved",
+    "envelope",
+    "saved seed"
+  ],
   "category": "garden",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/header-body-footer",
   "fields": [
-    { "id": "variety", "label": "Variety", "type": "text", "default": "Black Krim", "placeholder": "Black Krim", "required": true, "maxLength": 32 },
-    { "id": "species", "label": "Species", "type": "text", "default": "Tomato", "placeholder": "Tomato", "maxLength": 24 },
-    { "id": "saved", "label": "Saved", "type": "date", "format": "MMM YYYY" },
-    { "id": "source", "label": "Source", "type": "text", "placeholder": "Own plants", "maxLength": 24 }
+    {
+      "id": "variety",
+      "label": "Variety",
+      "type": "text",
+      "default": "Black Krim",
+      "placeholder": "Black Krim",
+      "required": true,
+      "maxLength": 32
+    },
+    {
+      "id": "species",
+      "label": "Species",
+      "type": "text",
+      "default": "Tomato",
+      "placeholder": "Tomato",
+      "maxLength": 24
+    },
+    {
+      "id": "saved",
+      "label": "Saved",
+      "type": "date",
+      "format": "MMM YYYY"
+    },
+    {
+      "id": "source",
+      "label": "Source",
+      "type": "text",
+      "placeholder": "Own plants",
+      "maxLength": 24
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "head", "type": "group", "zone": "header",
-      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "start" },
+      "id": "head",
+      "type": "group",
+      "zone": "header",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center",
+        "justify": "start"
+      },
       "children": [
-        { "id": "head_icon", "type": "icon", "icon": "lucide:sprout", "w": 32, "h": 32, "strokeWidth": 2.5 },
         {
-          "id": "species", "type": "text", "visibleIf": "species", "text": "{species|upper}", "weight": 800, "size": 32,
-          "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "valign": "middle", "h": 40, "grow": 1
+          "id": "head_icon",
+          "type": "icon",
+          "icon": "lucide:sprout",
+          "w": 32,
+          "h": 32,
+          "strokeWidth": 2.5
         },
         {
-          "id": "seeds", "type": "text", "visibleIf": "!species", "text": "SEEDS", "weight": 800, "size": 32,
-          "letterSpacing": 1, "valign": "middle", "h": 40, "grow": 1
+          "id": "species",
+          "type": "text",
+          "visibleIf": "species",
+          "text": "{species|upper}",
+          "weight": 800,
+          "size": 32,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "letterSpacing": 1,
+          "valign": "middle",
+          "h": 40,
+          "grow": 1
+        },
+        {
+          "id": "seeds",
+          "type": "text",
+          "visibleIf": "!species",
+          "text": "SEEDS",
+          "weight": 800,
+          "size": 32,
+          "letterSpacing": 1,
+          "valign": "middle",
+          "h": 40,
+          "grow": 1
         }
       ]
     },
-    { "id": "rule", "type": "rect", "zone": "header", "anchor": "bottom", "w": 360, "h": 3, "fill": "black" },
     {
-      "id": "variety", "type": "text", "zone": "body", "text": "{variety}", "font": "roboto-slab", "weight": 700,
-      "size": 72, "fit": "fill", "minSize": 28, "maxSize": 88, "maxLines": 2, "wrap": true, "ellipsis": true,
-      "lineHeight": 1.05, "align": "center", "valign": "middle", "textBox": "cap"
+      "id": "rule",
+      "type": "rect",
+      "zone": "header",
+      "anchor": "bottom",
+      "w": 360,
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
     },
     {
-      "id": "foot", "type": "group", "zone": "footer",
-      "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "space-between" },
+      "id": "variety",
+      "type": "text",
+      "zone": "body",
+      "text": "{variety}",
+      "font": "roboto-slab",
+      "weight": 700,
+      "size": 72,
+      "fit": "fill",
+      "minSize": 28,
+      "maxSize": 88,
+      "maxLines": 2,
+      "wrap": true,
+      "ellipsis": true,
+      "lineHeight": 1.05,
+      "align": "center",
+      "valign": "middle",
+      "textBox": "cap"
+    },
+    {
+      "id": "foot",
+      "type": "group",
+      "zone": "footer",
+      "stack": {
+        "direction": "row",
+        "gap": 8,
+        "align": "center",
+        "justify": "space-between"
+      },
       "children": [
         {
-          "id": "saved", "type": "text", "visibleIf": "saved", "text": "SAVED {saved|MMM YYYY|upper}", "weight": 700,
-          "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "valign": "middle"
+          "id": "saved",
+          "type": "text",
+          "visibleIf": "saved",
+          "text": "SAVED {saved|MMM YYYY|upper}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "letterSpacing": 1,
+          "valign": "middle"
         },
         {
-          "id": "source", "type": "text", "text": "{source}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18,
-          "maxLines": 1, "ellipsis": true, "align": "right", "valign": "middle", "grow": 1
+          "id": "source",
+          "type": "text",
+          "text": "{source}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "right",
+          "valign": "middle",
+          "grow": 1
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "variety": "Black Krim", "species": "Tomato", "saved": "2026-09-14", "source": "Own plants" } },
-    { "name": "Long values", "values": { "variety": "Cherokee Purple Heirloom", "species": "Climbing French bean", "saved": "2026-10-03", "source": "Hilltop allotment swap" } },
-    { "name": "Minimal", "values": { "variety": "Basil", "species": "", "saved": "", "source": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "variety": "Black Krim",
+        "species": "Tomato",
+        "saved": "2026-09-14",
+        "source": "Own plants"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "variety": "Cherokee Purple Heirloom",
+        "species": "Climbing French bean",
+        "saved": "2026-10-03",
+        "source": "Hilltop allotment swap"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "variety": "Basil",
+        "species": "",
+        "saved": "",
+        "source": ""
+      }
+    }
   ]
 }

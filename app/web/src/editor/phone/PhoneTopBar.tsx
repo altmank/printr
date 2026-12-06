@@ -13,7 +13,7 @@ export function PhoneTopBar({ env }: { env: ActionEnv }) {
     <header className={s.topbar}>
       <IconButton label="Back to labels" icon={<ArrowLeft />} noTooltip onClick={() => navigate(routes.home)} />
       <DocName className={s.name} />
-      <Button variant="primary" icon={<Printer />} className={s.print} onClick={env.print} data-testid="topbar-print">
+      <Button variant="primary" size="sm" icon={<Printer />} className={s.print} onClick={env.print} data-testid="topbar-print">
         Print
       </Button>
     </header>

@@ -4,50 +4,183 @@
   "id": "garden/plant-marker",
   "name": "Plant Marker",
   "description": "Plant marker with icon, name, sown date and harvest",
-  "tags": ["garden", "plant", "marker", "sown", "harvest", "pot", "bed", "vegetable", "herb", "stake"],
+  "tags": [
+    "garden",
+    "plant",
+    "marker",
+    "sown",
+    "harvest",
+    "pot",
+    "bed",
+    "vegetable",
+    "herb",
+    "stake"
+  ],
   "category": "garden",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/icon-left",
   "fields": [
-    { "id": "plant", "label": "Plant", "type": "text", "default": "Courgette", "placeholder": "Courgette", "required": true, "maxLength": 32 },
-    { "id": "sown", "label": "Sown", "type": "date" },
-    { "id": "harvest", "label": "Harvest", "type": "text", "placeholder": "Jul–Sep", "maxLength": 16 },
     {
-      "id": "icon", "label": "Icon", "type": "choice", "default": "lucide:sprout", "required": true,
+      "id": "plant",
+      "label": "Plant",
+      "type": "text",
+      "default": "Courgette",
+      "placeholder": "Courgette",
+      "required": true,
+      "maxLength": 32
+    },
+    {
+      "id": "sown",
+      "label": "Sown",
+      "type": "date"
+    },
+    {
+      "id": "harvest",
+      "label": "Harvest",
+      "type": "text",
+      "placeholder": "Jul–Sep",
+      "maxLength": 16
+    },
+    {
+      "id": "icon",
+      "label": "Icon",
+      "type": "choice",
+      "default": "lucide:sprout",
+      "required": true,
       "options": [
-        { "value": "lucide:sprout", "label": "Sprout" }, { "value": "lucide:leaf", "label": "Leaf" },
-        { "value": "lucide:flower-2", "label": "Flower" }, { "value": "lucide:bean", "label": "Bean" },
-        { "value": "lucide:plant-pot", "label": "Pot plant" }
+        {
+          "value": "lucide:sprout",
+          "label": "Sprout"
+        },
+        {
+          "value": "lucide:leaf",
+          "label": "Leaf"
+        },
+        {
+          "value": "lucide:flower-2",
+          "label": "Flower"
+        },
+        {
+          "value": "lucide:bean",
+          "label": "Bean"
+        },
+        {
+          "value": "lucide:plant-pot",
+          "label": "Pot plant"
+        }
       ]
     }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
-    { "id": "icon", "type": "icon", "zone": "icon", "anchor": "center", "w": 88, "h": 88, "icon": "{icon}", "strokeWidth": 2 },
     {
-      "id": "stack", "type": "group", "zone": "text",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
+      "id": "icon",
+      "type": "icon",
+      "zone": "icon",
+      "anchor": "center",
+      "w": 88,
+      "h": 88,
+      "icon": "{icon}",
+      "strokeWidth": 2
+    },
+    {
+      "id": "stack",
+      "type": "group",
+      "zone": "text",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
         {
-          "id": "plant", "type": "text", "text": "{plant}", "weight": 800, "size": 64, "fit": "fill", "minSize": 28,
-          "maxSize": 72, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.05, "valign": "middle",
-          "textBox": "cap", "grow": 1
+          "id": "plant",
+          "type": "text",
+          "text": "{plant}",
+          "weight": 800,
+          "size": 64,
+          "fit": "fill",
+          "minSize": 28,
+          "maxSize": 72,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1.05,
+          "valign": "middle",
+          "textBox": "cap",
+          "grow": 1
         },
         {
-          "id": "sown", "type": "text", "visibleIf": "sown", "text": "SOWN {sown|D MMM|upper}", "weight": 700, "size": 24,
-          "fit": "shrink", "minSize": 18, "maxLines": 1, "letterSpacing": 1, "h": 32
+          "id": "sown",
+          "type": "text",
+          "visibleIf": "sown",
+          "text": "SOWN {sown|D MMM|upper}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "letterSpacing": 1,
+          "h": 32
         },
         {
-          "id": "harvest", "type": "text", "visibleIf": "harvest", "text": "HARVEST {harvest|upper}", "weight": 700,
-          "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "letterSpacing": 1, "h": 32
+          "id": "harvest",
+          "type": "text",
+          "visibleIf": "harvest",
+          "text": "HARVEST {harvest|upper}",
+          "weight": 700,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "letterSpacing": 1,
+          "h": 32
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "plant": "Courgette", "sown": "2026-04-18", "harvest": "Jul–Sep", "icon": "lucide:sprout" } },
-    { "name": "Long values", "values": { "plant": "Purple sprouting broccoli", "sown": "2026-05-23", "harvest": "Late Feb–Apr", "icon": "lucide:leaf" } },
-    { "name": "Minimal", "values": { "plant": "Mint", "sown": "", "harvest": "", "icon": "lucide:plant-pot" } }
+    {
+      "name": "Typical",
+      "values": {
+        "plant": "Courgette",
+        "sown": "2026-04-18",
+        "harvest": "Jul–Sep",
+        "icon": "lucide:sprout"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "plant": "Purple sprouting broccoli",
+        "sown": "2026-05-23",
+        "harvest": "Late Feb–Apr",
+        "icon": "lucide:leaf"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "plant": "Mint",
+        "sown": "",
+        "harvest": "",
+        "icon": "lucide:plant-pot"
+      }
+    }
   ]
 }

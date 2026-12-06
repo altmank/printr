@@ -4,59 +4,300 @@
   "id": "plumbing/boiler-service",
   "name": "Boiler Service",
   "description": "Boiler service record: next due date, engineer, phone and Gas Safe no.",
-  "tags": ["plumbing", "boiler", "service", "gas safe", "heating", "annual", "engineer", "reminder", "maintenance"],
+  "tags": [
+    "plumbing",
+    "boiler",
+    "service",
+    "gas safe",
+    "heating",
+    "annual",
+    "engineer",
+    "reminder",
+    "maintenance"
+  ],
   "category": "plumbing",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "last", "label": "Last service", "type": "date", "default": "today", "required": true },
-    { "id": "months", "label": "Service every", "type": "number", "default": 12, "min": 1, "max": 36, "step": 1, "unit": "months", "required": true },
-    { "id": "engineer", "label": "Engineer", "type": "text", "default": "A. Patel Heating", "placeholder": "A. Patel Heating", "maxLength": 28 },
-    { "id": "phone", "label": "Phone", "type": "text", "default": "555-0100", "placeholder": "555-0100", "maxLength": 14 },
-    { "id": "reg_scheme", "label": "Register", "type": "choice", "default": "Gas Safe", "allowCustom": true, "maxLength": 10, "options": ["Gas Safe", "OFTEC", "HETAS"] },
-    { "id": "reg_no", "label": "Reg. no.", "type": "text", "default": "548213", "placeholder": "548213", "maxLength": 10 }
+    {
+      "id": "last",
+      "label": "Last service",
+      "type": "date",
+      "default": "today",
+      "required": true
+    },
+    {
+      "id": "months",
+      "label": "Service every",
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 36,
+      "step": 1,
+      "unit": "months",
+      "required": true
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "type": "text",
+      "default": "A. Patel Heating",
+      "placeholder": "A. Patel Heating",
+      "maxLength": 28
+    },
+    {
+      "id": "phone",
+      "label": "Phone",
+      "type": "text",
+      "default": "555-0100",
+      "placeholder": "555-0100",
+      "maxLength": 14
+    },
+    {
+      "id": "reg_scheme",
+      "label": "Register",
+      "type": "choice",
+      "default": "Gas Safe",
+      "allowCustom": true,
+      "maxLength": 10,
+      "options": [
+        "Gas Safe",
+        "OFTEC",
+        "HETAS"
+      ]
+    },
+    {
+      "id": "reg_no",
+      "label": "Reg. no.",
+      "type": "text",
+      "default": "548213",
+      "placeholder": "548213",
+      "maxLength": 10
+    }
   ],
-  "defaults": { "font": "barlow-condensed" },
+  "defaults": {
+    "font": "barlow-condensed"
+  },
   "elements": [
     {
-      "id": "main", "type": "group", "zone": "body",
-      "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "start" },
+      "id": "main",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 8,
+        "align": "stretch",
+        "justify": "start"
+      },
       "children": [
         {
-          "id": "kicker_row", "type": "group", "h": 32,
-          "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "start" },
+          "id": "kicker_row",
+          "type": "group",
+          "h": 32,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "boiler", "type": "icon", "w": 32, "h": 32, "icon": "mdi:water-boiler" },
-            { "id": "kicker", "type": "text", "grow": 1, "text": "NEXT SERVICE DUE", "weight": 700, "size": 22, "letterSpacing": 1, "align": "left", "valign": "middle" }
+            {
+              "id": "boiler",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "mdi:water-boiler"
+            },
+            {
+              "id": "kicker",
+              "type": "text",
+              "grow": 1,
+              "text": "NEXT SERVICE DUE",
+              "weight": 700,
+              "size": 22,
+              "letterSpacing": 1,
+              "align": "left",
+              "valign": "middle"
+            }
           ]
         },
-        { "id": "due", "type": "text", "grow": 1, "text": "{last|add:{months}m|D MMM YYYY}", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 112, "maxLines": 1, "align": "left", "valign": "middle", "textBox": "cap" },
-        { "id": "rule", "type": "rect", "h": 3, "fill": "black" },
         {
-          "id": "who", "type": "group", "h": 28, "visibleIf": "engineer|phone",
-          "stack": { "direction": "row", "gap": 12, "align": "center", "justify": "start" },
+          "id": "due",
+          "type": "text",
+          "grow": 1,
+          "text": "{last|add:{months}m|D MMM YYYY}",
+          "weight": 800,
+          "size": 96,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 112,
+          "maxLines": 1,
+          "align": "left",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "rule",
+          "type": "rect",
+          "h": 3,
+          "fill": {
+            "pattern": "stripes",
+            "width": 3,
+            "gap": 7,
+            "angle": 90
+          }
+        },
+        {
+          "id": "who",
+          "type": "group",
+          "h": 28,
+          "visibleIf": "engineer|phone",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "engineer", "type": "text", "grow": 1, "text": "{engineer}", "weight": 700, "size": 26, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle", "hideIfEmpty": false },
-            { "id": "phone", "type": "text", "text": "{phone}", "weight": 700, "size": 26, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "middle" }
+            {
+              "id": "engineer",
+              "type": "text",
+              "grow": 1,
+              "text": "{engineer}",
+              "weight": 700,
+              "size": 26,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "left",
+              "valign": "middle",
+              "hideIfEmpty": false
+            },
+            {
+              "id": "phone",
+              "type": "text",
+              "text": "{phone}",
+              "weight": 700,
+              "size": 26,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "align": "right",
+              "valign": "middle"
+            }
           ]
         },
         {
-          "id": "facts", "type": "group", "h": 28,
-          "stack": { "direction": "row", "gap": 8, "align": "center", "justify": "start" },
+          "id": "facts",
+          "type": "group",
+          "h": 28,
+          "stack": {
+            "direction": "row",
+            "gap": 8,
+            "align": "center",
+            "justify": "start"
+          },
           "children": [
-            { "id": "last_k", "type": "text", "text": "LAST", "weight": 700, "size": 18, "letterSpacing": 1, "align": "left", "valign": "middle" },
-            { "id": "last", "type": "text", "grow": 1, "text": "{last|D MMM YYYY}", "weight": 700, "size": 26, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left", "valign": "middle" },
-            { "id": "reg_k", "type": "text", "text": "{reg_scheme|upper}", "weight": 700, "size": 18, "letterSpacing": 1, "fit": "shrink", "minSize": 15, "maxLines": 1, "align": "right", "valign": "middle", "visibleIf": "reg_no" },
-            { "id": "reg_no", "type": "text", "text": "{reg_no}", "font": "jetbrains-mono", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "right", "valign": "middle" }
+            {
+              "id": "last_k",
+              "type": "text",
+              "text": "LAST",
+              "weight": 700,
+              "size": 18,
+              "letterSpacing": 1,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "last",
+              "type": "text",
+              "grow": 1,
+              "text": "{last|D MMM YYYY}",
+              "weight": 700,
+              "size": 26,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "reg_k",
+              "type": "text",
+              "text": "{reg_scheme|upper}",
+              "weight": 700,
+              "size": 18,
+              "letterSpacing": 1,
+              "fit": "shrink",
+              "minSize": 15,
+              "maxLines": 1,
+              "align": "right",
+              "valign": "middle",
+              "visibleIf": "reg_no"
+            },
+            {
+              "id": "reg_no",
+              "type": "text",
+              "text": "{reg_no}",
+              "font": "jetbrains-mono",
+              "weight": 700,
+              "size": 24,
+              "fit": "shrink",
+              "minSize": 18,
+              "maxLines": 1,
+              "align": "right",
+              "valign": "middle"
+            }
           ]
         }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "last": "2026-12-05", "months": 12, "engineer": "A. Patel Heating", "phone": "555-0100", "reg_scheme": "Gas Safe", "reg_no": "548213" } },
-    { "name": "Long values", "values": { "last": "2026-09-30", "months": 12, "engineer": "Northfield Heating & Gas Ltd", "phone": "555-0101", "reg_scheme": "Gas Safe", "reg_no": "9047731" } },
-    { "name": "Minimal", "values": { "last": "2026-12-05", "months": 12, "engineer": "", "phone": "", "reg_scheme": "Gas Safe", "reg_no": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "last": "2026-12-05",
+        "months": 12,
+        "engineer": "A. Patel Heating",
+        "phone": "555-0100",
+        "reg_scheme": "Gas Safe",
+        "reg_no": "548213"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "last": "2026-09-30",
+        "months": 12,
+        "engineer": "Northfield Heating & Gas Ltd",
+        "phone": "555-0101",
+        "reg_scheme": "Gas Safe",
+        "reg_no": "9047731"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "last": "2026-12-05",
+        "months": 12,
+        "engineer": "",
+        "phone": "",
+        "reg_scheme": "Gas Safe",
+        "reg_no": ""
+      }
+    }
   ]
 }

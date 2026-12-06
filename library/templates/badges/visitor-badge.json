@@ -4,41 +4,221 @@
   "id": "badges/visitor-badge",
   "name": "Visitor Badge",
   "description": "Visitor sticker with name, company, date and host",
-  "tags": ["badge", "visitor", "name", "reception", "guest", "sign in"],
+  "tags": [
+    "badge",
+    "visitor",
+    "name",
+    "reception",
+    "guest",
+    "sign in"
+  ],
   "category": "badges",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/badge",
   "fields": [
-    { "id": "name", "label": "Name", "type": "text", "default": "Priya Shah", "placeholder": "Priya Shah", "required": true, "maxLength": 32 },
-    { "id": "company", "label": "Company", "type": "text", "default": "Northwind Studio", "placeholder": "Northwind Studio", "maxLength": 40 },
-    { "id": "date", "label": "Date", "type": "date", "default": "today", "required": true },
-    { "id": "host", "label": "Host", "type": "text", "default": "Tom Reyes", "placeholder": "Tom Reyes", "maxLength": 28, "help": "The person they are visiting" }
-  ],
-  "defaults": { "font": "inter" },
-  "elements": [
-    { "id": "band", "type": "text", "zone": "band", "text": "VISITOR", "weight": 900, "size": 36, "letterSpacing": 4, "invert": true, "align": "center", "valign": "middle", "textBox": "cap" },
     {
-      "id": "who", "type": "group", "zone": "name",
-      "stack": { "direction": "column", "gap": 4, "align": "stretch", "justify": "center" },
-      "children": [
-        { "id": "name", "type": "text", "grow": 1, "text": "{name}", "weight": 800, "size": 96, "fit": "fill", "minSize": 32, "maxSize": 104, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "letterSpacing": -1, "align": "center", "valign": "middle", "textBox": "cap" },
-        { "id": "company", "type": "text", "h": 28, "text": "{company}", "weight": 600, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "center", "valign": "middle" }
+      "id": "name",
+      "label": "Name",
+      "type": "text",
+      "default": "Priya Shah",
+      "placeholder": "Priya Shah",
+      "required": true,
+      "maxLength": 32
+    },
+    {
+      "id": "company",
+      "label": "Company",
+      "type": "text",
+      "default": "Northwind Studio",
+      "placeholder": "Northwind Studio",
+      "maxLength": 40
+    },
+    {
+      "id": "date",
+      "label": "Date",
+      "type": "date",
+      "default": "today",
+      "required": true
+    },
+    {
+      "id": "host",
+      "label": "Host",
+      "type": "text",
+      "default": "Tom Reyes",
+      "placeholder": "Tom Reyes",
+      "maxLength": 28,
+      "help": "The person they are visiting"
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "band_frame",
+      "name": "Outline",
+      "type": "rect",
+      "zone": "band",
+      "fill": "none",
+      "stroke": 4,
+      "radius": 8,
+      "strokeStyle": [
+        6,
+        8
       ]
     },
-    { "id": "rule", "type": "rect", "zone": "footer", "anchor": "top", "h": 3, "fill": "black" },
     {
-      "id": "meta", "type": "group", "zone": "footer", "anchor": "bottom", "h": 28,
-      "stack": { "direction": "row", "gap": 16, "align": "center" },
+      "id": "band",
+      "type": "text",
+      "zone": "band",
+      "text": "VISITOR",
+      "weight": 900,
+      "size": 36,
+      "letterSpacing": 6,
+      "align": "center",
+      "valign": "middle",
+      "textBox": "cap"
+    },
+    {
+      "id": "who",
+      "type": "group",
+      "zone": "name",
+      "stack": {
+        "direction": "column",
+        "gap": 4,
+        "align": "stretch",
+        "justify": "center"
+      },
       "children": [
-        { "id": "date", "type": "text", "h": 28, "text": "{date|D MMM YY|upper}", "weight": 800, "size": 18, "letterSpacing": 0.5, "fit": "shrink", "minSize": 15, "maxLines": 1, "valign": "middle" },
-        { "id": "host", "type": "text", "h": 28, "grow": 1, "text": "{host|pre:Host }", "weight": 700, "size": 20, "fit": "shrink", "minSize": 15, "maxLines": 1, "ellipsis": true, "align": "right", "valign": "middle" }
+        {
+          "id": "name",
+          "type": "text",
+          "grow": 1,
+          "text": "{name}",
+          "weight": 800,
+          "size": 96,
+          "fit": "fill",
+          "minSize": 32,
+          "maxSize": 104,
+          "maxLines": 2,
+          "wrap": true,
+          "ellipsis": true,
+          "lineHeight": 1,
+          "letterSpacing": -1,
+          "align": "center",
+          "valign": "middle",
+          "textBox": "cap"
+        },
+        {
+          "id": "company",
+          "type": "text",
+          "h": 28,
+          "text": "{company}",
+          "weight": 600,
+          "size": 24,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "center",
+          "valign": "middle"
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "type": "rect",
+      "zone": "footer",
+      "anchor": "top",
+      "h": 3,
+      "fill": {
+        "pattern": "stripes",
+        "width": 3,
+        "gap": 7,
+        "angle": 90
+      }
+    },
+    {
+      "id": "meta",
+      "type": "group",
+      "zone": "footer",
+      "anchor": "bottom",
+      "h": 28,
+      "stack": {
+        "direction": "row",
+        "gap": 16,
+        "align": "center"
+      },
+      "children": [
+        {
+          "id": "date",
+          "type": "text",
+          "h": 28,
+          "text": "{date|D MMM YY|upper}",
+          "weight": 800,
+          "size": 18,
+          "letterSpacing": 0.5,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "valign": "middle"
+        },
+        {
+          "id": "host",
+          "type": "text",
+          "h": 28,
+          "grow": 1,
+          "text": "{host|pre:Host }",
+          "weight": 700,
+          "size": 20,
+          "fit": "shrink",
+          "minSize": 15,
+          "maxLines": 1,
+          "ellipsis": true,
+          "align": "right",
+          "valign": "middle"
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "name": "Priya Shah", "company": "Northwind Studio", "date": "2026-12-05", "host": "Tom Reyes" } },
-    { "name": "Long values", "values": { "name": "Maximilian Okonkwo-Fitzgerald", "company": "Brightwater Environmental Consulting Ltd", "date": "2026-09-30", "host": "Dr Margaret Delacroix" } },
-    { "name": "Minimal", "values": { "name": "Sam Lee", "company": "", "date": "2026-12-05", "host": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "name": "Priya Shah",
+        "company": "Northwind Studio",
+        "date": "2026-12-05",
+        "host": "Tom Reyes"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "name": "Maximilian Okonkwo-Fitzgerald",
+        "company": "Brightwater Environmental Consulting Ltd",
+        "date": "2026-09-30",
+        "host": "Dr Margaret Delacroix"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "name": "Sam Lee",
+        "company": "",
+        "date": "2026-12-05",
+        "host": ""
+      }
+    }
   ]
 }

@@ -4,21 +4,85 @@
   "id": "basics/big-word",
   "name": "Big Word",
   "description": "One word or short phrase in capitals, as big as it fits",
-  "tags": ["basic", "word", "big", "sign", "quick", "text", "caps", "headline"],
+  "tags": [
+    "basic",
+    "word",
+    "big",
+    "sign",
+    "quick",
+    "text",
+    "caps",
+    "headline"
+  ],
   "category": "basics",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "fields": [
-    { "id": "text", "label": "Text", "type": "text", "default": "Spares", "placeholder": "Spares", "required": true, "maxLength": 24 }
+    {
+      "id": "text",
+      "label": "Text",
+      "type": "text",
+      "default": "Spares",
+      "placeholder": "Spares",
+      "required": true,
+      "maxLength": 24
+    }
   ],
-  "defaults": { "font": "archivo-black" },
+  "defaults": {
+    "font": "archivo-black"
+  },
   "elements": [
-    { "id": "word", "type": "text", "zone": "body", "text": "{text}", "font": "archivo-black", "weight": 900, "size": 140, "fit": "fill", "minSize": 32, "maxSize": 160, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "letterSpacing": -1, "transform": "upper", "align": "center", "valign": "middle", "textBox": "cap" }
+    {
+      "id": "word",
+      "type": "text",
+      "zone": "body",
+      "text": "{text}",
+      "font": "archivo-black",
+      "weight": 900,
+      "size": 140,
+      "fit": "fill",
+      "minSize": 32,
+      "maxSize": 160,
+      "maxLines": 2,
+      "wrap": true,
+      "ellipsis": true,
+      "lineHeight": 1,
+      "letterSpacing": -1,
+      "transform": "upper",
+      "align": "center",
+      "valign": "middle",
+      "textBox": "cap"
+    }
   ],
   "samples": [
-    { "name": "Typical", "values": { "text": "Spares" } },
-    { "name": "Long values", "values": { "text": "Christmas decorations" } },
-    { "name": "Minimal", "values": { "text": "A" } }
+    {
+      "name": "Typical",
+      "values": {
+        "text": "Spares"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "text": "Christmas decorations"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "text": "A"
+      }
+    }
   ]
 }

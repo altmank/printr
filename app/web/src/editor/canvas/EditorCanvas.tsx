@@ -3,7 +3,7 @@
  * overlay (selection, handles, zones, guides) and optional mm rulers. Reads and writes the editor store.
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
-import { StickBands, StickHint, useMediaQuery } from '@/ui';
+import { STICK_HINT_ENABLED, StickBands, StickHint, useMediaQuery } from '@/ui';
 import { useEditor, useEditorStore } from '../model/context';
 import { insertElement, parseInsertKind } from '../model/commands';
 import { labelSize } from '../model/geometry';
@@ -126,7 +126,7 @@ export function EditorCanvas({
         <canvas ref={canvasRef} className={s.bitmap} data-testid="canvas-label" data-look={dots ? 'dots' : 'smooth'} />
         {dots && <StickBands bands={stick} heightDots={label.h} />}
       </div>
-      {interactive && stick.length > 0 && (
+      {STICK_HINT_ENABLED && interactive && stick.length > 0 && (
         <div className={s.stickLine} style={{ left: sv.panX, top: sv.panY + paint.cssH + 10, width: Math.max(paint.cssW, 280) }}>
           <StickHint bands={stick} />
         </div>

@@ -4,49 +4,218 @@
   "id": "electrical/cable-id",
   "name": "Cable ID",
   "description": "Wrap-around cable tag: what it is, length, spec and owner initials",
-  "tags": ["electrical", "cable", "charger", "usb", "lead", "cord", "wrap", "owner", "adapter"],
+  "tags": [
+    "electrical",
+    "cable",
+    "charger",
+    "usb",
+    "lead",
+    "cord",
+    "wrap",
+    "owner",
+    "adapter"
+  ],
   "category": "electrical",
-  "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
   "layout": "layouts/full",
   "zones": [
-    { "id": "body", "y": "20%", "bottom": "20%" }
+    {
+      "id": "body",
+      "y": "20%",
+      "bottom": "20%"
+    }
   ],
   "fields": [
-    { "id": "name", "label": "Cable", "type": "text", "default": "USB-C → Lightning", "placeholder": "Laptop charger", "required": true, "maxLength": 24 },
-    { "id": "length", "label": "Length", "type": "text", "default": "2 m", "placeholder": "2 m", "maxLength": 8 },
-    { "id": "spec", "label": "Spec", "type": "text", "default": "60 W", "placeholder": "60 W", "maxLength": 16 },
-    { "id": "owner", "label": "Owner initials", "type": "text", "default": "K", "placeholder": "K", "maxLength": 3 }
+    {
+      "id": "name",
+      "label": "Cable",
+      "type": "text",
+      "default": "USB-C → Lightning",
+      "placeholder": "Laptop charger",
+      "required": true,
+      "maxLength": 24
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "type": "text",
+      "default": "2 m",
+      "placeholder": "2 m",
+      "maxLength": 8
+    },
+    {
+      "id": "spec",
+      "label": "Spec",
+      "type": "text",
+      "default": "60 W",
+      "placeholder": "60 W",
+      "maxLength": 16
+    },
+    {
+      "id": "owner",
+      "label": "Owner initials",
+      "type": "text",
+      "default": "K",
+      "placeholder": "K",
+      "maxLength": 3
+    }
   ],
-  "defaults": { "font": "inter" },
+  "defaults": {
+    "font": "inter"
+  },
   "elements": [
     {
-      "id": "row", "type": "group", "zone": "body",
-      "stack": { "direction": "row", "gap": 16, "align": "center", "justify": "start" },
+      "id": "row",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "row",
+        "gap": 16,
+        "align": "center",
+        "justify": "start"
+      },
       "children": [
         {
-          "id": "info", "type": "group", "grow": 1, "h": 144,
-          "stack": { "direction": "column", "gap": 8, "align": "stretch", "justify": "center" },
+          "id": "info",
+          "type": "group",
+          "grow": 1,
+          "h": 144,
+          "stack": {
+            "direction": "column",
+            "gap": 8,
+            "align": "stretch",
+            "justify": "center"
+          },
           "children": [
-            { "id": "name", "type": "text", "grow": 1, "text": "{name}", "weight": 800, "size": 56, "fit": "fill", "minSize": 24, "maxSize": 64, "maxLines": 2, "wrap": true, "ellipsis": true, "lineHeight": 1.0, "align": "left", "valign": "middle", "textBox": "cap" },
             {
-              "id": "specs", "type": "group", "h": 28, "visibleIf": "length|spec",
-              "stack": { "direction": "row", "gap": 12, "align": "center", "justify": "start" },
+              "id": "name",
+              "type": "text",
+              "grow": 1,
+              "text": "{name}",
+              "weight": 800,
+              "size": 56,
+              "fit": "fill",
+              "minSize": 24,
+              "maxSize": 64,
+              "maxLines": 2,
+              "wrap": true,
+              "ellipsis": true,
+              "lineHeight": 1,
+              "align": "left",
+              "valign": "middle",
+              "textBox": "cap"
+            },
+            {
+              "id": "specs",
+              "type": "group",
+              "h": 28,
+              "visibleIf": "length|spec",
+              "stack": {
+                "direction": "row",
+                "gap": 12,
+                "align": "center",
+                "justify": "start"
+              },
               "children": [
-                { "id": "length", "type": "text", "text": "{length}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "left", "valign": "middle" },
-                { "id": "div", "type": "rect", "w": 2, "h": 20, "fill": "black", "visibleIf": "length&spec" },
-                { "id": "spec", "type": "text", "grow": 1, "text": "{spec}", "weight": 700, "size": 24, "fit": "shrink", "minSize": 18, "maxLines": 1, "ellipsis": true, "align": "left", "valign": "middle" }
+                {
+                  "id": "length",
+                  "type": "text",
+                  "text": "{length}",
+                  "weight": 700,
+                  "size": 24,
+                  "fit": "shrink",
+                  "minSize": 18,
+                  "maxLines": 1,
+                  "align": "left",
+                  "valign": "middle"
+                },
+                {
+                  "id": "div",
+                  "type": "rect",
+                  "w": 2,
+                  "h": 20,
+                  "fill": "black",
+                  "visibleIf": "length&spec"
+                },
+                {
+                  "id": "spec",
+                  "type": "text",
+                  "grow": 1,
+                  "text": "{spec}",
+                  "weight": 700,
+                  "size": 24,
+                  "fit": "shrink",
+                  "minSize": 18,
+                  "maxLines": 1,
+                  "ellipsis": true,
+                  "align": "left",
+                  "valign": "middle"
+                }
               ]
             }
           ]
         },
-        { "id": "owner", "type": "text", "w": 64, "h": 64, "text": "{owner|upper}", "weight": 800, "size": 36, "fit": "shrink", "minSize": 18, "maxLines": 1, "align": "center", "valign": "middle", "invert": true, "radius": "pill", "padding": [0, 8] }
+        {
+          "id": "owner",
+          "type": "text",
+          "w": 64,
+          "h": 64,
+          "text": "{owner|upper}",
+          "weight": 800,
+          "size": 36,
+          "fit": "shrink",
+          "minSize": 18,
+          "maxLines": 1,
+          "align": "center",
+          "valign": "middle",
+          "invert": true,
+          "radius": "pill",
+          "padding": [
+            0,
+            8
+          ]
+        }
       ]
     }
   ],
   "samples": [
-    { "name": "Typical", "values": { "name": "USB-C → Lightning", "length": "2 m", "spec": "60 W", "owner": "K" } },
-    { "name": "Long values", "values": { "name": "Gaming laptop charger", "length": "1.8 m", "spec": "240 W USB-C PD", "owner": "MJR" } },
-    { "name": "Minimal", "values": { "name": "Camera battery", "length": "", "spec": "", "owner": "" } }
+    {
+      "name": "Typical",
+      "values": {
+        "name": "USB-C → Lightning",
+        "length": "2 m",
+        "spec": "60 W",
+        "owner": "K"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "name": "Gaming laptop charger",
+        "length": "1.8 m",
+        "spec": "240 W USB-C PD",
+        "owner": "MJR"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "name": "Camera battery",
+        "length": "",
+        "spec": "",
+        "owner": ""
+      }
+    }
   ]
 }

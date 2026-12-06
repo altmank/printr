@@ -17,7 +17,11 @@ describe('stick risk', () => {
     expect(bands[0]?.y1).toBeLessThanOrEqual(60);
   });
 
-  it('stays quiet when the band keeps a side margin', async () => {
-    expect(await bandsOf(band(16, 352))).toEqual([]);
+  it('flags a wide band even when it keeps a side margin (over 55% of the width)', async () => {
+    expect((await bandsOf(band(16, 352))).length).toBeGreaterThan(0);
+  });
+
+  it('stays quiet for a band narrower than 55% of the width', async () => {
+    expect(await bandsOf(band(117, 150))).toEqual([]);
   });
 });
