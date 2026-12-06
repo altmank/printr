@@ -239,7 +239,7 @@
 .cardStatus {
   align-items: flex-start;
 }
-/* "Stays connected for 4 more min" and the Settings link each wrap as a whole. */
+/* The Settings link moves to its own line rather than breaking. */
 .cardKeep {
   display: flex;
   flex-wrap: wrap;
@@ -256,7 +256,7 @@
 .forget:hover:not(:disabled) {
   background: var(--danger-soft);
 }
-.cardKeep > * {
+.cardLink {
   white-space: nowrap;
 }
 .cardLink {
@@ -452,5 +452,19 @@
   .offlineActions {
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+/* Phone: the card's actions drop below the text so long statuses keep their width. */
+@media (pointer: coarse) {
+  .card {
+    flex-wrap: wrap;
+  }
+  .cardText {
+    flex-basis: calc(100% - var(--sp-12) - var(--sp-3));
+  }
+  .cardActions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
   }
 }

@@ -15,6 +15,7 @@ import { LibraryCard } from './LibraryCard';
 import { LibraryShell } from './LibraryShell';
 import { SearchField, useSearchHotkeys } from './SearchField';
 import { Hint, Section } from './Section';
+import { StartPair } from './StartPair';
 import { useLibrarySearch, useLibraryView, useSavedItems, type LibraryView } from './useLibrarySearch';
 import s from './HomeScreen.module.css';
 
@@ -227,9 +228,7 @@ export function HomeScreen() {
             <Grid items={popular} label="Popular templates" row />
           </Section>
         )}
-        <Hint icon={<History />}>
-          {phone ? 'Labels you print show up here for one-tap reprints.' : 'Labels you print show up here for one-tap reprints. Star one to keep it close.'}
-        </Hint>
+        <StartPair templateCount={catalog.templates.length} onNew={newLabel} onBrowse={() => setHomeView({ section: 'templates' })} />
         {saved.length > 0 && myLabels}
         {templateGroups(groups)}
       </>
@@ -261,7 +260,8 @@ export function HomeScreen() {
     );
   }
 
-  const chips = section !== 'mine' && catalog.categories.length > 0 && (
+  // Desktop filters by category in the sidebar; the chips are the phone's way in.
+  const chips = phone && section !== 'mine' && catalog.categories.length > 0 && (
     <CategoryChips categories={catalog.categories} value={category} onChange={setCategory} counts={categoryCounts} scroll={phone} />
   );
 

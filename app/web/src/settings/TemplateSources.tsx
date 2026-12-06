@@ -6,6 +6,7 @@
 import { ArrowDown, ArrowUp, Copy, Library, MoreHorizontal, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { syncNow } from '@/app/registry/service';
+import { getSourceState } from '@/app/registry/sources';
 import {
   addSource, moveSource, normaliseSourceUrl, sourceNameFromUrl, removeSource, setSourceEnabled, useTemplateSources, type SourceState, type TemplateSource,
 } from '@/app/registry/sources';
@@ -13,6 +14,16 @@ import { Badge, Button, Dialog, Field, IconButton, Menu, Switch, TextField, toas
 import { cx } from '@/ui/cx';
 import { Group, Row } from './rows';
 import s from './Settings.module.css';
+
+/** Sync every enabled source, then say what happened (an unchanged sync would otherwise look like nothing). */
+async function syncAll(sources: TemplateSource[]) {
+  await syncNow();
+  const states = sources.filter((x) => x.enabled).map((x) => getSourceState(x.id));
+  const failed = states.filter((x) => x.status === 'error' || x.status === 'offline').length;
+  const updated = states.filter((x) => x.status === 'updated').length;
+  if (failed) toast(failed === states.length ? 'Couldn’t reach your template sources. Using saved copies.' : `${failed} source${failed > 1 ? 's' : ''} couldn’t sync. Using saved copies.`);
+  else toast(updated ? 'Templates updated' : 'Templates are up to date');
+}
 
 export function TemplateSources() {
   const { sources, state } = useTemplateSources();
@@ -23,7 +34,7 @@ export function TemplateSources() {
   return (
     <Group icon={<Library />} title="Template sources">
       <Row title="Shared templates" hint="Ready-made labels from online libraries. They update by themselves and stay available offline.">
-        <Button icon={<RefreshCw className={cx(anySyncing && s.spin)} />} disabled={anySyncing || !sources.some((x) => x.enabled)} onClick={() => void syncNow()}>
+        <Button icon={<RefreshCw className={cx(anySyncing && s.spin)} />} disabled={anySyncing || !sources.some((x) => x.enabled)} onClick={() => void syncAll(sources)}>
           {anySyncing ? 'Syncing…' : 'Sync all'}
         </Button>
       </Row>

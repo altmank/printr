@@ -4,22 +4,23 @@
  * light and dark, from a production build with the mock printer. Writes only the files it names.
  *
  *   node app/web/scripts/screens.mjs            # build + capture
- *   node app/web/scripts/screens.mjs --no-build
  */
 import { chromium } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const webDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outShots = resolve(webDir, '../../design/screens');
-const dist = join(tmpdir(), 'printr-screens-dist');
 const args = process.argv.slice(2);
+// own temp build per run (parallel runs must not share a dist); removed on exit
+const dist = mkdtempSync(join(tmpdir(), 'printr-screens-'));
+process.on('exit', () => rmSync(dist, { recursive: true, force: true }));
 
-if (!args.includes('--no-build') || !existsSync(join(dist, 'index.html'))) {
+{
   const r = spawnSync(process.execPath, [join(webDir, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', dist, '--emptyOutDir', '--logLevel', 'warn'], {
     cwd: webDir,
     stdio: 'inherit',

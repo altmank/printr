@@ -103,3 +103,15 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Phone: one scrolling row of scenes, so the open sheet never sits on top of the nav. */
+@media (pointer: coarse) {
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .link {
+    flex: none;
+  }
+}

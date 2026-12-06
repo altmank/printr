@@ -48,11 +48,11 @@ jobs:
     needs: version
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
@@ -77,7 +77,7 @@ jobs:
           v=${{ needs.version.outputs.version }}
           mkdir -p dist-release
           cp app/desktop/src-tauri/target/release/bundle/nsis/*_${v}_*-setup.exe "dist-release/PrintR-${v}-windows-x64-setup.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist-release/*
@@ -87,25 +87,30 @@ jobs:
     needs: version
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
           cache-dependency-path: |
             app/core/pnpm-lock.yaml
             app/web/pnpm-lock.yaml
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+          # Gradle caches + wrapper, keyed on *.gradle* and gradle-wrapper.properties. (gradle/actions v6 moved its
+          # caching into a closed-source library, so it is not used here.)
+          cache: gradle
+          cache-dependency-path: |
+            app/web/android/**/*.gradle*
+            app/web/android/gradle/wrapper/gradle-wrapper.properties
+      - uses: android-actions/setup-android@v4
         with:
           packages: 'platforms;android-36 build-tools;36.0.0'
-      - uses: gradle/actions/setup-gradle@v4
       - name: Set version
         run: node tools/release/set-version.mjs ${{ needs.version.outputs.version }}
       - name: Install
@@ -144,7 +149,7 @@ jobs:
       - name: Remove keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: android
           path: dist-release/*
@@ -156,7 +161,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist-release
           merge-multiple: true

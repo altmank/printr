@@ -17,11 +17,13 @@ export interface RenderReport {
   readonly overflow: readonly string[];
   /** Per text element, what was really drawn (size used, lines, ink bounds). Empty when core cannot draw. */
   readonly text: ReadonlyMap<string, TextReport>;
+  /** Layout id → why the renderer could not draw it (QR too long, icon or image that did not load, bad barcode). */
+  readonly problems: ReadonlyMap<string, string>;
   /** Where each text element's ink sits inside its box, relative to the box (so it follows moves until the next render). */
   readonly ink: InkMap;
 }
 
-export const EMPTY_REPORT: RenderReport = { overflow: [], text: new Map(), ink: new Map() };
+export const EMPTY_REPORT: RenderReport = { overflow: [], text: new Map(), ink: new Map(), problems: new Map() };
 
 /** UI state that is not part of the document and never enters undo history. */
 export interface UiState {

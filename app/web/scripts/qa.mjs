@@ -2,13 +2,13 @@
 // viewports, click every visible control, and flag dead (nothing changes) or unnamed controls.
 // Writes design/qa/web/<viewport>/<screen>.png and design/qa/web/report.md (+ report.json).
 //
-// Usage: node scripts/qa.mjs [--no-build] [--no-crawl] [--routes /,/settings] [--only desktop|phone] [--max 80] [--dark]
+// Usage: node scripts/qa.mjs [--keep] [--no-build] [--no-crawl] [--routes /,/settings] [--only desktop|phone] [--max 80] [--dark]
 // Exit code 1 if any dead or unnamed control is found (so it can gate a MILESTONE).
 import { chromium } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -20,10 +20,20 @@ const args = process.argv.slice(2);
 const flag = (f) => args.includes(f);
 const opt = (f, d) => (args.includes(f) ? args[args.indexOf(f) + 1] : d);
 const maxPerScreen = Number(opt('--max', 80));
-const outDir = join(tmpdir(), 'printr-qa-dist');
+// Each run builds into its own temp dir so parallel runs (several lanes) never delete each other's build.
+// --no-build reuses the last build kept with --keep (path in printr-qa-last.txt).
+const lastFile = join(tmpdir(), 'printr-qa-last.txt');
+const last = existsSync(lastFile) ? readFileSync(lastFile, 'utf8').trim() : '';
+const reuse = flag('--no-build') && last && existsSync(join(last, 'index.html'));
+const outDir = reuse ? last : mkdtempSync(join(tmpdir(), 'printr-qa-'));
+const ownBuild = !reuse;
+process.on('exit', () => {
+  if (ownBuild && !flag('--keep')) rmSync(outDir, { recursive: true, force: true });
+  else if (ownBuild) writeFileSync(lastFile, outDir);
+});
 
 // ---------- build + static server ----------
-if (!flag('--no-build') || !existsSync(join(outDir, 'index.html'))) {
+if (ownBuild) {
   console.log('building…');
   const vite = join(webDir, 'node_modules/vite/bin/vite.js');
   const r = spawnSync(process.execPath, [vite, 'build', '--outDir', outDir, '--emptyOutDir', '--logLevel', 'warn'], {

@@ -1,0 +1,86 @@
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+.tile {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  min-height: 76px;
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+.tile:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+.tile:active {
+  transform: scale(0.99);
+}
+.tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--ink-2);
+}
+.tile[data-primary] .icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon svg {
+  width: 20px;
+  height: 20px;
+}
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.line {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+.arrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.tile:hover .arrow {
+  transform: translateX(2px);
+  color: var(--ink-2);
+}
+
+@media (max-width: 720px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: var(--sp-2);
+  }
+  .tile {
+    min-height: 64px;
+    padding: var(--sp-3) var(--sp-4);
+  }
+}

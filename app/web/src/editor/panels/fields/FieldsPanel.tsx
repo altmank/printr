@@ -298,7 +298,7 @@ function DefaultRow({ field, set, testId }: { field: Field; set: (p: Record<stri
           </Row>
           <Row testId={`${testId}-step`} label="Step">
             <NumberField
-              aria-label="Added per label"
+              aria-label="Step: added per label"
               value={field.step ?? 1}
               onChange={(v) => {
                 const step = Math.round(v);

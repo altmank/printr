@@ -2,14 +2,12 @@
  * The editor's one swap point for drawing the label: the exact 1-bit print bitmap (1 dot = 1 px) plus what the
  * renderer reports (text that overflowed, what each text element really drew), and for the design canvas a smooth
  * (anti-aliased) drawing at screen resolution from the same render call, so its layout is the print layout.
- * Dots go through the app's shared renderer (`@/render`); the smooth look calls core with the same library lookups
- * until `renderLabel` takes `smooth`. Field values default to each field's
- * `default`. If core cannot draw the document, the result is a blank sheet of the right size, so the paper still shows
+ * Both looks call core with the library's lookups and assets (as `@/render` does) and keep core's draw issues, which
+ * `renderLabel` drops. Field values default to each field's `default`. If core cannot draw the document, the result is a blank sheet of the right size, so the paper still shows
  * at the true aspect.
  */
 import { browserCanvasFactory, createBitmap1, getDot, render, type Bitmap1, type RenderCanvas, type Box, type LaidOutElement, type FieldValues, type LayoutResult, type Template, type TextReport } from '@p1l/core';
-import { libraryLookups } from '@/library/catalog';
-import { renderLabel } from '@/render';
+import { assetsFor, libraryLookups } from '@/library/catalog';
 import { insetsOf, labelSize, type InkMap, type Insets } from '../model/geometry';
 import { EMPTY_REPORT, type RenderReport } from '../model/types';
 
@@ -24,6 +22,17 @@ export interface Preview {
 
 /** How the design canvas looks: the printer's dots, or smooth at `scale` device pixels per dot. */
 export type Look = { readonly dots: true } | { readonly dots: false; readonly scale: number; readonly ink: string; readonly paper: string };
+
+/** Renderer issues keyed by layout id (issue paths are layout paths such as `elements[3]`). */
+export function problemsOf(layout: LayoutResult, issues: readonly { path: string; message: string }[]): Map<string, string> {
+  const byPath = new Map(layout.elements.map((e) => [e.path, e.id]));
+  const out = new Map<string, string>();
+  for (const i of issues) {
+    const id = byPath.get(i.path);
+    if (id !== undefined && !out.has(id)) out.set(id, i.message);
+  }
+  return out;
+}
 
 const overflowOf = (text: ReadonlyMap<string, TextReport>): string[] => [...text].filter(([, t]) => t.overflow).map(([id]) => id);
 
@@ -86,15 +95,13 @@ export function inkInsets(layout: LayoutResult, text: ReadonlyMap<string, TextRe
 
 export async function renderPreview(doc: Template, values: FieldValues = {}, look: Look = { dots: true }): Promise<Preview> {
   try {
-    if (!look.dots) {
-      const r = await render(doc, values, {
-        ...libraryLookups, canvasFactory: browserCanvasFactory(), mode: 'preview', smooth: true, scale: look.scale, ink: look.ink, paper: look.paper,
-      });
-      const report = { overflow: overflowOf(r.text), text: r.text, ink: inkInsets(r.layout, r.text, r.bitmap) };
-      return { bitmap: r.bitmap, report, ok: true, smooth: r.canvas };
-    }
-    const r = await renderLabel(doc, values, { mode: 'print' });
-    return { bitmap: r.bitmap, report: { overflow: r.overflow, text: r.text, ink: inkInsets(r.layout, r.text, r.bitmap) }, ok: true };
+    const assets = assetsFor(doc.id);
+    const base = { ...libraryLookups, canvasFactory: browserCanvasFactory(), ...(assets ? { assets } : {}) };
+    const r = look.dots
+      ? await render(doc, values, { ...base, mode: 'print' })
+      : await render(doc, values, { ...base, mode: 'preview', smooth: true, scale: look.scale, ink: look.ink, paper: look.paper });
+    const report = { overflow: overflowOf(r.text), text: r.text, ink: inkInsets(r.layout, r.text, r.bitmap), problems: problemsOf(r.layout, r.issues) };
+    return look.dots ? { bitmap: r.bitmap, report, ok: true } : { bitmap: r.bitmap, report, ok: true, smooth: r.canvas };
   } catch {
     const { w, h } = labelSize(doc);
     return { bitmap: createBitmap1(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))), report: EMPTY_REPORT, ok: false };

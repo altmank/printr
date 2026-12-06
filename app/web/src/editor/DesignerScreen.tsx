@@ -4,7 +4,7 @@ import { useLocation } from 'wouter';
 import type { Template } from '@p1l/core';
 import { setOpenDesigner } from '@/app/open-designer';
 import { routes } from '@/app/routes';
-import { getPlatform, type AppPlatform } from '@/platform';
+import { getPlatform } from '@/platform';
 import { duplicateTemplate, getLabel, isSavedId, resolveTemplate, saveTemplate } from '@/library/store';
 import { Button, EmptyState, useIsPhone } from '@/ui';
 import { DesktopDesigner } from './desktop/DesktopDesigner';
@@ -73,9 +73,8 @@ export function DesignerScreen({ docId }: { docId: string }) {
     document.addEventListener('focusout', flush);
     window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);
-    // Native close (Tauri window, Android pause): the platform waits for the save. Optional until it lands in AppPlatform.
-    const app: AppPlatform & { onBeforeClose?: (cb: () => Promise<void> | void) => () => void } = getPlatform().app;
-    const offClose = app.onBeforeClose?.(() => autosave?.flush());
+    // Native close: the desktop window waits for the save (up to 2 s); Android flushes on pause. Undefined in browsers.
+    const offClose = getPlatform().app.onBeforeClose?.(() => autosave?.flush());
     return () => {
       offClose?.();
       document.removeEventListener('visibilitychange', onVisibility);

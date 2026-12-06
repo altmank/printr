@@ -1,7 +1,8 @@
 import type { Element } from '@p1l/core';
 import type { KeyboardEvent } from 'react';
 import { InspectorSection } from '@/ui';
-import { useEditorStore } from '../../model/context';
+import { useEditor, useEditorStore } from '../../model/context';
+import { Caption } from '../controls';
 import { FieldsPanel } from '../fields/FieldsPanel';
 import { useSelectionInfo } from '../hooks';
 import s from '../panels.module.css';
@@ -47,12 +48,29 @@ export function Inspector() {
         </>
       ) : (
         <>
+          <Problems ids={ids} />
           {els.length > 0 && <GeometrySection els={els} />}
           {els.length > 0 && <ArrangeSection els={els} />}
           {els.length > 0 && <TypeSection els={els} />}
           {zones.length === 1 && zones[0] && <ZoneSection zone={zones[0]} />}
         </>
       )}
+    </div>
+  );
+}
+
+/** Why the renderer could not draw a selected element (component children count for their instance). */
+function Problems({ ids }: { ids: readonly string[] }) {
+  const problems = useEditor((st) => st.render.problems);
+  const msgs = [...problems].filter(([id]) => ids.some((sel) => id === sel || id.startsWith(`${sel}/`))).map(([, m]) => m);
+  if (msgs.length === 0) return null;
+  return (
+    <div className={s.problems}>
+      {[...new Set(msgs)].map((m) => (
+        <Caption key={m} tone="danger" testId="inspector-problem">
+          Can't draw: {m}
+        </Caption>
+      ))}
     </div>
   );
 }

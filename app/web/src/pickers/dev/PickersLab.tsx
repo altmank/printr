@@ -35,10 +35,12 @@ export function PickersLab({ scene }: { scene?: string | undefined }) {
           </a>
         ))}
       </nav>
-      <Button variant="primary" onClick={() => setOpen(true)}>
-        Open {current}
-      </Button>
-      {last && <p className={s.result}>Picked: {last}</p>}
+      <div inert={open || undefined}>
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          Open {current}
+        </Button>
+        {last && <p className={s.result}>Picked: {last}</p>}
+      </div>
 
       {(current === 'icons' || current === 'icons-current') && (
         <IconPicker

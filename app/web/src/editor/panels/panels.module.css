@@ -194,3 +194,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.problems {
+  padding: var(--space-2) var(--space-4) 0;
+}
