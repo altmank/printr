@@ -7,10 +7,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { labelStore } from '@/library/store';
 import { usePrinter, type PrintHandle } from '@/printer';
 import { labelDims, renderLabel } from '@/render';
-import { toast } from '@/ui';
+import { stickBands, toast, type StickBand } from '@/ui';
 import {
   MAX_COPIES, advanceCounters, counterRange, initialValues, invalidReason, labelCount, needsPerCopy, overflowWarnings,
-  usedCounters, withSteps, type OverflowWarning,
+  drawProblems, usedCounters, withSteps, type OverflowWarning,
 } from './logic';
 
 const PREVIEW_DEBOUNCE_MS = 120;
@@ -18,6 +18,12 @@ const PREVIEW_DEBOUNCE_MS = 120;
 export interface QuickPrintPreview {
   readonly canvas: HTMLCanvasElement;
   readonly warnings: readonly OverflowWarning[];
+  /** What the renderer couldn't draw (unknown icon, image not loaded, QR too long), once each. */
+  readonly problems: readonly string[];
+  /** Full-width black bands ("may stick" hint), rows of the previewed bitmap. */
+  readonly stick: readonly StickBand[];
+  /** The previewed bitmap's height in dots (what `stick` rows count against). */
+  readonly heightDots: number;
 }
 
 export interface UseQuickPrintOptions {
@@ -102,7 +108,7 @@ export function useQuickPrint({ template, templateId, dryRun, previewScale, medi
       renderLabel(effective, values, { scale: previewScale, copyIndex, copies, media })
         .then((r) => {
           if (n !== seq.current) return;
-          setPreview({ canvas: r.canvas, warnings: overflowWarnings(r.overflow, r.layout, effective, values) });
+          setPreview({ canvas: r.canvas, warnings: overflowWarnings(r.overflow, r.layout, effective, values), problems: drawProblems(r.issues), stick: stickBands(r), heightDots: r.bitmap.height });
           setPreviewError(null);
         })
         .catch((e: unknown) => {

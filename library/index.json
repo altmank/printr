@@ -171,6 +171,26 @@
       "order": 3
     },
     {
+      "id": "basics/pickup-days",
+      "path": "templates/basics/pickup-days.json",
+      "name": "Pickup Days",
+      "category": "basics",
+      "media": "30x50",
+      "tags": [
+        "bins",
+        "trash",
+        "recycling",
+        "collection",
+        "pickup",
+        "garbage",
+        "reminder",
+        "fridge",
+        "household"
+      ],
+      "thumbnail": "previews/basics/pickup-days.png",
+      "order": 4
+    },
+    {
       "id": "basics/title-subtitle",
       "path": "templates/basics/title-subtitle.json",
       "name": "Title & Subtitle",
@@ -186,7 +206,27 @@
         "simple"
       ],
       "thumbnail": "previews/basics/title-subtitle.png",
-      "order": 4
+      "order": 5
+    },
+    {
+      "id": "basics/pickup-days-tall",
+      "path": "templates/basics/pickup-days-tall.json",
+      "name": "Pickup Days (tall)",
+      "category": "basics",
+      "media": "50x80",
+      "tags": [
+        "bins",
+        "trash",
+        "recycling",
+        "collection",
+        "pickup",
+        "garbage",
+        "reminder",
+        "fridge",
+        "tall"
+      ],
+      "thumbnail": "previews/basics/pickup-days-tall.png",
+      "order": 6
     },
     {
       "id": "kitchen/leftovers",

@@ -5,6 +5,9 @@ mod registry;
 
 pub fn run() {
     tauri::Builder::default()
+        // Self-update from GitHub Releases (latest.json + .sig, pubkey in tauri.conf.json); process for restart.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(ble::Ble::default())
         .invoke_handler(tauri::generate_handler![
             ble::ble_availability,

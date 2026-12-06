@@ -90,8 +90,22 @@ interface InternalStore extends PrinterStore {
   dispose(): void;
 }
 
+/**
+ * Diagnostic job record for the desktop job log. Set on transports that expose a `jobInfo` property
+ * (TauriBleTransport); it is never sent to the printer.
+ */
+export interface JobInfo {
+  readonly media: string | null;
+  readonly widthMm: number | null;
+  readonly lengthMm: number | null;
+  readonly orientation: string | null;
+  readonly offset: { readonly x: number; readonly y: number };
+  readonly copies: number;
+}
+
 interface Job {
   readonly labels: readonly Bitmap1[];
+  readonly info: JobInfo | undefined;
   readonly onProgress: ((job: PrintJob) => void) | undefined;
   readonly controller: AbortController;
   readonly resolve: (status: JobStatus) => void;
@@ -117,7 +131,7 @@ function sameSnapshot(a: PrinterSnapshot, b: PrinterSnapshot): boolean {
 /** Builds a store. Tests use this directly; the app uses the lazy `printerStore` singleton. */
 export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
   const { printers, storage = null, haptics, app, mock = false } = deps;
-  const makePrinter = deps.makePrinter ?? ((t: Transport): PrinterApi => new Printer(t));
+  const makePrinter = deps.makePrinter ?? ((t: Transport): PrinterApi => new Printer(t, { nativeJobs: true }));
   const settings = deps.settings ?? getSettings;
   const listeners = new Set<() => void>();
 
@@ -140,6 +154,8 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
   let found: PrinterDevice[] = [];
   let known: PrinterDevice[] = [];
   let printer: PrinterApi | null = null;
+  /** Transport behind `printer`, for the diagnostic `jobInfo` hand-off. */
+  let linkTransport: Transport | null = null;
   let unlink: (() => void) | null = null;
   let connecting: Promise<void> | null = null;
   /** Bumped whenever the link is replaced or dropped, so late callbacks from an old link are ignored. */
@@ -343,6 +359,7 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     unlink?.();
     unlink = null;
     printer = null;
+    linkTransport = null;
     battery = null;
     link = 'idle';
     return old;
@@ -460,6 +477,7 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
           offDrop();
         };
         printer = p;
+        linkTransport = transport;
         await p.connect();
         if (gen !== linkGen) return;
         link = 'connected';
@@ -579,6 +597,7 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     }
     queue.shift();
     disarmRelease();
+    tagJob(next, linkTransport);
     void run(next, printer);
   }
 
@@ -653,7 +672,12 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     if (job) cancelJob(job);
   }
 
-  function newJob(labels: readonly Bitmap1[], total: number, onProgress: Job['onProgress']): Job & { done: Promise<JobStatus> } {
+  function newJob(
+    labels: readonly Bitmap1[],
+    total: number,
+    onProgress: Job['onProgress'],
+    info?: JobInfo,
+  ): Job & { done: Promise<JobStatus> } {
     let resolve: (status: JobStatus) => void = () => {};
     const done = new Promise<JobStatus>((r) => {
       resolve = r;
@@ -661,6 +685,7 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     const id = nextJobId++;
     return {
       labels,
+      info,
       onProgress,
       controller: new AbortController(),
       resolve,
@@ -669,8 +694,29 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     };
   }
 
-  function enqueue(labels: readonly Bitmap1[], onProgress: Job['onProgress']): PrintHandle {
-    const job = newJob(labels, labels.length, onProgress);
+  /** Hand the job's media/offset to a transport that logs jobs (desktop). Never fails a print. */
+  function tagJob(job: Job, t: Transport | null): void {
+    if (!job.info || !t || !('jobInfo' in t)) return;
+    try {
+      (t as { jobInfo?: unknown }).jobInfo = job.info;
+    } catch {
+      /* diagnostics only */
+    }
+  }
+
+  function jobInfo(media: PrintRequestOptions['media'], copies: number): JobInfo {
+    return {
+      media: media?.key ?? null,
+      widthMm: media?.widthMm ?? null,
+      lengthMm: media?.lengthMm ?? null,
+      orientation: media?.orientation ?? null,
+      offset: { ...settings().printOffset },
+      copies,
+    };
+  }
+
+  function enqueue(labels: readonly Bitmap1[], onProgress: Job['onProgress'], info?: JobInfo): PrintHandle {
+    const job = newJob(labels, labels.length, onProgress, info);
     if (unsupported()) {
       // Fail fast: no queue, no retry, nothing to wait for.
       finish(job, 'failed', undefined, describeAvailability('unsupported'));
@@ -713,6 +759,7 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     return enqueue(
       heads.flatMap((b) => Array.from({ length: copies }, () => b)),
       options.onProgress,
+      jobInfo(options.media, copies),
     );
   }
 
@@ -722,7 +769,7 @@ export function createPrinterStore(deps: PrinterStoreDeps): InternalStore {
     clearFailure();
     autoReconnect = true;
     retryable = null;
-    enqueue(job.labels.slice(job.view.done), job.onProgress);
+    enqueue(job.labels.slice(job.view.done), job.onProgress, job.info);
     return Promise.resolve();
   }
 

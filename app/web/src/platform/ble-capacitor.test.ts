@@ -74,10 +74,10 @@ describe('CapacitorBleTransport', () => {
     t = new CapacitorBleTransport(ble, printer);
   });
 
-  it('connects, reads the MTU, asks for high priority and subscribes to ae02', async () => {
+  it('connects, reads the MTU and subscribes to ae02 (no connection-priority request)', async () => {
     expect(t.maxChunk).toBe(20);
     expect(await t.connect()).toEqual({ id: printer.id, name: printer.name });
-    expect(ble.calls).toEqual([`connect ${printer.id}`, 'priority 1', 'notify ae02']);
+    expect(ble.calls).toEqual([`connect ${printer.id}`, 'notify ae02']);
     expect(t.connected).toBe(true);
     expect(t.maxChunk).toBe(244); // 247 − 3
     expect(t.chunkDelayMs).toBe(12);

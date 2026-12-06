@@ -6,7 +6,7 @@
   "description": "A signal word between two warning triangles, on a solid black band or in a hatched frame.",
   "tags": ["warning", "safety", "signal", "band", "hazard"],
   "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "size": { "w": 384, "h": 56 },
+  "size": { "w": 360, "h": 56 },
   "minSize": { "w": 200, "h": 40 },
   "stretch": "both",
   "params": [

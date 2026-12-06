@@ -8,14 +8,15 @@
  */
 import {
   BleClient,
-  ConnectionPriority,
   ScanMode,
   type ScanResult,
 } from '@capacitor-community/bluetooth-le';
 import { P1L_BLE, type DeviceInfo, type Transport } from '@p1l/core';
 import { KnownDevices } from './known-devices.ts';
+import { toHex, type NativeJobResult, type NativeJobWriter } from './printr-ble-native.ts';
 import {
   PlatformError,
+  type JobPacing,
   type BluetoothAvailability,
   type PrinterDevice,
   type PrinterPlatform,
@@ -36,7 +37,6 @@ export interface BleApi {
   connect(deviceId: string, onDisconnect?: (deviceId: string) => void, options?: { timeout?: number }): Promise<void>;
   disconnect(deviceId: string): Promise<void>;
   getMtu(deviceId: string): Promise<number>;
-  requestConnectionPriority(deviceId: string, p: ConnectionPriority): Promise<void>;
   writeWithoutResponse(deviceId: string, service: string, characteristic: string, value: DataView): Promise<void>;
   startNotifications(deviceId: string, service: string, characteristic: string, cb: (v: DataView) => void): Promise<void>;
   stopNotifications(deviceId: string, service: string, characteristic: string): Promise<void>;
@@ -60,11 +60,45 @@ export class CapacitorBleTransport implements Transport {
   readonly #notify = new Set<(data: Uint8Array) => void>();
   readonly #dropped = new Set<() => void>();
 
+  /**
+   * Whole job in native code (Android: PrintrBlePlugin), so the 12 ms chunk gap holds when the screen dims or the
+   * app is in the background. Present only when a native writer is given; core's Printer then uses it instead of
+   * pacing write() calls from JS timers.
+   */
+  readonly writeJob?: (packets: readonly Uint8Array[], options: JobPacing & { maxChunk: number; gapMs: number }) => Promise<void>;
+  /** Result of the last native job (writes, send time, per-chunk trace), for diagnostics. */
+  lastJob: NativeJobResult | null = null;
+
   constructor(
     private readonly ble: BleApi,
     private readonly device: PrinterDevice,
     private readonly onConnected: (d: PrinterDevice) => void = () => {},
-  ) {}
+    jobWriter?: NativeJobWriter,
+  ) {
+    if (jobWriter) this.writeJob = (packets, options) => this.#writeJobNative(jobWriter, packets, options);
+  }
+
+  async #writeJobNative(
+    writer: NativeJobWriter,
+    packets: readonly Uint8Array[],
+    { maxChunk, gapMs, at }: JobPacing & { maxChunk: number; gapMs: number },
+  ): Promise<void> {
+    if (!this.#connected) throw new PlatformError('disconnected', 'writeJob() before connect()');
+    try {
+      this.lastJob = await writer.writeJob({
+        deviceId: this.device.id,
+        service: P1L_BLE.service,
+        characteristic: P1L_BLE.writeChar,
+        packets: packets.map(toHex),
+        maxChunk: Math.min(maxChunk, this.maxChunk),
+        gapMs,
+        ...(at !== undefined && { at: [...at] }),
+      });
+    } catch (e) {
+      const code = (e as { code?: string }).code === 'disconnected' || !this.#connected ? 'disconnected' : 'write-failed';
+      throw new PlatformError(code, `BLE job write failed: ${message(e)}`, { cause: e });
+    }
+  }
 
   /** MTU − 3 once connected; 20 before. Read it after connect(). */
   get maxChunk(): number {
@@ -86,8 +120,8 @@ export class CapacitorBleTransport implements Transport {
     try {
       options?.signal?.throwIfAborted();
       this.#mtu = await this.ble.getMtu(deviceId);
-      // Faster connection interval for the duration of the link; a hint, so failure is fine.
-      await this.ble.requestConnectionPriority(deviceId, ConnectionPriority.CONNECTION_PRIORITY_HIGH).catch(() => {});
+      // No connection-priority request: the official app never makes one, and HIGH (a shorter interval) lets
+      // Android's write-without-response flow control push data faster than the printer prints (overrun).
       await this.ble.startNotifications(deviceId, P1L_BLE.service, P1L_BLE.notifyChar, (v) => {
         const data = new Uint8Array(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength));
         for (const cb of this.#notify) cb(data);
@@ -164,6 +198,8 @@ export class CapacitorBlePrinters implements PrinterPlatform {
   constructor(
     private readonly ble: BleApi,
     private readonly known: KnownDevices,
+    /** Native job streaming (Android app's PrintrBle plugin). Without it, core paces write() from JS. */
+    private readonly jobWriter?: NativeJobWriter,
   ) {}
 
   /** Never prompts: only re-initializes silently if permission was granted before. */
@@ -238,7 +274,7 @@ export class CapacitorBlePrinters implements PrinterPlatform {
       throw new PlatformError('bluetooth-unavailable', 'Bluetooth is off or not permitted');
     }
     this.#scanning?.stop();
-    return new CapacitorBleTransport(this.ble, device, (d) => this.known.remember(d));
+    return new CapacitorBleTransport(this.ble, device, (d) => this.known.remember(d), this.jobWriter);
   }
 
   async #initialize(): Promise<BluetoothAvailability> {

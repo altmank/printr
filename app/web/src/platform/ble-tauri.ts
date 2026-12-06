@@ -9,6 +9,7 @@
  */
 import { P1L_BLE, type DeviceInfo, type Transport } from '@p1l/core';
 import type { KnownDevices } from './known-devices.ts';
+import { chunkCount, type JobPacing } from './types.ts';
 import {
   PlatformError,
   type BluetoothAvailability,
@@ -135,19 +136,35 @@ export class TauriBleTransport implements Transport {
   }
 
   /**
-   * Replays a job in Rust: each packet chunked to `maxChunk` separately, `gapMs` after every chunk, then
-   * (optionally) disconnects `disconnectAfterMs` later — python/p1l/ble.py's schedule, free of JS timers.
+   * Start-to-start period of a job's chunks when the caller gives no `at` schedule. Measured on the phone running the
+   * official app's loop (write, wait until the stack accepts it, 12 ms): 245 B every ~23 ms printed cleanly, where
+   * Windows at 12 ms after each write (~15 ms start-to-start) overran the printer on real-size labels (blank feed).
+   */
+  jobPeriodMs = 23;
+
+  /**
+   * Extra facts recorded in the next jobs' desktop wire log (`<app data>/logs/jobs/*.trace.json`), e.g.
+   * `{ media, offset }`. The print flow sets it before printing; it is only logged, never sent to the printer.
+   */
+  jobInfo: Record<string, unknown> | null = null;
+
+  /**
+   * Streams a job from Rust (free of JS timers): each packet chunked to `maxChunk` separately, paced by `at`
+   * (default: one chunk every `jobPeriodMs`), then (optionally) disconnects `disconnectAfterMs` later.
    */
   async writeJob(
     packets: readonly Uint8Array[],
-    opts: { gapMs?: number; maxChunk?: number; disconnectAfterMs?: number } = {},
+    opts: JobPacing & { disconnectAfterMs?: number } = {},
   ): Promise<void> {
     if (!this.#connected) throw new PlatformError('disconnected', 'Not connected');
     try {
+      const maxChunk = Math.min(opts.maxChunk ?? this.maxChunk, this.maxChunk);
       await this.api.invoke('ble_write_job', {
         packets: packets.map((p) => Array.from(p)),
-        maxChunk: Math.min(opts.maxChunk ?? this.maxChunk, this.maxChunk),
+        maxChunk,
         gapMs: opts.gapMs ?? this.chunkDelayMs,
+        at: opts.at ? [...opts.at] : Array.from({ length: chunkCount(packets, maxChunk) }, (_, i) => i * this.jobPeriodMs),
+        info: this.jobInfo,
         disconnectAfterMs: opts.disconnectAfterMs ?? null,
       });
     } catch (e) {

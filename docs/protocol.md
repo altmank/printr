@@ -14,7 +14,7 @@ Status: **verified**. A label printed correctly on 2026-12-05 using `python/p1l`
 - Sequence:
   1. Request MTU 512. Windows negotiates 248.
   2. Subscribe to `ae02`.
-  3. Send each packet with write-without-response, in chunks of **MTU − 3** bytes, waiting **12 ms** between chunks.
+  3. Send each packet with write-without-response, in chunks of **MTU − 3** bytes, **one chunk every 23 ms** (see Job write schedule).
   4. Use a job timeout of about 20 s.
 - No pairing, bonding or authentication is needed.
 
@@ -98,7 +98,12 @@ These are 8 bytes, in the form `3A xx 94 00 yy 3C 00 0A`. Examples from one prin
 Reference: `python/p1l` print P1, 2026-12-05 (fed properly). Trace: `app/core/test/printer/fixtures/python-p1lok-real.trace.json`.
 1. Connect, then subscribe to `ae02` before the first write. Send no other setup writes.
 2. Write the 3 packets in order. Chunk each packet on its own to MTU − 3 (MTU 248 on Windows gives 245 B). A chunk never spans two packets, so each 8-byte header goes as its own write.
-3. Use write-without-response. Await each write, then pause ~12 ms. Python's real gaps were 4.8–25.6 ms (Windows timer), 131 ms in total for 1556 B.
+3. Use write-without-response, one chunk every **23 ms**, start to start (`planJob` in `app/core/src/printer/pacing.ts`, `python/p1l/pacing.py`). There is no flow control. Evidence, mostly single prints (one per condition):
+   - **Measured:** unpaced native writes (~12–15 ms per 245 B) of a 5.7 KB job fed ~7 blank labels. It looks like an ingest overrun. Jobs at or under 1556 B printed fine at ~15 ms.
+   - **Measured:** 23 ms per 245 B (~10.6 KB/s, the phone's cadence) prints most labels clean, including a ~95% black 12.7 KB stress label (one mid-print pause, no shift).
+   - **Measured:** printing (busy) starts ~260–300 ms after the first write, by which time ~2.5 KB has arrived at 23 ms. The stress label held ≥~6 KB with no overrun, so the overrun above is a rate limit, not a full buffer.
+   - **Not established:** that gaps or slow sending starve the head. Earlier notes said so; the prints behind that claim were of GARBAGE PICKUP, which fails intermittently at any pace and on the official app too (`docs/hardware.md`). A steady 40 ms delivered that whole job before printing was half done and it still failed.
+   - **Guess:** the planner's 2.5 KB modelled ceiling on tall or very dense labels. It is a conservative guard, untested on paper.
 4. After the last write the printer reports busy about every 400 ms for ~1.2 s (30x50), then goes silent. No idle frame follows. **1.5 s of silence = done.**
 5. Staying connected after the job is fine: print P5 (python, held the link ~11 s past the last busy frame) fed properly, with the feed finishing before the disconnect. Disconnecting after the job (python: ~2.5 s) is a battery/convenience choice, not feed-critical. If you do release, never drop the link while the printer still reports busy (`Printer` `releaseAfterMs` enforces this).
 6. Only one central at a time. A connected phone app stops the printer advertising. A second app reconnecting during a feed is suspected to make the feed stutter (unconfirmed).

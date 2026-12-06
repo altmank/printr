@@ -9,6 +9,7 @@ import { useDesignerShell } from '../shell/useDesignerShell';
 import { FormatBar } from './FormatBar';
 import { MoreSection } from './MoreSection';
 import { PhoneTopBar } from './PhoneTopBar';
+import { UndoPill } from './UndoPill';
 import s from './phone.module.css';
 
 type Tab = 'insert' | 'style' | 'fields' | 'layers';
@@ -66,6 +67,7 @@ export function PhoneDesigner({ onPrint }: PhoneDesignerProps) {
       <PhoneTopBar env={env} />
       <main className={s.canvas} aria-label="Canvas">
         <EditorCanvas insets={{ top: 0, right: 0, bottom: peek, left: 0 }} onContextMenu={(target, x, y) => setMenu({ target, x, y })} />
+        {!editingTextId && <UndoPill env={env} bottom={peek} />}
       </main>
       <nav className={s.toolbar} aria-label="Designer panels">
         {TABS.map((t) => {

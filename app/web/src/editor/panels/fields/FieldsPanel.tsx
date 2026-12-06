@@ -44,11 +44,37 @@ export function insertFieldIntoText(store: EditorStore, fieldId: string): void {
   }
 }
 
+/** Which field card was open, per label, so a reload comes back to it (this tab only). */
+const openKey = (where: string) => `p1l.editor.openField.${where}`;
+
+export function readOpenField(where: string): string | null {
+  try {
+    return sessionStorage.getItem(openKey(where));
+  } catch {
+    return null;
+  }
+}
+
+export function writeOpenField(where: string, fieldId: string | null): void {
+  try {
+    if (fieldId === null) sessionStorage.removeItem(openKey(where));
+    else sessionStorage.setItem(openKey(where), fieldId);
+  } catch {
+    // Storage unavailable (private mode): the card simply starts closed.
+  }
+}
+
 /** The template's fields: the blanks filled in at print time. `embedded` drops the panel header (inspector use). */
 export function FieldsPanel({ embedded = false }: { embedded?: boolean }) {
   const store = useEditorStore();
   const fields = useEditor((st) => st.doc.fields);
-  const [open, setOpen] = useState<string | null>(null);
+  // Keyed by the route: it names the saved label (template ids repeat across copies).
+  const [where] = useState(() => (typeof location === 'undefined' ? '' : location.hash));
+  const [open, setOpenState] = useState<string | null>(() => readOpenField(where));
+  const setOpen = (id: string | null) => {
+    setOpenState(id);
+    writeOpenField(where, id);
+  };
 
   const add = (type: FieldType) => setOpen(addField(store, type));
   const addItems: MenuEntry[] = TYPES.map((t) => ({ label: FIELD_TYPE_LABELS[t], icon: TYPE_ICONS[t], onSelect: () => add(t) }));
@@ -244,7 +270,7 @@ function DefaultRow({ field, set, testId }: { field: Field; set: (p: Record<stri
       return (
         <Row testId={testId} label="Default">
           <CommitText
-            aria-label="Default number"
+            aria-label="Default value"
             inputMode="decimal"
             value={field.default === undefined ? '' : String(field.default)}
             onCommit={(v) => {
@@ -260,7 +286,7 @@ function DefaultRow({ field, set, testId }: { field: Field; set: (p: Record<stri
       return (
         <Row testId={testId} label="Default">
           <Select
-            aria-label="Default date"
+            aria-label="Default value"
             value={mode}
             options={[
               { value: 'none', label: 'None' },
@@ -273,7 +299,7 @@ function DefaultRow({ field, set, testId }: { field: Field; set: (p: Record<stri
             }}
           />
           {mode === 'fixed' && (
-            <TextField type="date" aria-label="Default date value" value={field.default ?? ''} onChange={(e) => e.target.value && set({ default: e.target.value })} />
+            <TextField type="date" aria-label="Default date" value={field.default ?? ''} onChange={(e) => e.target.value && set({ default: e.target.value })} />
           )}
         </Row>
       );
@@ -282,7 +308,7 @@ function DefaultRow({ field, set, testId }: { field: Field; set: (p: Record<stri
       return (
         <Row testId={testId} label="Default">
           <Select
-            aria-label="Default choice"
+            aria-label="Default value"
             value={field.default ?? ''}
             options={[{ value: '', label: 'None' }, ...field.options.map((o) => ({ value: optionValue(o), label: optionLabel(o) }))]}
             onChange={(e) => set({ default: e.target.value || undefined })}

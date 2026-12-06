@@ -2,6 +2,7 @@
  * Recording path for the Android print stack: core's Printer → CapacitorBleTransport → a fake BLE plugin.
  * Proves the exact bytes, chunk sizes and pacing that would hit ae01, without a phone or a label.
  */
+import type { NativeJobRequest, NativeJobWriter } from './printr-ble-native.ts';
 import { createBitmap1, encodeJob, P1L_BLE, Printer, setDot } from '@p1l/core';
 import { describe, expect, it } from 'vitest';
 import { CapacitorBleTransport, type BleApi } from './ble-capacitor.ts';
@@ -18,7 +19,6 @@ function recordingBle(mtu: number) {
     connect: async () => {},
     disconnect: async () => {},
     getMtu: async () => mtu,
-    requestConnectionPriority: async () => {},
     startNotifications: async () => {},
     stopNotifications: async () => {},
     writeWithoutResponse: async (_id, service, char, v) => {
@@ -63,5 +63,35 @@ describe('Printer over CapacitorBleTransport (recording)', () => {
       `job ${want.length} B in ${writes.length} writes, max ${Math.max(...writes.map((w) => w.bytes.length))} B, ` +
         `gaps min ${Math.min(...gaps).toFixed(1)} ms, total ${(writes.at(-1)!.at - writes[0]!.at).toFixed(0)} ms`,
     );
+  });
+
+  it('hands the whole job to the native writer when there is one: same bytes, hex packets, maxChunk 245, gap 12', async () => {
+    const { api, writes } = recordingBle(248);
+    const calls: NativeJobRequest[] = [];
+    const writer: NativeJobWriter = {
+      async writeJob(req) {
+        calls.push(req);
+        return { writes: 1, sendMs: 1, trace: [] };
+      },
+    };
+    const transport = new CapacitorBleTransport(api, { id: 'CD:AC:B0:C5:33:EF', name: 'P1L' }, () => {}, writer);
+    const printer = new Printer(transport, { noStatusGapMs: 10, nativeJobs: true });
+    await printer.connect();
+    const bmp = stripes();
+    await printer.print(bmp);
+
+    expect(writes).toHaveLength(0); // nothing paced from JS
+    expect(calls).toHaveLength(1);
+    const req = calls[0]!;
+    expect(req).toMatchObject({ deviceId: 'CD:AC:B0:C5:33:EF', maxChunk: 245, gapMs: 12 });
+    expect(req.packets).toEqual(encodeJob(bmp).map((p) => Array.from(p, (x) => x.toString(16).padStart(2, '0')).join('')));
+  });
+
+  it('maps a native failure on a dropped link to disconnected', async () => {
+    const { api } = recordingBle(248);
+    const writer: NativeJobWriter = { writeJob: async () => Promise.reject(Object.assign(new Error('gone'), { code: 'disconnected' })) };
+    const transport = new CapacitorBleTransport(api, { id: 'X', name: 'P1L' }, () => {}, writer);
+    await transport.connect();
+    await expect(transport.writeJob!([new Uint8Array([1])], { maxChunk: 245, gapMs: 12 })).rejects.toMatchObject({ code: 'disconnected' });
   });
 });

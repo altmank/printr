@@ -55,7 +55,7 @@ export interface PrintRequestOptions {
    * The label media the bitmaps were rendered for. Each bitmap goes through core `toHeadBitmap(bitmap, media,
    * { offset: settings.printOffset })` before printing. Omit only for bitmaps already 384 dots wide (dev test patterns).
    */
-  media?: Pick<MediaInfo, 'orientation' | 'headDots'>;
+  media?: Pick<MediaInfo, 'orientation' | 'headDots'> & Partial<Pick<MediaInfo, 'key' | 'widthMm' | 'lengthMm'>>;
   /** Each bitmap is printed this many times. Default 1. */
   copies?: number;
   onProgress?: (job: PrintJob) => void;

@@ -515,6 +515,34 @@ describe('print', () => {
     expect(getDot(printed[0]!, headLeft(media) + 5, 2)).toBeTruthy();
   });
 
+  it('hands each job’s media and offset to a transport with a jobInfo slot (desktop job log)', async () => {
+    const printed: Bitmap1[] = [];
+    const seen: unknown[] = [];
+    const { store, printers } = setup({}, { makePrinter: recorder(printed), settings: settingsOf({ printOffset: { x: 3, y: -1 } }) });
+    const open = printers.openTransport.bind(printers);
+    printers.openTransport = async (d: PrinterDevice): Promise<Transport> => {
+      const t = await open(d);
+      Object.defineProperty(t, 'jobInfo', { configurable: true, get: () => seen.at(-1), set: (v) => void seen.push(v) });
+      return t;
+    };
+    await tick();
+    const media = { key: '30x50', widthMm: 50, lengthMm: 30, orientation: 'landscape', headDots: 384 } as const;
+    await Promise.all([store.print([createBitmap1(384, 240)], { media, copies: 2 }).done, tick(1600)]);
+    expect(printed).toHaveLength(2);
+    expect(seen).toEqual([
+      { media: '30x50', widthMm: 50, lengthMm: 30, orientation: 'landscape', offset: { x: 3, y: -1 }, copies: 2 },
+    ]);
+  });
+
+  it('leaves transports without a jobInfo slot alone', async () => {
+    const printed: Bitmap1[] = [];
+    const { store, transports } = setup({}, { makePrinter: recorder(printed) });
+    await tick();
+    await Promise.all([store.print([label()], { media: { orientation: 'landscape', headDots: 384 } }).done, tick(800)]);
+    expect(printed).toHaveLength(1);
+    expect(transports.every((t) => !('jobInfo' in t))).toBe(true);
+  });
+
   it('fails a bitmap that isn’t head-wide when no media is given, without connecting', async () => {
     const { store, snap, transports } = setup();
     await tick();

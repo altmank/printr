@@ -88,9 +88,19 @@ describe('TauriBleTransport', () => {
     await tr.writeJob([new Uint8Array([1]), new Uint8Array([2, 3])], { disconnectAfterMs: 2500 });
     expect(t.calls.at(-1)).toEqual({
       cmd: 'ble_write_job',
-      args: { packets: [[1], [2, 3]], maxChunk: 245, gapMs: 12, disconnectAfterMs: 2500 },
+      args: { packets: [[1], [2, 3]], maxChunk: 245, gapMs: 12, at: [0, 23], info: null, disconnectAfterMs: 2500 },
     });
     expect(tr.connected).toBe(false);
+  });
+
+  it('writeJob: default cadence is one chunk every jobPeriodMs per chunk (packets chunked separately); an explicit at passes through', async () => {
+    const t = fakeTauri({ ble_connect: () => ({ ...device, mtu: 23 }) }); // maxChunk 20
+    const tr = new TauriBleTransport(t.api, device);
+    await tr.connect();
+    await tr.writeJob([new Uint8Array(8), new Uint8Array(41)]);
+    expect((t.calls.at(-1)!.args as { at: number[] }).at).toEqual([0, 23, 46, 69]);
+    await tr.writeJob([new Uint8Array(8)], { at: [0] });
+    expect((t.calls.at(-1)!.args as { at: number[] }).at).toEqual([0]);
   });
 });
 

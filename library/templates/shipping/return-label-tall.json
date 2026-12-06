@@ -10,7 +10,7 @@
   "media": { "size": "50x80", "margin": 12, "supports": ["40x60"] },
   "layout": "layouts/tall-header-body-footer",
   "zones": [
-    { "id": "header", "name": "Band", "x": 0, "right": 0, "y": 8, "h": 64 },
+    { "id": "header", "name": "Band", "x": 12, "right": 12, "y": 8, "h": 64 },
     { "id": "main", "name": "Return to and RMA barcode", "x": 12, "right": 12, "y": 84, "bottom": 80, "stack": { "direction": "column", "gap": 12, "align": "stretch" } },
     { "id": "footer", "name": "Order and reason", "h": 64 }
   ],

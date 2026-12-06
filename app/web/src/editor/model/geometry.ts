@@ -9,6 +9,7 @@
 import {
   DEFAULT_MARGIN_DOTS, layout, MEDIA_SIZES, resolveMedia, shrink, type Box, type LaidOutElement, type LayoutResult, type Template,
 } from '@p1l/core';
+import { libraryLookups } from '@/library/catalog';
 import { isZoneSel, zoneIdOf } from './types';
 
 export type { Box } from '@p1l/core';
@@ -50,12 +51,30 @@ interface Indexed {
 }
 
 const cache = new WeakMap<Template, Indexed>();
+const drawn = new WeakMap<Template, LayoutResult>();
+
+/**
+ * Hands geometry the layout the renderer really drew for `doc` (text measured with the loaded fonts, so stacks and
+ * auto-sized text sit where they print). Visible elements then take their boxes from it; hidden ones keep the
+ * editor's own layout, which the renderer skips.
+ */
+export function setDrawnLayout(doc: Template, lay: LayoutResult): void {
+  drawn.set(doc, lay);
+  cache.delete(doc);
+}
+
+function withDrawn(own: LayoutResult, d: LayoutResult | undefined): LayoutResult {
+  if (!d) return own;
+  const byId = new Map(d.elements.map((e) => [e.id, e]));
+  return { ...own, zones: d.zones, elements: own.elements.map((e) => byId.get(e.id) ?? e) };
+}
 
 function indexed(doc: Template): Indexed {
   let hit = cache.get(doc);
   if (!hit) {
     // Missing values fall back to field defaults inside core resolveFields, so `{location}` shows its default.
-    const result = layout(doc, {}, { includeHidden: true });
+    // Library lookups resolve layout presets (zones) and components, as the renderer does.
+    const result = withDrawn(layout(doc, {}, { ...libraryLookups, includeHidden: true }), drawn.get(doc));
     const byId = new Map<string, LaidOutElement>();
     for (const e of result.elements) if (e.owner === undefined) byId.set(e.id, e);
     hit = { result, byId };

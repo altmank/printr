@@ -74,6 +74,7 @@ export interface FsApi {
   rename(o: { from: string; to: string; directory: string; toDirectory?: string }): Promise<void>;
   readdir(o: { path: string; directory: string }): Promise<{ files: { name: string }[] }>;
   mkdir(o: { path: string; directory: string; recursive?: boolean }): Promise<void>;
+  stat?(o: { path: string; directory: string }): Promise<{ type: string }>;
 }
 
 const toBase64 = (bytes: Uint8Array): string => {
@@ -85,10 +86,13 @@ const fromBase64 = (b64: string): Uint8Array => Uint8Array.from(atob(b64), (c) =
 
 export function capacitorRegistryCache(fs: FsApi, directory = 'DATA', dir = 'registry'): RegistryCache {
   let ready: Promise<void> | undefined;
+  // Stat first: Capacitor logs every rejected call, so mkdir on an existing folder (every start after the first) would
+  // log OS-PLUG-FILE-0010 "already exists" even though it is harmless. Missing stat only happens on the first run.
   const ensureDir = () =>
-    (ready ??= fs.mkdir({ path: dir, directory, recursive: true }).catch(() => {
-      /* exists */
-    }));
+    (ready ??= (async () => {
+      const exists = await fs.stat?.({ path: dir, directory }).then((st) => st.type === 'directory', () => false);
+      if (!exists) await fs.mkdir({ path: dir, directory, recursive: true }).catch(() => {});
+    })());
   const path = (key: string) => `${dir}/${encodeKey(key)}`;
   return {
     async get(key) {

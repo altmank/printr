@@ -39,6 +39,10 @@
   display: grid;
   place-items: center;
 }
+.labelBox {
+  position: relative;
+  line-height: 0;
+}
 .canvas {
   display: block;
   image-rendering: pixelated;
@@ -224,4 +228,14 @@
 }
 .phone .why {
   min-height: 0;
+}
+
+/* Renderer problems: informational, quieter than a field that doesn't fit. */
+.quiet {
+  padding: var(--sp-1) 0;
+  background: none;
+  color: var(--ink-2);
+}
+.quiet svg {
+  color: var(--ink-3);
 }

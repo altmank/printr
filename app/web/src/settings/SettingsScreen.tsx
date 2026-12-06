@@ -164,7 +164,7 @@ function MyRolls({ rolls }: { rolls: readonly CustomRoll[] }) {
   const [editing, setEditing] = useState(false);
   return (
     <>
-      <Row title="My rolls" hint="Third-party label sizes. They appear after 30 × 50 and 50 × 80 everywhere you pick a size.">
+      <Row title="My rolls" hint="Third-party label sizes. They appear after 50 × 30 and 50 × 80 everywhere you pick a size.">
         <Button icon={<Plus />} onClick={() => setEditing(true)}>
           Add size
         </Button>

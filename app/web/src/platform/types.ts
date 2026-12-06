@@ -144,6 +144,70 @@ export interface AppPlatform {
   onBeforeClose?(cb: () => Promise<void> | void): () => void;
 }
 
+// ---------------------------------------------------------------- native job pacing
+
+/**
+ * How a native transport paces a whole job (Tauri ble_write_job, Android PrintrBle.writeJob). Each packet is chunked
+ * on its own at `maxChunk`.
+ * - `at` (one entry per chunk, ms after the first write's start): chunk i starts at max(t0 + at[i], end of chunk
+ *   i−1); `gapMs` is ignored. A length mismatch is rejected before anything is written.
+ * - without `at`: Android waits for the stack to accept each write, then `gapMs` (the official app's loop);
+ *   desktop uses a constant start-to-start cadence (TauriBleTransport.jobPeriodMs, measured from that loop).
+ */
+export interface JobPacing {
+  maxChunk?: number;
+  gapMs?: number;
+  at?: readonly number[];
+}
+
+/** Chunks a job makes at `maxChunk` (each packet chunked on its own). */
+export function chunkCount(packets: readonly Uint8Array[], maxChunk: number): number {
+  return packets.reduce((n, p) => n + Math.ceil(p.length / Math.max(1, maxChunk)), 0);
+}
+
+// ---------------------------------------------------------------- updates
+
+/** A newer release than the running app. */
+export interface AvailableUpdate {
+  /** e.g. "0.2.0" */
+  readonly version: string;
+  /** Release notes (markdown), if the release has them. */
+  readonly notes?: string;
+  /** ISO date of the release. */
+  readonly date?: string;
+  /**
+   * Download, verify and install. Call only when no print is running; it flushes `app.onBeforeClose` callbacks
+   * before the app goes away.
+   * - 'restart' (desktop): signature-checked download, then the installer replaces the app and restarts it.
+   *   The promise usually never resolves because the process exits.
+   * - 'system-installer' (Android): sha256-checked download, then Android's own confirm sheet. Resolves when the
+   *   sheet is shown; the app restarts only if the user confirms.
+   * Rejects with an UpdateError: `network`, `verify-failed` (bad signature / sha256), `permission-denied` (Android: "install
+   * unknown apps" not allowed for PrintR yet; the platform has already opened that settings page), `io`.
+   */
+  install(onProgress?: (received: number, total: number | null) => void): Promise<void>;
+}
+
+export type UpdateErrorCode = 'network' | 'verify-failed' | 'permission-denied' | 'io';
+
+/** Thrown by update checks and installs. `message` is technical; the UI maps `code` to user-facing text. */
+export class UpdateError extends Error {
+  readonly code: UpdateErrorCode;
+  constructor(code: UpdateErrorCode, message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = 'UpdateError';
+    this.code = code;
+  }
+}
+
+export interface UpdatePlatform {
+  readonly installKind: 'restart' | 'system-installer';
+  /** Version of the running app, e.g. "0.1.0". */
+  readonly currentVersion: string;
+  /** Ask GitHub for the latest release. Resolves null when up to date. Rejects with an UpdateError (`network`). */
+  check(): Promise<AvailableUpdate | null>;
+}
+
 // ---------------------------------------------------------------- root
 
 export type PlatformKind = 'web' | 'android' | 'desktop';
@@ -159,6 +223,8 @@ export interface Platform {
   readonly registryCache?: RegistryCache;
   /** Publish templates to GitHub with the user's `gh` login. Desktop app only. */
   readonly publisher?: TemplatePublisher;
+  /** Self-update from GitHub Releases. Desktop (Tauri updater) and Android (APK + system installer); absent on web. */
+  readonly updates?: UpdatePlatform;
 }
 
 export type PlatformErrorCode =

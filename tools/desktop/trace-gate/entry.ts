@@ -5,6 +5,11 @@ import { Printer } from '../../../app/core/src/printer/printer.ts';
 import { TracingTransport } from '../../../app/core/src/transport/tracing.ts';
 import { TauriBleTransport, type TauriApi } from '../../../app/web/src/platform/ble-tauri.ts';
 import job from '../../../app/core/test/printer/fixtures/job-p1lok.json';
+import jobEditor from '../../../app/core/test/printer/fixtures/job-editor-sample.json';
+import jobPickup from '../../../app/core/test/printer/fixtures/job-pickup-days.json';
+import jobDense from '../../../app/core/test/printer/fixtures/job-dense-stress.json';
+import { planJob } from '../../../app/core/src/printer/pacing.ts';
+const FIXTURES: Record<string, { packets: string[] }> = { p1lok: job, 'editor-sample': jobEditor, 'pickup-days': jobPickup, 'dense-stress': jobDense };
 
 const HEIGHT = 240;
 const T = (window as any).__TAURI_INTERNALS__;
@@ -36,7 +41,7 @@ function bitmap() {
 }
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
 
-(window as any).p1lTauriHarness = async (opts: { mode: 'printer' | 'rust'; releaseAfterMs?: number; deviceId?: string }) => {
+(window as any).p1lTauriHarness = async (opts: { mode: 'printer' | 'rust'; releaseAfterMs?: number; deviceId?: string; jsPaced?: boolean; fixture?: string; schedule?: 'plan' | 'default' }) => {
   const log: string[] = [];
   const bm = bitmap();
   const packets = encodeJob(bm);
@@ -48,20 +53,32 @@ const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '
   if (opts.mode === 'rust') {
     await tr.connect();
     log.push('connected maxChunk ' + tr.maxChunk);
-    const jp = job.packets.map((h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16))));
-    await tr.writeJob(jp, { maxChunk: 245, gapMs: 12, disconnectAfterMs: opts.releaseAfterMs ?? 2500 });
+    const fx = FIXTURES[opts.fixture ?? 'p1lok']!;
+    log.push('fixture ' + (opts.fixture ?? 'p1lok') + ': ' + fx.packets.map((h) => h.length / 2).join('+') + ' B');
+    const jp = fx.packets.map((h: string) => Uint8Array.from(h.match(/../g)!.map((x) => parseInt(x, 16))));
+    // 'plan' (default): core's planJob schedule, exactly what Printer passes; 'default': the transport's own cadence.
+    const at = opts.schedule === 'default' ? Array.from({ length: jp.reduce((n, p) => n + Math.ceil(p.length / 245), 0) }, (_, i) => i * tr.jobPeriodMs) : planJob(jp, 245).map((c) => c.at);
+    log.push('schedule ' + (opts.schedule ?? 'plan') + ': last chunk at ' + at.at(-1)!.toFixed(1) + ' ms');
+    await tr.writeJob(jp, { maxChunk: 245, gapMs: 12, ...(opts.schedule === 'default' ? {} : { at }), disconnectAfterMs: opts.releaseAfterMs ?? 2500 });
     await new Promise((r) => setTimeout(r, 300));
     const events = await tr.trace();
-    return { log, rustEvents: events, maxChunk: 245 };
+    return { log, rustEvents: events, maxChunk: 245, packets: fx.packets, at };
   }
-  const tracer = new TracingTransport(tr);
-  const printer = new Printer(tracer, { releaseAfterMs: opts.releaseAfterMs ?? 2500 });
+  // jsPaced: hide writeJob so core paces chunks from JS timers (the pre-959ae22 path), for old-vs-new comparisons.
+  const inner = opts.jsPaced
+    ? (new Proxy(tr, {
+        get: (o, k) => (k === 'writeJob' ? undefined : typeof (o as any)[k] === 'function' ? (o as any)[k].bind(o) : Reflect.get(o, k, o)),
+      }) as TauriBleTransport)
+    : tr;
+  log.push('path: ' + (opts.jsPaced ? 'JS-paced chunks' : 'native writeJob') + ', visibility ' + document.visibilityState);
+  const tracer = new TracingTransport(inner);
+  const printer = new Printer(tracer, { releaseAfterMs: opts.releaseAfterMs ?? 2500, nativeJobs: true });
   await printer.connect();
   log.push('connected maxChunk ' + tr.maxChunk);
   tracer.reset?.();
   const t0 = performance.now();
   await printer.print(bm);
-  log.push('print resolved after ' + Math.round(performance.now() - t0) + ' ms');
+  log.push('print resolved after ' + Math.round(performance.now() - t0) + ' ms, visibility ' + document.visibilityState);
   await new Promise((r) => setTimeout(r, (opts.releaseAfterMs ?? 2500) + 800));
   log.push('connected after release wait: ' + tr.connected);
   return { log, trace: tracer.trace('tauri-printer'), rustEvents: await tr.trace() };

@@ -10,7 +10,7 @@
   "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
   "layout": "layouts/header-body",
   "zones": [
-    { "id": "header", "x": 0, "right": 0 }
+    { "id": "header", "x": 12, "right": 12 }
   ],
   "fields": [
     { "id": "code", "label": "Location code", "type": "text", "default": "A-03-2", "placeholder": "A-03-2", "required": true, "help": "Aisle, bay and shelf", "maxLength": 12 },

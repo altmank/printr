@@ -1,6 +1,7 @@
 import { layout, type Field, type Template } from '@p1l/core';
 import { describe, expect, it } from 'vitest';
 import {
+  drawProblems,
   advanceCounters, counterRange, defaultValue, groupFields, initialValues, invalidReason, joinSentences, lengthNote, linesNote,
   needsPerCopy, overflowWarnings, presetDate, printButtonText, stepPrecision, usedCounters, withSteps,
 } from './logic';
@@ -178,5 +179,17 @@ describe('small helpers', () => {
     expect(lengthNote('x'.repeat(31), 30)?.over).toBe(true);
     expect(linesNote('a\nb\nc', 2)?.over).toBe(true);
     expect(linesNote('a', 2)).toEqual({ text: 'Up to 2 lines', over: false });
+  });
+});
+
+describe('drawProblems', () => {
+  it('keeps each renderer message once and leaves overflow to the fields', () => {
+    expect(
+      drawProblems([
+        { message: 'unknown icon "zap"' },
+        { message: 'unknown icon "zap"' },
+        { message: 'stack overflows its area by 12 dots' },
+      ]),
+    ).toEqual(['unknown icon "zap"']);
   });
 });

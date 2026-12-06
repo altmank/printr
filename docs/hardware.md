@@ -30,6 +30,24 @@ Axes: x runs across the head (384 dots = 48 mm), along the label's 50 mm side. y
 - Default calibration offset: x 0, y 0. It is user-adjustable in dots (`toHeadBitmap(..., { offset })`) because rolls may differ.
 - Caveat: ruler precision is ±0.25 mm, and the face size is inferred, not measured. A confirming measurement (face width/length, and left and right gaps separately) is pending.
 
+## Dense labels pause mid-print (2026-12-05, stress print)
+A ~95% black 30x50 label (12.7 KB job, every row distinct) printed complete, but it paused once partway and then resumed. All data had arrived 1.2 s into the job, and the printer stayed busy until ≥2.7 s. So the pause can't be starvation. Why it pauses is unknown (heat or power limiting is a guess; byte 4 of the status frame dipped `3c→38→3a→3b→3c`, and its meaning is open). Very dense rows seem to take ~10 ms each, about 2× the planner's 5 ms guess.
+
+## Stall after a heavy band (GARBAGE PICKUP, 2026-12-05/06, unresolved)
+**Summary:** physical, most likely the label (vinyl) sticking to the head at the change from a full-width black band to blank. No driver change has fixed it. Cleaning the head and platen made it complete again; everything below failed.
+
+- The label: blank rows 0–7, a full-width black title bar with white text (rows 8–47), a blank run (rows 48–59), light content below.
+- It fails intermittently, roughly 2 clean prints in 10: stutter, a catch line, a stall right after the bar with nothing printed after it, or a feed that stops short of the cut line. The same bytes in the same chunks give different outcomes, so it is not a parse fault.
+- It is not the transport. It fails from Python, the desktop app and the phone app at 23 ms and at 40 ms, and in the official app (photo of the same bitmap).
+- A faint burn line appears at the stall, which points at the paper stopping while the head keeps firing. Turned 180° (bar last) it printed correctly but the feed stopped short.
+- Labels without a heavy band (breaker, plant marker) print clean.
+- Leading guess (independent review, 2026-12-06): the paper stalls at the change from the heavy band to the blank run. Re-encoding the blank runs (below) didn't help.
+- The gap sensor is on the roll side of the head, so printed ink never passes it.
+- Re-encoding the blank runs (`3C cnt 00 2F 00 00`, Job A, 2026-12-06): the motor ran but the label didn't move. After a manual feed it printed and stopped at the bar. That's mechanical, not encoding.
+- After cleaning the head and platen with isopropyl alcohol (2026-12-06), stock GARBAGE PICKUP at 23 ms: a slight stick, but it reached the end of the label; the print is misaligned after the bar. Better than before cleaning. It still sticks at the change from band to blank.
+- Trailing-edge relief (the bar's last 7 rows at a 1/2 checker, after cleaning): the stick sounded different, the print still wasn't clean, and the bar had a visible light strip.
+- Failed, all of them (single prints of an intermittent fault, but none helped): band thinning to 7/8, 3/4, 1/2-row and 1/4; trailing-edge relief; re-encoded blank runs; a faster start (12 ms, 15.4 ms); a slower pace (40 ms); turning the label 180°. The official app fails the same way.
+
 ## GATT dump (2026-12-05)
 ```
 1800 Generic Access   2a00 device name = "P1L-<serial>(BLE)"

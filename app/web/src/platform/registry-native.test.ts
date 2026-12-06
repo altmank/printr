@@ -25,6 +25,26 @@ function fakeFs(): FsApi {
 }
 
 describe('registry-native', () => {
+  it('creates the cache folder only when stat says it is missing (no "already exists" rejection to log)', async () => {
+    const calls: string[] = [];
+    const fs = (exists: boolean) => ({
+      ...fakeFs(),
+      stat: async () => {
+        calls.push('stat');
+        if (!exists) throw new Error('File does not exist');
+        return { type: 'directory' };
+      },
+      mkdir: async () => {
+        calls.push('mkdir');
+      },
+    });
+    await capacitorRegistryCache(fs(true), 'DATA').set('k', new Uint8Array([1]));
+    expect(calls).toEqual(['stat']);
+    calls.length = 0;
+    await capacitorRegistryCache(fs(false), 'DATA').set('k', new Uint8Array([1]));
+    expect(calls).toEqual(['stat', 'mkdir']);
+  });
+
   it('key encoding round-trips and stays one flat, safe file name', () => {
     for (const k of ['', '.', '..', 'registry/default/blob/ab12', 'a b?c=1', 'ünï', '%41']) {
       const e = encodeKey(k);

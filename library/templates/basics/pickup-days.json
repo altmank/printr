@@ -1,0 +1,574 @@
+{
+  "$schema": "../../../app/core/schema/p1l-template-1.schema.json",
+  "schema": "p1l-template/1",
+  "id": "basics/pickup-days",
+  "name": "Pickup Days",
+  "description": "Bin collection days: trash, recycling, yard waste, bulk",
+  "tags": [
+    "bins",
+    "trash",
+    "recycling",
+    "collection",
+    "pickup",
+    "garbage",
+    "reminder",
+    "fridge",
+    "household"
+  ],
+  "category": "basics",
+  "meta": {
+    "version": "1.0.0",
+    "author": "PrintR",
+    "license": "CC0-1.0"
+  },
+  "media": {
+    "size": "30x50",
+    "supports": [
+      "40x60"
+    ],
+    "margin": 12
+  },
+  "layout": "layouts/header-body",
+  "zones": [
+    {
+      "id": "header",
+      "x": 12,
+      "y": 8,
+      "right": 12,
+      "h": 40
+    },
+    {
+      "id": "body",
+      "y": 52,
+      "bottom": 8
+    }
+  ],
+  "fields": [
+    {
+      "id": "title",
+      "label": "Title",
+      "type": "choice",
+      "default": "GARBAGE PICKUP",
+      "allowCustom": true,
+      "order": 0,
+      "maxLength": 24,
+      "help": "Pick one or type your own",
+      "options": [
+        {
+          "value": "GARBAGE PICKUP",
+          "label": "GARBAGE PICKUP"
+        },
+        {
+          "value": "PICKUP DAYS",
+          "label": "PICKUP DAYS"
+        },
+        {
+          "value": "BIN DAYS",
+          "label": "BIN DAYS"
+        },
+        {
+          "value": "TRASH PICKUP",
+          "label": "TRASH PICKUP"
+        },
+        {
+          "value": "COLLECTION DAYS",
+          "label": "COLLECTION DAYS"
+        }
+      ]
+    },
+    {
+      "id": "garbage",
+      "label": "Garbage day",
+      "type": "choice",
+      "default": "TUE · FRI",
+      "options": [
+        {
+          "value": "MON",
+          "label": "MON"
+        },
+        {
+          "value": "TUE",
+          "label": "TUE"
+        },
+        {
+          "value": "WED",
+          "label": "WED"
+        },
+        {
+          "value": "THU",
+          "label": "THU"
+        },
+        {
+          "value": "FRI",
+          "label": "FRI"
+        },
+        {
+          "value": "SAT",
+          "label": "SAT"
+        },
+        {
+          "value": "SUN",
+          "label": "SUN"
+        },
+        {
+          "value": "MON · THU",
+          "label": "MON · THU"
+        },
+        {
+          "value": "TUE · FRI",
+          "label": "TUE · FRI"
+        },
+        {
+          "value": "WED · SAT",
+          "label": "WED · SAT"
+        },
+        {
+          "value": "MON · FRI",
+          "label": "MON · FRI"
+        }
+      ],
+      "allowCustom": true,
+      "order": 1,
+      "help": "Pick a day or type your own, e.g. Every other WED. Leave empty to hide the row."
+    },
+    {
+      "id": "recycling",
+      "label": "Recycling day",
+      "type": "choice",
+      "default": "FRI",
+      "options": [
+        {
+          "value": "MON",
+          "label": "MON"
+        },
+        {
+          "value": "TUE",
+          "label": "TUE"
+        },
+        {
+          "value": "WED",
+          "label": "WED"
+        },
+        {
+          "value": "THU",
+          "label": "THU"
+        },
+        {
+          "value": "FRI",
+          "label": "FRI"
+        },
+        {
+          "value": "SAT",
+          "label": "SAT"
+        },
+        {
+          "value": "SUN",
+          "label": "SUN"
+        },
+        {
+          "value": "MON · THU",
+          "label": "MON · THU"
+        },
+        {
+          "value": "TUE · FRI",
+          "label": "TUE · FRI"
+        },
+        {
+          "value": "WED · SAT",
+          "label": "WED · SAT"
+        },
+        {
+          "value": "MON · FRI",
+          "label": "MON · FRI"
+        }
+      ],
+      "allowCustom": true,
+      "order": 2,
+      "help": "Leave empty to hide the row"
+    },
+    {
+      "id": "yard",
+      "label": "Yard waste day",
+      "type": "choice",
+      "default": "TUE",
+      "options": [
+        {
+          "value": "MON",
+          "label": "MON"
+        },
+        {
+          "value": "TUE",
+          "label": "TUE"
+        },
+        {
+          "value": "WED",
+          "label": "WED"
+        },
+        {
+          "value": "THU",
+          "label": "THU"
+        },
+        {
+          "value": "FRI",
+          "label": "FRI"
+        },
+        {
+          "value": "SAT",
+          "label": "SAT"
+        },
+        {
+          "value": "SUN",
+          "label": "SUN"
+        },
+        {
+          "value": "MON · THU",
+          "label": "MON · THU"
+        },
+        {
+          "value": "TUE · FRI",
+          "label": "TUE · FRI"
+        },
+        {
+          "value": "WED · SAT",
+          "label": "WED · SAT"
+        },
+        {
+          "value": "MON · FRI",
+          "label": "MON · FRI"
+        }
+      ],
+      "allowCustom": true,
+      "order": 3,
+      "help": "Leave empty to hide the row"
+    },
+    {
+      "id": "bulk",
+      "label": "Bulk day",
+      "type": "choice",
+      "default": "TUE",
+      "options": [
+        {
+          "value": "MON",
+          "label": "MON"
+        },
+        {
+          "value": "TUE",
+          "label": "TUE"
+        },
+        {
+          "value": "WED",
+          "label": "WED"
+        },
+        {
+          "value": "THU",
+          "label": "THU"
+        },
+        {
+          "value": "FRI",
+          "label": "FRI"
+        },
+        {
+          "value": "SAT",
+          "label": "SAT"
+        },
+        {
+          "value": "SUN",
+          "label": "SUN"
+        },
+        {
+          "value": "MON · THU",
+          "label": "MON · THU"
+        },
+        {
+          "value": "TUE · FRI",
+          "label": "TUE · FRI"
+        },
+        {
+          "value": "WED · SAT",
+          "label": "WED · SAT"
+        },
+        {
+          "value": "MON · FRI",
+          "label": "MON · FRI"
+        }
+      ],
+      "allowCustom": true,
+      "order": 4,
+      "help": "Leave empty to hide the row"
+    }
+  ],
+  "defaults": {
+    "font": "inter"
+  },
+  "elements": [
+    {
+      "id": "band",
+      "type": "text",
+      "zone": "header",
+      "text": "{title}",
+      "invert": true,
+      "padding": [
+        0,
+        12
+      ],
+      "weight": 800,
+      "size": 26,
+      "fit": "shrink",
+      "minSize": 18,
+      "maxLines": 1,
+      "transform": "upper",
+      "letterSpacing": 0.08,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "id": "rows",
+      "type": "group",
+      "zone": "body",
+      "stack": {
+        "direction": "column",
+        "gap": 0,
+        "align": "stretch",
+        "justify": "center"
+      },
+      "children": [
+        {
+          "id": "row_garbage",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "garbage",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
+          "children": [
+            {
+              "id": "icon_garbage",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "lucide:trash-2",
+              "strokeWidth": 2.25
+            },
+            {
+              "id": "name_garbage",
+              "type": "text",
+              "grow": 1,
+              "text": "Garbage",
+              "weight": 600,
+              "size": 26,
+              "fit": "shrink",
+              "fitGroup": "names",
+              "minSize": 20,
+              "maxLines": 1,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "day_garbage",
+              "type": "text",
+              "w": 152,
+              "text": "{garbage}",
+              "font": "barlow-condensed",
+              "weight": 800,
+              "size": 36,
+              "fit": "shrink",
+              "minSize": 22,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "right",
+              "valign": "middle",
+              "transform": "upper"
+            }
+          ]
+        },
+        {
+          "id": "row_recycling",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "recycling",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
+          "children": [
+            {
+              "id": "icon_recycling",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "lucide:recycle",
+              "strokeWidth": 2.25
+            },
+            {
+              "id": "name_recycling",
+              "type": "text",
+              "grow": 1,
+              "text": "Recycling",
+              "weight": 600,
+              "size": 26,
+              "fit": "shrink",
+              "fitGroup": "names",
+              "minSize": 20,
+              "maxLines": 1,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "day_recycling",
+              "type": "text",
+              "w": 152,
+              "text": "{recycling}",
+              "font": "barlow-condensed",
+              "weight": 800,
+              "size": 36,
+              "fit": "shrink",
+              "minSize": 22,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "right",
+              "valign": "middle",
+              "transform": "upper"
+            }
+          ]
+        },
+        {
+          "id": "row_yard",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "yard",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
+          "children": [
+            {
+              "id": "icon_yard",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "lucide:leaf",
+              "strokeWidth": 2.25
+            },
+            {
+              "id": "name_yard",
+              "type": "text",
+              "grow": 1,
+              "text": "Yard waste",
+              "weight": 600,
+              "size": 26,
+              "fit": "shrink",
+              "fitGroup": "names",
+              "minSize": 20,
+              "maxLines": 1,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "day_yard",
+              "type": "text",
+              "w": 152,
+              "text": "{yard}",
+              "font": "barlow-condensed",
+              "weight": 800,
+              "size": 36,
+              "fit": "shrink",
+              "minSize": 22,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "right",
+              "valign": "middle",
+              "transform": "upper"
+            }
+          ]
+        },
+        {
+          "id": "row_bulk",
+          "type": "group",
+          "grow": 1,
+          "visibleIf": "bulk",
+          "stack": {
+            "direction": "row",
+            "gap": 12,
+            "align": "center"
+          },
+          "children": [
+            {
+              "id": "icon_bulk",
+              "type": "icon",
+              "w": 32,
+              "h": 32,
+              "icon": "lucide:sofa",
+              "strokeWidth": 2.25
+            },
+            {
+              "id": "name_bulk",
+              "type": "text",
+              "grow": 1,
+              "text": "Bulk",
+              "weight": 600,
+              "size": 26,
+              "fit": "shrink",
+              "fitGroup": "names",
+              "minSize": 20,
+              "maxLines": 1,
+              "align": "left",
+              "valign": "middle"
+            },
+            {
+              "id": "day_bulk",
+              "type": "text",
+              "w": 152,
+              "text": "{bulk}",
+              "font": "barlow-condensed",
+              "weight": 800,
+              "size": 36,
+              "fit": "shrink",
+              "minSize": 22,
+              "maxLines": 1,
+              "ellipsis": true,
+              "align": "right",
+              "valign": "middle",
+              "transform": "upper"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "name": "Typical",
+      "values": {
+        "title": "GARBAGE PICKUP",
+        "garbage": "TUE · FRI",
+        "recycling": "FRI",
+        "yard": "TUE",
+        "bulk": "TUE"
+      }
+    },
+    {
+      "name": "Long values",
+      "values": {
+        "title": "Household collection days",
+        "garbage": "MON · THU",
+        "recycling": "Every other WED",
+        "yard": "1st & 3rd MON",
+        "bulk": "By appointment"
+      }
+    },
+    {
+      "name": "Minimal",
+      "values": {
+        "title": "GARBAGE PICKUP",
+        "garbage": "WED",
+        "recycling": "WED",
+        "yard": "",
+        "bulk": ""
+      }
+    }
+  ]
+}

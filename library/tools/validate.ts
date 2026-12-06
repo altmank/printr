@@ -95,8 +95,8 @@ function lintElements(els: readonly Element[], path: string, canvas: { w: number
       const x = e.x as number, y = e.y as number, w = e.w as number, h = e.h as number;
       const ink = el.type === 'text' || el.type === 'icon' || el.type === 'qr' || el.type === 'barcode';
       const m = ink ? SAFE : 8;
-      const bleedX = !ink && x === 0 && w === canvas.w;
-      if (!bleedX && (x < m || x + w > canvas.w - m)) out.push(warn(p, `box x ${x}..${x + w} is outside the ${m}-dot inset (STYLE §2)`));
+      if (!ink && x <= 0 && x + w >= canvas.w) out.push(err(p, `box spans the full width: no edge-to-edge black (STYLE §2)`));
+      else if ((x < m || x + w > canvas.w - m)) out.push(warn(p, `box x ${x}..${x + w} is outside the ${m}-dot inset (STYLE §2)`));
       if (y < m || y + h > canvas.h - m) out.push(warn(p, `box y ${y}..${y + h} is outside the ${m}-dot inset (STYLE §2)`));
     }
     if (el.type === 'group') lintElements(el.children, `${p}.children`, null, out);
@@ -113,8 +113,8 @@ function lintZones(zones: readonly AnyZone[], canvas: { w: number; h: number }, 
     const b = resolveZoneBox(z as never, { x: 0, y: 0, w: canvas.w, h: canvas.h });
     if (!b) { out.push(err(`zones.${z.id}`, `zone does not resolve${tag}`)); continue; }
     if (b.w < 2 || b.h < 2) { out.push(err(`zones.${z.id}`, `zone is ${Math.round(b.w)}x${Math.round(b.h)}${tag}: too small`)); continue; }
-    const bleedX = b.x <= 0 && b.x + b.w >= canvas.w;
-    if (!bleedX && !(z.id === 'frame' && b.x >= 8) && (b.x < SAFE - 1 || b.x + b.w > canvas.w - SAFE + 1)) out.push(warn(`zones.${z.id}`, `zone x ${Math.round(b.x)}..${Math.round(b.x + b.w)} outside the safe area${tag}`));
+    if (b.x <= 0 && b.x + b.w >= canvas.w) out.push(err(`zones.${z.id}`, `zone spans the full width: no edge-to-edge black (STYLE §2)${tag}`));
+    else if (!(z.id === 'frame' && b.x >= 8) && (b.x < SAFE - 1 || b.x + b.w > canvas.w - SAFE + 1)) out.push(warn(`zones.${z.id}`, `zone x ${Math.round(b.x)}..${Math.round(b.x + b.w)} outside the safe area${tag}`));
     if (b.y < 8 || b.y + b.h > canvas.h - 8) out.push(warn(`zones.${z.id}`, `zone y ${Math.round(b.y)}..${Math.round(b.y + b.h)} within 8 of the top/bottom edge${tag}`));
   }
 }

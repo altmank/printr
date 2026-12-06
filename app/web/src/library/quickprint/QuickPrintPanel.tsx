@@ -6,7 +6,7 @@ import type { Template } from '@p1l/core';
 import { AlertTriangle, Printer } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { PrintProgress } from '@/printer';
-import { Button, Kbd, Segmented, Select, Stepper, Tooltip, cx } from '@/ui';
+import { Button, Kbd, Segmented, Select, StickBands, StickHint, Stepper, Tooltip, cx } from '@/ui';
 import { FieldForm } from './FieldInput';
 import { MAX_COPIES, printButtonText } from './logic';
 import { useStock } from './stock';
@@ -29,13 +29,14 @@ export interface QuickPrintPanelProps {
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /**
- * How big the preview is: `width` in CSS px (fills the box) and `scale`, the integer device pixels per dot to draw at.
- * From 3 device px per dot up the preview snaps to a whole multiple so every dot is a crisp square; below that it
- * fills the box (a phone at 2x would otherwise drop to half size).
+ * How big the preview is: `width` in CSS px and `scale`, the integer device pixels per dot to draw at. From 2 device
+ * px per dot up the preview snaps down to a whole multiple, so every dot is the same crisp square (a 50x80 label in a
+ * wide box would otherwise stretch 2 px dots to an uneven 2.4). Below that it fills the box from a larger render,
+ * scaled down smoothly (`exact` false), so a small phone preview doesn't drop to half size or show uneven rows.
  */
 function usePreviewFit(dotsW: number, dotsH: number) {
   const ref = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState({ scale: 0, width: 0 });
+  const [fit, setFit] = useState({ scale: 0, width: 0, exact: true });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -46,10 +47,10 @@ function usePreviewFit(dotsW: number, dotsH: number) {
       const h = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const ratio = Math.min((w * dpr) / dotsW, (h * dpr) / dotsH);
       if (!(ratio > 0)) return;
-      const next = ratio >= 3
-        ? { scale: Math.floor(ratio), width: (Math.floor(ratio) * dotsW) / dpr }
-        : { scale: Math.max(1, Math.round(ratio)), width: (ratio * dotsW) / dpr };
-      setFit((cur) => (cur.scale === next.scale && Math.abs(cur.width - next.width) < 0.5 ? cur : next));
+      const next = ratio >= 2
+        ? { scale: Math.floor(ratio), width: (Math.floor(ratio) * dotsW) / dpr, exact: true }
+        : { scale: Math.ceil(ratio), width: (ratio * dotsW) / dpr, exact: false };
+      setFit((cur) => (cur.scale === next.scale && cur.exact === next.exact && Math.abs(cur.width - next.width) < 0.5 ? cur : next));
     };
     update();
     const ro = new ResizeObserver(update);
@@ -64,16 +65,25 @@ function usePreviewFit(dotsW: number, dotsH: number) {
   return { ref, ...fit };
 }
 
-function PreviewCanvas({ preview, width, label }: { preview: QuickPrintPreview; width: number; label: string }) {
+function PreviewCanvas({ preview, width, exact, label }: { preview: QuickPrintPreview; width: number; exact: boolean; label: string }) {
   const host = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const c = preview.canvas;
     c.className = s.canvas ?? '';
     c.style.width = `${width}px`;
     c.style.height = `${(width * c.height) / c.width}px`;
+    c.style.imageRendering = exact ? 'pixelated' : 'auto';
     if (c.parentElement !== host.current) host.current?.replaceChildren(c);
-  }, [preview, width]);
-  return <div ref={host} className={s.canvasHost} role="img" aria-label={label} />;
+  }, [preview, width, exact]);
+  // The label box: canvas plus "may stick" row highlights, sized exactly to the canvas so rows line up.
+  return (
+    <div className={s.canvasHost} role="img" aria-label={label}>
+      <div className={s.labelBox}>
+        <div ref={host} />
+        <StickBands bands={preview.stick} heightDots={preview.heightDots} />
+      </div>
+    </div>
+  );
 }
 
 export function QuickPrintPanel({ template, templateId, dryRun = false, compact = false, phone = false, className }: QuickPrintPanelProps) {
@@ -132,7 +142,7 @@ export function QuickPrintPanel({ template, templateId, dryRun = false, compact 
         <div className={s.previewCol}>
           <div ref={fit.ref} className={s.stage}>
             {qp.preview ? (
-              <PreviewCanvas preview={qp.preview} width={fit.width} label={`Preview of ${template.name}`} />
+              <PreviewCanvas preview={qp.preview} width={fit.width} exact={fit.exact} label={`Preview of ${template.name}`} />
             ) : (
               <div className={s.placeholder} aria-hidden />
             )}
@@ -238,6 +248,12 @@ function PreviewMeta({ qp }: { qp: QuickPrintState }) {
       {warnings.map((w) => (
         <p key={w.elementId} className={s.warning} role="status">
           <AlertTriangle aria-hidden /> {w.message}
+        </p>
+      ))}
+      <StickHint bands={qp.preview?.stick} />
+      {(qp.preview?.problems ?? []).map((m) => (
+        <p key={m} className={cx(s.warning, s.quiet)} role="status">
+          <AlertTriangle aria-hidden /> Can't draw: {m}
         </p>
       ))}
     </div>

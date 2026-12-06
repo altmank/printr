@@ -6,7 +6,7 @@
   "description": "White title knocked out of a black band; set the instance height to 40, 48 or 56.",
   "tags": ["band", "inverse", "header", "title"],
   "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "size": { "w": 384, "h": 48 },
+  "size": { "w": 360, "h": 48 },
   "minSize": { "w": 120, "h": 40 },
   "stretch": "both",
   "params": [

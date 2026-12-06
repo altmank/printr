@@ -29,11 +29,23 @@ export class TracingTransport implements Transport {
   readonly #now: () => number;
   #origin: number | undefined;
   #events: TraceEvent[] = [];
+  /**
+   * Present when the inner transport writes jobs natively. Passed straight through: its chunks never reach JS, so
+   * they are not in this trace; take the native side's own trace (the Tauri `ble_trace`) for timing.
+   */
+  readonly writeJob?: Transport['writeJob'];
 
   constructor(inner: Transport, now: () => number = () => performance.now()) {
     this.#inner = inner;
     this.#now = now;
     this.kind = `${inner.kind}+trace`;
+    if (inner.writeJob) {
+      const job = inner.writeJob.bind(inner);
+      this.writeJob = (packets, options) => {
+        this.#origin ??= this.#now();
+        return job(packets, options);
+      };
+    }
     inner.onNotify((d) => this.#events.push({ kind: 'status', t: this.#t(), raw: hex(d) }));
     inner.onDisconnect(() => this.#events.push({ kind: 'disconnect', t: this.#t(), by: 'link' }));
   }

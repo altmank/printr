@@ -19,7 +19,7 @@ use btleplug::api::{
 use btleplug::platform::{Adapter, Manager, Peripheral};
 use futures::StreamExt;
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager as _, State};
 use tokio::sync::Mutex;
 use tokio::task::JoinHandle;
 use uuid::Uuid;
@@ -279,9 +279,15 @@ pub async fn ble_connect(
     let mtu = peripheral.mtu();
     let explicit = Arc::new(AtomicBool::new(false));
     {
+        // Radio facts for the job log: which device and characteristic the job goes to, and the negotiated MTU.
         let mut t = ble.trace.lock().unwrap();
         let ms = t.ms(Instant::now());
-        t.push(serde_json::json!({ "kind": "connect", "t": ms }));
+        t.push(serde_json::json!({
+            "kind": "connect", "t": ms, "address": peripheral.address().to_string(), "name": name, "mtu": mtu,
+            "writeChar": { "service": write.service_uuid.to_string(), "uuid": write.uuid.to_string(),
+                           "properties": format!("{:?}", write.properties) },
+            "writeType": "WithoutResponse",
+        }));
     }
 
     let notify_task = {
@@ -352,6 +358,16 @@ async fn current(ble: &Ble) -> Result<Target, String> {
     Ok(Some((link.peripheral.clone(), link.write.clone())))
 }
 
+/// Wait `d` with ~1 ms accuracy. tokio's timer rounds up to the ~15.6 ms Windows tick (12 ms → 15.6–31 ms gaps);
+/// std's sleep uses a high-resolution waitable timer. Runs via block_in_place so the async worker is handed off
+/// (Tauri's runtime is multi-threaded). Python's schedule, the one proven to feed: write, then sleep 12 ms.
+fn precise_sleep(d: Duration) {
+    if d.is_zero() {
+        return;
+    }
+    tokio::task::block_in_place(|| std::thread::sleep(d));
+}
+
 async fn write_traced(trace: &std::sync::Mutex<Trace>, target: &Target, data: &[u8]) -> Result<(), String> {
     let start = Instant::now();
     let result = match target {
@@ -379,29 +395,135 @@ pub async fn ble_write(ble: State<'_, Ble>, data: Vec<u8>) -> Result<(), String>
     write_traced(&ble.trace, &target, &data).await
 }
 
-/// Replay a whole job in Rust: each packet chunked separately to `max_chunk`, `gap_ms` after every chunk
-/// (python/p1l/ble.py sleeps after the last one too), then optionally disconnect `disconnect_after_ms` later.
+/// Replay a whole job in Rust: each packet chunked separately to `max_chunk`, then optionally disconnect
+/// `disconnect_after_ms` later. Pacing:
+/// - without `at`: `gap_ms` after every write completes (python/p1l/ble.py: awaited write, then sleep);
+/// - with `at` (core's planJob schedule, ms after the first write's start, one entry per chunk): chunk i starts at
+///   max(t0 + at[i], end of chunk i-1) and `gap_ms` is ignored. A length mismatch is rejected before any write.
 #[tauri::command]
 pub async fn ble_write_job(
+    app: AppHandle,
     ble: State<'_, Ble>,
     packets: Vec<Vec<u8>>,
     max_chunk: usize,
     gap_ms: u64,
+    at: Option<Vec<f64>>,
+    info: Option<serde_json::Value>,
     disconnect_after_ms: Option<u64>,
 ) -> Result<(), String> {
-    let target = current(&ble).await?;
     let max_chunk = max_chunk.max(1);
-    for packet in &packets {
-        for chunk in packet.chunks(max_chunk) {
-            write_traced(&ble.trace, &target, chunk).await?;
-            tokio::time::sleep(Duration::from_millis(gap_ms)).await;
-        }
-    }
+    let chunks = chunk_count(&packets, max_chunk);
+    let job_meta = serde_json::json!({
+        "maxChunk": max_chunk, "gapMs": gap_ms, "chunks": chunks, "at": at.clone(),
+        "bytes": packets.iter().map(|p| p.len()).sum::<usize>(),
+        "packetLens": packets.iter().map(|p| p.len()).collect::<Vec<_>>(),
+        "info": info,
+    });
+    let pace = Pace::new(Duration::from_millis(gap_ms), at, chunks)?;
+    let target = current(&ble).await?;
+    let result = stream_job(&ble, &target, &packets, max_chunk, &pace).await;
+    log_job_later(app, ble.trace.clone(), job_meta, result.clone().err());
+    result?;
     if let Some(ms) = disconnect_after_ms {
         tokio::time::sleep(Duration::from_millis(ms)).await;
         disconnect(&ble).await;
     }
     Ok(())
+}
+
+async fn stream_job(ble: &Ble, target: &Target, packets: &[Vec<u8>], max_chunk: usize, pace: &Pace) -> Result<(), String> {
+    let mut t0: Option<Instant> = None;
+    let mut prev_end: Option<Instant> = None;
+    let mut i = 0usize;
+    for packet in packets {
+        for chunk in packet.chunks(max_chunk) {
+            if let (Some(t0), Some(prev_end)) = (t0, prev_end) {
+                precise_sleep_until(pace.start(i, t0, prev_end));
+            }
+            t0.get_or_insert_with(Instant::now);
+            write_traced(&ble.trace, target, chunk).await?;
+            prev_end = Some(Instant::now());
+            i += 1;
+        }
+    }
+    Ok(())
+}
+
+/// Every job's wire log goes to `<app data>/logs/jobs/<unix ms>.trace.json` (last 20 kept), written 8 s after the
+/// job so the printer's busy frames are in it: the session from the last connect (link age, every write with hex
+/// and times, every ae02 frame, disconnects) plus the job's schedule. Real prints can then be diagnosed without a
+/// debugger attached.
+fn log_job_later(app: AppHandle, trace: Arc<std::sync::Mutex<Trace>>, meta: serde_json::Value, error: Option<String>) {
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0) as u64;
+    // Written at once (so a killed or crashed app still leaves the job), then again with the busy frames.
+    write_job_log(&app, &trace, &meta, &error, wall);
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(Duration::from_secs(8)).await;
+        write_job_log(&app, &trace, &meta, &error, wall);
+    });
+}
+
+fn write_job_log(app: &AppHandle, trace: &std::sync::Mutex<Trace>, meta: &serde_json::Value, error: &Option<String>, wall: u64) {
+    let events = {
+        let t = trace.lock().unwrap();
+        let from = t.events.iter().rposition(|e| e["kind"] == "connect").unwrap_or(0);
+        t.events[from..].to_vec()
+    };
+    let commit = std::env::current_exe().ok()
+        .and_then(|p| std::fs::read_to_string(p.with_file_name("build-commit.txt")).ok())
+        .map(|s| s.trim().to_string());
+    let doc = serde_json::json!({
+        "source": "printr-desktop", "version": app.package_info().version.to_string(), "commit": commit,
+        "wallMs": wall, "job": meta, "error": error, "events": events,
+    });
+    let Ok(dir) = app.path().app_data_dir().map(|d| d.join("logs").join("jobs")) else { return };
+    if std::fs::create_dir_all(&dir).is_err() { return; }
+    let _ = std::fs::write(dir.join(format!("{wall}.trace.json")), serde_json::to_vec_pretty(&doc).unwrap_or_default());
+    if let Ok(rd) = std::fs::read_dir(&dir) {
+        let mut files: Vec<_> = rd.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.to_string_lossy().ends_with(".trace.json")).collect();
+        files.sort();
+        let excess = files.len().saturating_sub(20);
+        for f in files.into_iter().take(excess) { let _ = std::fs::remove_file(f); }
+    }
+}
+
+fn chunk_count(packets: &[Vec<u8>], max_chunk: usize) -> usize {
+    packets.iter().map(|p| p.len().div_ceil(max_chunk)).sum()
+}
+
+#[derive(Debug, Clone)]
+enum Pace {
+    Gap(Duration),
+    At(Vec<Duration>),
+}
+
+impl Pace {
+    fn new(gap: Duration, at: Option<Vec<f64>>, chunks: usize) -> Result<Self, String> {
+        match at {
+            None => Ok(Pace::Gap(gap)),
+            Some(at) => {
+                if at.len() != chunks {
+                    return Err(format!("bad-schedule: at has {} entries for {} chunks", at.len(), chunks));
+                }
+                if let Some(bad) = at.iter().find(|v| !v.is_finite() || **v < 0.0) {
+                    return Err(format!("bad-schedule: at entry {bad}"));
+                }
+                Ok(Pace::At(at.iter().map(|ms| Duration::from_secs_f64(ms / 1000.0)).collect()))
+            }
+        }
+    }
+
+    /// Earliest start of chunk `i` (i >= 1): never before the previous write finished.
+    fn start(&self, i: usize, t0: Instant, prev_end: Instant) -> Instant {
+        match self {
+            Pace::Gap(gap) => prev_end + *gap,
+            Pace::At(at) => prev_end.max(t0 + at[i]),
+        }
+    }
+}
+
+fn precise_sleep_until(deadline: Instant) {
+    precise_sleep(deadline.saturating_duration_since(Instant::now()));
 }
 
 #[tauri::command]
@@ -432,4 +554,32 @@ pub fn ble_trace(ble: State<'_, Ble>, reset: Option<bool>) -> Vec<serde_json::Va
         *t = Trace::default();
     }
     events
+}
+
+#[cfg(test)]
+mod pace_tests {
+    use super::*;
+
+    #[test]
+    fn gap_without_schedule() {
+        let p = Pace::new(Duration::from_millis(12), None, 3).unwrap();
+        let t0 = Instant::now();
+        let end = t0 + Duration::from_millis(3);
+        assert_eq!(p.start(1, t0, end), end + Duration::from_millis(12));
+    }
+
+    #[test]
+    fn schedule_but_never_before_previous_end() {
+        let p = Pace::new(Duration::from_millis(12), Some(vec![0.0, 20.0, 25.0]), 3).unwrap();
+        let t0 = Instant::now();
+        assert_eq!(p.start(1, t0, t0 + Duration::from_millis(5)), t0 + Duration::from_millis(20));
+        assert_eq!(p.start(2, t0, t0 + Duration::from_millis(30)), t0 + Duration::from_millis(30));
+    }
+
+    #[test]
+    fn schedule_length_must_match() {
+        assert!(Pace::new(Duration::from_millis(12), Some(vec![0.0, 1.0]), 3).unwrap_err().starts_with("bad-schedule"));
+        assert!(Pace::new(Duration::from_millis(12), Some(vec![0.0, -1.0]), 2).is_err());
+        assert_eq!(chunk_count(&[vec![0; 8], vec![0; 8], vec![0; 5644]], 245), 26);
+    }
 }

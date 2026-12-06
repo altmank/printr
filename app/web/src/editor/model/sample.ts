@@ -15,14 +15,14 @@ export function sampleDoc(id = 'my/sample'): Template {
       { id: 'tag', type: 'text', label: 'Tag number', default: 'HW-014' },
     ],
     zones: [
-      { id: 'header', name: 'Header', x: 0, y: 0, w: 384, h: 72 },
+      { id: 'header', name: 'Header', x: 12, y: 8, w: 360, h: 64 },
       { id: 'body', name: 'Body', x: 12, y: 84, w: 252, h: 144, padding: 4 },
     ],
     elements: [
       { id: 'band', name: 'Header band', type: 'rect', zone: 'header', fill: 'black' },
-      { id: 'icon', name: 'Flame', type: 'icon', icon: 'lucide:flame', color: 'white', x: 16, y: 12, w: 48, h: 48 },
+      { id: 'icon', name: 'Flame', type: 'icon', icon: 'lucide:flame', color: 'white', x: 22, y: 16, w: 48, h: 48 },
       {
-        id: 'title', name: 'Title', type: 'text', text: 'HOT WATER', x: 76, y: 12, w: 292, h: 48,
+        id: 'title', name: 'Title', type: 'text', text: 'HOT WATER', x: 80, y: 16, w: 284, h: 48,
         size: 40, weight: 'bold', color: 'white', valign: 'middle', fit: 'shrink',
       },
       {

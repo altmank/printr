@@ -514,15 +514,23 @@ export const TOOLS: readonly ToolDef[] = [
     sideEffects: true,
     async run(args, ctx) {
       if ((args.id === undefined) === (args.template === undefined)) throw new AgentError(ErrorCode.InvalidParams, 'give exactly one of id or template');
+      const lib = await library(ctx);
       const target = args.id !== undefined
         ? { id: args.id as string }
-        : { template: checkTemplate(args.template, await library(ctx)).template };
+        : { template: checkTemplate(args.template, lib).template };
+      const values = (args.values ?? {}) as FieldValues;
       const r = await ctx.bridge.pick().call('print', {
         ...target,
-        ...(args.values ? { values: args.values as Record<string, string | number | boolean> } : {}),
+        ...(args.values ? { values: values as Record<string, string | number | boolean> } : {}),
         ...(args.copies ? { copies: args.copies as number } : {}),
       });
-      return [text(`Printed ${r.printed} label(s).`)];
+      // Advice for next time (e.g. full-width bands that stick on vinyl); best effort, the print already happened.
+      let advice: readonly string[] = [];
+      try {
+        const template = 'template' in target ? (target.template as Template) : (await resolveTemplate(target.id, ctx, lib)).template;
+        advice = (await renderPreview(template, values, { libraryRoot: ctx.libraryRoot, ...lookups(lib) }, 1)).notes.filter((n) => n.startsWith('Full-width black band'));
+      } catch { /* no preview, no advice */ }
+      return [text([`Printed ${r.printed} label(s).`, ...advice.map((n) => `Note: ${n}`)].join('\n'))];
     },
   },
 ];

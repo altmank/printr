@@ -10,7 +10,7 @@
   "media": { "size": "30x50", "supports": ["40x60"], "margin": 12 },
   "layout": "layouts/header-body-footer",
   "zones": [
-    { "id": "footer", "x": 0, "right": 0 }
+    { "id": "footer", "x": 12, "right": 12 }
   ],
   "fields": [
     { "id": "dish", "label": "Dish", "type": "text", "default": "Chicken curry", "placeholder": "Chicken curry", "required": true, "maxLength": 40 },

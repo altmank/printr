@@ -3,6 +3,8 @@ import { createBitmap1, setDot, type Bitmap1 } from '../../src/bitmap.ts';
 import { encodeJob, HEAD_DOTS } from '../../src/encode/encode.ts';
 import { Printer, PrinterError } from '../../src/printer/printer.ts';
 import type { PrintProgress } from '../../src/printer/types.ts';
+import { planJob } from '../../src/printer/pacing.ts';
+import type { WriteJobOptions } from '../../src/transport/types.ts';
 import { RecordingTransport } from './fake-transport.ts';
 
 /** 40 distinct rows → 16 header bytes + a 2125-byte data packet (14 writes at maxChunk 180). */
@@ -417,5 +419,54 @@ describe('Printer release waits for the printer', () => {
     expect(job.done).toBe(true);
     expect(pt.connected).toBe(false);
     expect(pt.disconnects).toBe(1);
+  });
+});
+
+describe('Printer native job writes (transport.writeJob)', () => {
+  it('is off by default: chunks are written and paced from JS even if the transport has writeJob', async () => {
+    let jobs = 0;
+    const native = Object.assign(new RecordingTransport(245, 12), { async writeJob() { jobs++; } });
+    const p = new Printer(native);
+    await p.connect();
+    const job = p.print(pattern());
+    await vi.advanceTimersByTimeAsync(2000);
+    await job;
+    expect(jobs).toBe(0);
+    expect(concat(native.writes.map((w) => w.bytes))).toEqual(concat(encodeJob(pattern())));
+  });
+
+  it('hands the whole encoded job to writeJob once, with its planJob schedule, and never calls write', async () => {
+    const calls: { packets: Uint8Array[]; options: WriteJobOptions }[] = [];
+    const native = Object.assign(new RecordingTransport(245, 12), {
+      async writeJob(packets: readonly Uint8Array[], options: WriteJobOptions) {
+        calls.push({ packets: packets.map((p) => p.slice()), options });
+      },
+    });
+    const p = new Printer(native, { nativeJobs: true });
+    await p.connect();
+    const progress: PrintProgress[] = [];
+    const job = p.print(pattern(), { onProgress: (x) => progress.push(x) });
+    await vi.advanceTimersByTimeAsync(2000);
+    await job;
+    expect(native.writes).toHaveLength(0);
+    expect(calls).toHaveLength(1);
+    expect(concat(calls[0]!.packets)).toEqual(concat(encodeJob(pattern())));
+    const at = planJob(encodeJob(pattern()), 245).map((c) => c.at);
+    expect(calls[0]!.options).toEqual({ maxChunk: 245, gapMs: 12, at });
+    expect(at.length).toBeGreaterThan(3);
+    const sending = progress.filter((x) => x.phase === 'sending');
+    expect(sending.at(-1)!.sent).toBe(sending.at(-1)!.total);
+    expect(progress.at(-1)!.phase).toBe('done');
+  });
+
+  it('wraps writeJob failures as transport errors', async () => {
+    const native = Object.assign(new RecordingTransport(245, 12), {
+      async writeJob() {
+        throw new Error('gatt write failed');
+      },
+    });
+    const p = new Printer(native, { nativeJobs: true });
+    await p.connect();
+    await expect(p.print(pattern())).rejects.toMatchObject({ code: 'transport' });
   });
 });

@@ -5,6 +5,9 @@
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { check as checkUpdate } from '@tauri-apps/plugin-updater';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { tauriUpdates } from './updates-tauri.ts';
 import { CLOSE_CAP_MS, closeHooks } from './before-close.ts';
 import { TauriBlePrinters, type TauriApi } from './ble-tauri.ts';
 import { tauriPublisher, tauriRegistryCache } from './registry-native.ts';
@@ -31,6 +34,7 @@ export function createDesktopPlatform(version: string): Platform {
     printers: new TauriBlePrinters(tauriApi, new KnownDevices(localStorage)),
     registryCache: tauriRegistryCache(tauriApi),
     publisher: tauriPublisher(tauriApi),
+    updates: tauriUpdates({ check: () => checkUpdate(), relaunch }, version, () => beforeClose.run(CLOSE_CAP_MS)),
     app: { ...web.app, version: `${version} (desktop)`, onBeforeClose: (cb) => beforeClose.add(cb) },
   };
 }

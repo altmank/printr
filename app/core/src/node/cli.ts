@@ -119,7 +119,11 @@ async function main(): Promise<void> {
     smooth: opt.smooth,
     resolve: now ? { now } : undefined,
   });
-  printIssues(result.layout.issues, file);
+  printIssues([...result.layout.issues, ...result.issues], file);
+  for (const b of result.stickRisk.bands) {
+    process.stderr.write(`${file}: note: full-width black band, rows ${b.y0}-${b.y1 - 1}: vinyl labels may stick where it ends
+`);
+  }
   for (const id of result.layout.fields.missing) process.stderr.write(`${file}: warning: required field "${id}" is empty\n`);
 
   const out = resolve(cwd, opt.out ?? `${basename(templatePath, '.json')}.png`);

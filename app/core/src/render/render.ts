@@ -3,6 +3,7 @@
  * Print output is always the exact 1-bit bitmap the printer gets; preview is the same dots, upscaled.
  */
 import { createBitmap1, type Bitmap1 } from '../bitmap.ts';
+import { stickRisk, type StickRisk } from './ink.ts';
 import { browserFontResolver, fontFamilyName, loadFonts, resolveFont, type FontFileResolver } from '../fonts/load.ts';
 import { DEFAULT_FONT, FALLBACK_FONTS, fontInfo } from '../fonts/registry.ts';
 import { layout, type LaidOutElement, type LayoutOptions, type LayoutResult } from '../layout/layout.ts';
@@ -51,6 +52,8 @@ export interface RenderResult {
   readonly text: ReadonlyMap<string, TextReport>;
   /** Problems drawing elements (path = the element's layout path): data a QR/barcode can't encode, images or icons that didn't load. */
   readonly issues: readonly Issue[];
+  /** Full-width black bands in `bitmap`, which may make vinyl labels stick (detection only; see `stickRisk`). */
+  readonly stickRisk: StickRisk;
 }
 
 function ctx2d(c: RenderCanvas): RenderContext2D {
@@ -132,7 +135,8 @@ export async function render(template: Template, values: FieldValues, options: R
   const rgba = ctx2d(printCanvas).getImageData(0, 0, width, height).data;
   const bitmap = width > 0 && height > 0 ? toBitmap1(rgba, width, height) : createBitmap1(width, height);
 
-  if (mode === 'print') return { canvas: printCanvas, bitmap, layout: lay, text, issues };
+  const risk = stickRisk(bitmap);
+  if (mode === 'print') return { canvas: printCanvas, bitmap, layout: lay, text, issues, stickRisk: risk };
 
   const preview = factory.create(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
   const pctx = ctx2d(preview);
@@ -142,7 +146,7 @@ export async function render(template: Template, values: FieldValues, options: R
   } else {
     drawBitmap(pctx, bitmap, scale, 0, 0, ink, paper);
   }
-  return { canvas: preview, bitmap, layout: lay, text, issues };
+  return { canvas: preview, bitmap, layout: lay, text, issues, stickRisk: risk };
 }
 
 interface PaintSetup {

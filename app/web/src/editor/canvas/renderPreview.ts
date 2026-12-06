@@ -16,6 +16,8 @@ export interface Preview {
   readonly report: RenderReport;
   /** False when core could not draw: the bitmap is a blank sheet. */
   readonly ok: boolean;
+  /** The layout core drew (measured text); absent when it could not draw. */
+  readonly layout?: LayoutResult;
   /** The smooth drawing, when asked for: round(w × scale) × round(h × scale) device pixels. */
   readonly smooth?: RenderCanvas;
 }
@@ -100,8 +102,8 @@ export async function renderPreview(doc: Template, values: FieldValues = {}, loo
     const r = look.dots
       ? await render(doc, values, { ...base, mode: 'print' })
       : await render(doc, values, { ...base, mode: 'preview', smooth: true, scale: look.scale, ink: look.ink, paper: look.paper });
-    const report = { overflow: overflowOf(r.text), text: r.text, ink: inkInsets(r.layout, r.text, r.bitmap), problems: problemsOf(r.layout, r.issues) };
-    return look.dots ? { bitmap: r.bitmap, report, ok: true } : { bitmap: r.bitmap, report, ok: true, smooth: r.canvas };
+    const report = { overflow: overflowOf(r.text), text: r.text, ink: inkInsets(r.layout, r.text, r.bitmap), problems: problemsOf(r.layout, r.issues), stick: r.stickRisk.bands };
+    return look.dots ? { bitmap: r.bitmap, report, ok: true, layout: r.layout } : { bitmap: r.bitmap, report, ok: true, layout: r.layout, smooth: r.canvas };
   } catch {
     const { w, h } = labelSize(doc);
     return { bitmap: createBitmap1(Math.max(1, Math.round(w)), Math.max(1, Math.round(h))), report: EMPTY_REPORT, ok: false };

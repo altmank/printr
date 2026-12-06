@@ -8,6 +8,7 @@ import { Share } from '@capacitor/share';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { BackStack } from './back-stack.ts';
 import { CapacitorBlePrinters, nativeBle } from './ble-capacitor.ts';
+import { printrBle } from './printr-ble-native.ts';
 import { openWithInput, toBase64 } from './file-input.ts';
 import { KnownDevices } from './known-devices.ts';
 import { PlatformError, type Platform, type ShareOptions } from './types.ts';
@@ -52,7 +53,7 @@ export function createAndroidPlatform(version: string): Platform {
 
   return {
     kind: 'android',
-    printers: new CapacitorBlePrinters(nativeBle, new KnownDevices(localStorage)),
+    printers: new CapacitorBlePrinters(nativeBle, new KnownDevices(localStorage), printrBle),
     registryCache: capacitorRegistryCache(Filesystem as unknown as FsApi, Directory.Data),
     files: {
       open: openWithInput,

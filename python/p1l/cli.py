@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 
-from . import ble, protocol, render
+from . import ble, pacing, protocol, render
 
 
 def main(argv=None):
@@ -15,6 +15,9 @@ def main(argv=None):
     ap.add_argument("--regular", action="store_true", help="non-bold font")
     ap.add_argument("--size", default=render.DEFAULT_SIZE, choices=render.LABEL_SIZES)
     ap.add_argument("--copies", type=int, default=1)
+    ap.add_argument("--pace", metavar="SPEC", help="pace chunks for the printer's buffer: 'default' (one chunk every "
+                    "23 ms, slower only when >2.5 KB would be buffered) or e.g. dense=5,blank=2,burst=2560,gap=23 (ms)")
+    ap.add_argument("--with-response", action="store_true", help="write with response (acknowledged chunks)")
     ap.add_argument("--address", help="BLE address (default: first P1L found by scan)")
     ap.add_argument("--preview", help="save rendered label PNG instead of printing")
     ap.add_argument("--scan", action="store_true", help="list nearby P1L printers")
@@ -45,5 +48,6 @@ def main(argv=None):
         address, name, _ = found[0]
         print("printer:", name, address)
     job = protocol.encode_image(img)
-    asyncio.run(ble.send_jobs(address, [job] * a.copies))
+    pace = None if a.pace is None else pacing.parse_pace(a.pace)
+    asyncio.run(ble.send_jobs(address, [job] * a.copies, pace=pace, response=a.with_response))
     print(f"sent {a.copies} label(s)")

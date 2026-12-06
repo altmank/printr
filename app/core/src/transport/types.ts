@@ -3,7 +3,21 @@
  * - Tauri (btleplug) and Capacitor transports live in app/web/src/platform
  * - test doubles.
  * The Printer chunks packets to `maxChunk` and paces writes by `chunkDelayMs`; a transport only writes what it is given.
+ * A transport with native code should implement `writeJob`: the Printer then hands it the whole job, so the stream
+ * never waits on JS timers (a busy or background WebView delays them, and the head stalls mid-label when data stops).
  */
+export interface WriteJobOptions {
+  /** Split each packet into chunks of at most this many bytes (packets never share a chunk). */
+  readonly maxChunk: number;
+  /** Least time between chunk starts, ms; used when `at` is absent. */
+  readonly gapMs: number;
+  /**
+   * Start time of each chunk, ms after the first chunk's start (`planJob` in printer/pacing.ts). Chunk i starts at
+   * max(t0 + at[i], end of chunk i-1); gapMs is then ignored. Must have one entry per chunk.
+   */
+  readonly at?: readonly number[];
+}
+
 export interface DeviceInfo {
   /** Stable-ish device id (BLE id/address as the platform exposes it). */
   readonly id: string;
@@ -27,6 +41,11 @@ export interface Transport {
   disconnect(): Promise<void>;
   /** Write one chunk (≤ maxChunk) to the print characteristic (ae01) without response. */
   write(chunk: Uint8Array): Promise<void>;
+  /**
+   * Optional: write a whole job natively. Each packet is chunked separately to `maxChunk`; every chunk is written
+   * without response and followed by a `gapMs` pause. Resolves after the last chunk; must not disconnect.
+   */
+  writeJob?(packets: readonly Uint8Array[], options: WriteJobOptions): Promise<void>;
   /** Status notifications (raw ae02 payloads). Returns an unsubscribe function. */
   onNotify(cb: (data: Uint8Array) => void): () => void;
   /** Called when the link drops (not on an explicit disconnect()). Returns an unsubscribe function. */

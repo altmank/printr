@@ -11,7 +11,7 @@
   "layout": "layouts/header-body-footer",
   "zones": [
     { "id": "body", "y": 12 },
-    { "id": "footer", "x": 0, "right": 0 }
+    { "id": "footer", "x": 12, "right": 12 }
   ],
   "fields": [
     { "id": "contents", "label": "Contents", "type": "text", "default": "Beef stew", "placeholder": "Beef stew", "required": true, "maxLength": 36 },

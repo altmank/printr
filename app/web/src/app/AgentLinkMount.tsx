@@ -5,7 +5,7 @@
  */
 import { Bot, Printer as PrinterIcon } from 'lucide-react';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { Bitmap1, FieldValue, Template } from '@p1l/core';
+import { stickRisk, type Bitmap1, type FieldValue, type Template } from '@p1l/core';
 import { disconnectAgent, startAgentLink, useAgentLinkState, type AgentHost } from '@/agent';
 import type { PrintJob } from '@/agent/host';
 import type { Screen } from '@/agent/protocol';
@@ -19,7 +19,7 @@ import { newLabelId } from '@/library/store';
 import { getPlatform } from '@/platform';
 import { printerStore } from '@/printer';
 import { labelDims, renderLabel } from '@/render';
-import { Button, Checkbox, Dialog, toast } from '@/ui';
+import { Button, Checkbox, Dialog, LabelThumb, StickBands, StickHint, toast, type StickBand } from '@/ui';
 import s from './AgentLinkMount.module.css';
 
 const INSTANCE_KEY = 'printr.instanceId';
@@ -164,6 +164,23 @@ function AgentPill() {
   );
 }
 
+/** First copy of the job, as it will print, for the confirm sheet (plus core's "may stick" bands). */
+function usePreview(job: PrintJob | undefined) {
+  const [p, setP] = useState<{ canvas: HTMLCanvasElement; width: number; height: number; bands: readonly StickBand[] } | null>(null);
+  useEffect(() => {
+    setP(null);
+    if (!job) return;
+    let live = true;
+    renderLabel(job.template, { ...job.values }, { mode: 'print', copyIndex: 0, copies: job.copies })
+      .then((r) => live && setP({ canvas: r.canvas, width: r.bitmap.width, height: r.bitmap.height, bands: stickRisk(r.bitmap).bands }))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [job]);
+  return p;
+}
+
 function PrintConfirmSheet() {
   const current = useSyncExternalStore(
     (cb) => {
@@ -174,6 +191,7 @@ function PrintConfirmSheet() {
   );
   const [allow, setAllow] = useState(false);
   useEffect(() => setAllow(false), [current]);
+  const preview = usePreview(current?.job);
   const answer = (ok: boolean) => {
     if (!current) return;
     current.resolve({ ok, allowSession: ok && allow });
@@ -197,6 +215,15 @@ function PrintConfirmSheet() {
         </>
       }
     >
+      {preview && (
+        <div className={s.preview}>
+          <div className={s.previewLabel} style={{ aspectRatio: `${preview.width} / ${preview.height}` }}>
+            <LabelThumb widthDots={preview.width} heightDots={preview.height} src={preview.canvas} alt={job?.title ?? 'Label'} />
+            <StickBands bands={preview.bands} heightDots={preview.height} />
+          </div>
+          <StickHint bands={preview.bands} />
+        </div>
+      )}
       <Checkbox checked={allow} onChange={setAllow} label="Allow agent printing until I close PrintR" />
     </Dialog>
   );

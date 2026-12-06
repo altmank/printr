@@ -73,6 +73,7 @@ $artifacts = @()
 
 # ---------------------------------------------------------------- Windows
 if (-not $SkipWindows) {
+. (Join-Path $repoRoot 'tools/desktop/updater-key.ps1'); Set-UpdaterKeyEnv
   Step 'Windows installer (tauri build)'
   $bundles = if ($Msi) { 'nsis,msi' } else { 'nsis' }
   Run pnpm @('-C', (Join-Path $root 'app\desktop'), 'tauri', 'build', '--bundles', $bundles)
@@ -80,6 +81,8 @@ if (-not $SkipWindows) {
   $nsis = Get-ChildItem "$bundleDir\nsis\*_${Version}_*-setup.exe" | Select-Object -First 1
   if (-not $nsis) { throw "No NSIS installer for $Version under $bundleDir\nsis" }
   $dst = Join-Path $out "PrintR-$Version-windows-x64-setup.exe"; Copy-Item $nsis.FullName $dst -Force; $artifacts += $dst
+  # Updater signature (minisign) of the same bytes; latest.json embeds it.
+  Copy-Item "$($nsis.FullName).sig" "$dst.sig" -Force; $artifacts += "$dst.sig"
   if ($Msi) {
     $msi = Get-ChildItem "$bundleDir\msi\*_${Version}_*.msi" | Select-Object -First 1
     if ($msi) { $dst = Join-Path $out "PrintR-$Version-windows-x64.msi"; Copy-Item $msi.FullName $dst -Force; $artifacts += $dst }
@@ -140,6 +143,9 @@ PrintR ${Version}: label designer and printer app for the REEKON P1L thermal lab
 Built from $($sha.Substring(0, 10)).
 "@ | Set-Content -Encoding utf8 $notes
 }
+Step 'latest.json (self-update manifest)'
+Run node @((Join-Path $repoRoot 'tools/release/latest-json.mjs'), $out, $Version, $Repo, $notes)
+$artifacts += (Join-Path $out 'latest.json')
 Write-Host ''
 Write-Host "Artifacts in ${out}:" -ForegroundColor Green
 foreach ($a in @($artifacts) + @($sums)) { Write-Host ("  {0,-44} {1,8:N1} MB" -f (Split-Path $a -Leaf), ((Get-Item $a).Length / 1MB)) }

@@ -18,7 +18,8 @@
         "height": 860,
         "minWidth": 720,
         "minHeight": 520,
-        "center": true
+        "center": true,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
       }
     ],
     "security": {
@@ -29,6 +30,14 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
-    "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } }
+    "windows": { "webviewInstallMode": { "type": "downloadBootstrapper" } },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2QTU2OEY5NUE0NzBCMEQKUldRTkMwZGErV2lscGxXaEhmVm8ra2h1RUxINEFTaGVDdHE5aWd2VFBVdDExZ2MzSUVyeURhN3oK",
+      "endpoints": ["https://github.com/altmank/printr/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
   }
 }

@@ -36,6 +36,7 @@ export { bindParamRefs, type ParamRefIssue } from './layout/params.ts';
 
 // ── Render ───────────────────────────────────────────────────────────────────────────────────────────────
 export { render, drawBitmap, type RenderOptions, type RenderResult } from './render/render.ts';
+export { stickRisk, STICK_BAND_ROWS, STICK_EDGE_DOTS, STICK_ROW_FRACTION, type StickBand, type StickRisk } from './render/ink.ts';
 export type { TextReport } from './render/text.ts';
 export {
   browserCanvasFactory,
@@ -51,12 +52,13 @@ export { listIconSets, searchIcons, getIconSvg, type IconHit, type IconSetInfo, 
 
 // ── Printing ─────────────────────────────────────────────────────────────────────────────────────────────
 export { encodeJob, parseStatus, HEAD_DOTS, ROW_BYTES, FEED_ROWS, JOB_HEADER } from './encode/encode.ts';
-export { P1L_BLE, type Transport, type DeviceInfo } from './transport/types.ts';
+export { P1L_BLE, type Transport, type DeviceInfo, type WriteJobOptions } from './transport/types.ts';
 export {
   TracingTransport, writeSchedule, compareSchedule, PYTHON_ENVELOPE,
   type Trace, type TraceEvent, type WriteSchedule, type ScheduleTolerance,
 } from './transport/tracing.ts';
 export { Printer, PrinterError, type PrinterOptions } from './printer/printer.ts';
+export { DEFAULT_PACE, planJob, type Pace, type PlannedChunk } from './printer/pacing.ts';
 export type {
   PrinterApi, PrinterStatus, PrintOptions, PrintProgress, PrintPhase, PrinterErrorCode,
 } from './printer/types.ts';

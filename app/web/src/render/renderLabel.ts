@@ -4,7 +4,7 @@
  */
 import {
   browserCanvasFactory, drawBitmap, render,
-  type Bitmap1, type FieldValues, type Issue, type LayoutResult, type MediaSpec, type Template, type TextReport,
+  type Bitmap1, type FieldValues, type Issue, type LayoutResult, type MediaSpec, type StickRisk, type Template, type TextReport,
 } from '@p1l/core';
 import { assetsFor, libraryLookups } from '@/library/catalog';
 
@@ -31,6 +31,8 @@ export interface RenderedLabel {
   readonly layout: LayoutResult;
   /** Layout and field problems (missing required fields, unknown placeholders…). */
   readonly issues: readonly Issue[];
+  /** Full-width black bands that may make vinyl labels stick (core's detection, rows of `bitmap`, unchanged). */
+  readonly stickRisk: StickRisk;
   /** Per text element id: size used, ink bounds, overflow flags (core's report of what was printed). */
   readonly text: ReadonlyMap<string, TextReport>;
   /** Ids of text elements whose text does not fit (clipped, cut short or ellipsized). */
@@ -59,8 +61,28 @@ export async function renderLabel(template: Template, values: FieldValues = {}, 
   const canvas = opts.mode === 'print'
     ? toPreview(r.bitmap, 1, '#000', '#fff')
     : toPreview(r.bitmap, scale, opts.ink ?? '#111', opts.paper ?? '#fff');
+  release(r.canvas);
   const overflow = [...r.text].filter(([, t]) => t.overflow).map(([id]) => id);
-  return { canvas, bitmap: r.bitmap, layout: r.layout, issues: r.layout.issues, text: r.text, overflow };
+  return { canvas, bitmap: r.bitmap, layout: r.layout, issues: mergeIssues(r.layout.issues, r.issues), text: r.text, overflow, stickRisk: r.stickRisk };
+}
+
+/** Layout issues plus what the renderer couldn't draw (unknown icon, image not loaded, QR too long), once each. */
+export function mergeIssues(...lists: readonly (readonly Issue[])[]): Issue[] {
+  const seen = new Set<string>();
+  return lists.flat().filter((i) => {
+    const k = `${i.severity}|${i.path}|${i.message}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** Free core's working canvas now instead of at the next GC: a grid of thumbnails otherwise piles up canvas memory. */
+function release(c: unknown) {
+  if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement) {
+    c.width = 0;
+    c.height = 0;
+  }
 }
 
 /** Values a thumbnail shows: the first sample, else field defaults (core fills defaults for missing values). */

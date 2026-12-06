@@ -363,3 +363,9 @@
   outline: none;
   box-shadow: none;
 }
+
+/* The quiet "may stick" line under the label; it never takes pointer events from the canvas. */
+.stickLine {
+  position: absolute;
+  pointer-events: none;
+}

@@ -3,7 +3,7 @@
  * overlay (selection, handles, zones, guides) and optional mm rulers. Reads and writes the editor store.
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
-import { useMediaQuery } from '@/ui';
+import { StickBands, StickHint, useMediaQuery } from '@/ui';
 import { useEditor, useEditorStore } from '../model/context';
 import { insertElement, parseInsertKind } from '../model/commands';
 import { labelSize } from '../model/geometry';
@@ -56,6 +56,7 @@ export function EditorCanvas({
   const printDots = useEditor((st) => st.printDots);
   const dpr = useDevicePixelRatio();
   const dots = paperMode || printDots;
+  const stick = useEditor((st) => st.render.stick);
   useLabelBitmap(canvasRef, doc, editingTextId, { dots, scale: view.zoom * dpr }, (render) => store.setUi({ render }));
   const overflow = useEditor((st) => st.render.overflow);
   const sv = screenView(view, dpr);
@@ -123,7 +124,13 @@ export function EditorCanvas({
     >
       <div className={s.paper} style={paperStyle}>
         <canvas ref={canvasRef} className={s.bitmap} data-testid="canvas-label" data-look={dots ? 'dots' : 'smooth'} />
+        {dots && <StickBands bands={stick} heightDots={label.h} />}
       </div>
+      {interactive && stick.length > 0 && (
+        <div className={s.stickLine} style={{ left: sv.panX, top: sv.panY + paint.cssH + 10, width: Math.max(paint.cssW, 280) }}>
+          <StickHint bands={stick} />
+        </div>
+      )}
       {!paperMode && (
         <Overlay
           doc={doc}

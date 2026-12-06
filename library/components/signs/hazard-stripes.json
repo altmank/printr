@@ -6,7 +6,7 @@
   "description": "A diagonal-stripe edge band; its height is the instance height, with narrow or wide stripes slanting either way.",
   "tags": ["hazard", "stripes", "hatch", "edge", "safety"],
   "meta": { "version": "1.0.0", "author": "PrintR", "license": "CC0-1.0" },
-  "size": { "w": 384, "h": 24 },
+  "size": { "w": 360, "h": 24 },
   "minSize": { "w": 48, "h": 12 },
   "stretch": "both",
   "params": [

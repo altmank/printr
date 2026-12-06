@@ -257,3 +257,8 @@ export function linesNote(value: string, maxLines: number | undefined): { text: 
   if (n > maxLines) return { text: `${n} lines, the label fits ${maxLines}. Extra lines may be cut.`, over: true };
   return { text: `Up to ${maxLines} line${maxLines === 1 ? '' : 's'}`, over: false };
 }
+
+/** Issue messages worth showing under the preview. Overflow is left out: the fields themselves say "Doesn't fit". */
+export function drawProblems(issues: readonly { message: string }[]): string[] {
+  return [...new Set(issues.map((i) => i.message).filter((m) => !/overflows/.test(m)))];
+}

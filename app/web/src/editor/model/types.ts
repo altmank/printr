@@ -21,9 +21,11 @@ export interface RenderReport {
   readonly problems: ReadonlyMap<string, string>;
   /** Where each text element's ink sits inside its box, relative to the box (so it follows moves until the next render). */
   readonly ink: InkMap;
+  /** Edge-to-edge solid black print rows (label dots, y1 exclusive) that may make vinyl labels stick at the head. */
+  readonly stick: readonly { readonly y0: number; readonly y1: number }[];
 }
 
-export const EMPTY_REPORT: RenderReport = { overflow: [], text: new Map(), ink: new Map(), problems: new Map() };
+export const EMPTY_REPORT: RenderReport = { overflow: [], text: new Map(), ink: new Map(), problems: new Map(), stick: [] };
 
 /** UI state that is not part of the document and never enters undo history. */
 export interface UiState {

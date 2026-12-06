@@ -9,6 +9,7 @@
 import { drawBitmap, type Template } from '@p1l/core';
 import { produce } from 'immer';
 import { useEffect, useRef, type RefObject } from 'react';
+import { setDrawnLayout } from '../model/geometry';
 import { locate } from '../model/tree';
 import type { RenderReport } from '../model/types';
 import { renderPreview, type Look } from './renderPreview';
@@ -51,10 +52,11 @@ export function useLabelBitmap(
       const ink = tokenColor(c0, '--dot', 'black');
       const paper = tokenColor(c0, '--paper', 'white');
       const how: Look = look.dots ? { dots: true } : { dots: false, scale: look.scale, ink, paper };
-      void renderPreview(literalWhileEditing(doc, editingId), {}, how).then(({ bitmap, report: r, ok, smooth }) => {
+      void renderPreview(literalWhileEditing(doc, editingId), {}, how).then(({ bitmap, report: r, ok, smooth, layout }) => {
         const c = canvasRef.current;
         if (my !== seq.current || !c) return;
         if (!ok) return; // keep the last good drawing
+        if (layout) setDrawnLayout(doc, layout);
         report.current(r);
         if (smooth) {
           if (c.width !== smooth.width) c.width = smooth.width;

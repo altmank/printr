@@ -3,19 +3,12 @@ import type { FieldValues, Template } from '@p1l/core';
 import { thumbCache, thumbKey } from './cache';
 import { renderLabel, thumbnailValues, type RenderedLabel } from './renderLabel';
 
-/**
- * Renders queue up and run one at a time on idle, so a grid of thumbnails never blocks input. Visible cards go first;
- * everything else renders in the background afterwards, so off-screen cards (below the fold, later in a scrolling
- * shelf) are ready before they're seen and no card waits for a scroll to finish loading.
- */
-type Lane = 'now' | 'visible' | 'background';
+/** Renders queue up and run one at a time on idle, so a grid of thumbnails never blocks input. */
 interface Job {
   readonly key: string;
-  lane: Lane;
   readonly run: () => Promise<void>;
 }
-const lanes: Record<Lane, Job[]> = { now: [], visible: [], background: [] };
-const queued = new Map<string, Job>();
+const queue: Job[] = [];
 let running = false;
 const idle = (cb: () => void) =>
   typeof requestIdleCallback === 'function' ? requestIdleCallback(cb, { timeout: 120 }) : setTimeout(cb, 1);
@@ -23,15 +16,10 @@ const idle = (cb: () => void) =>
 /** Longest one render may hold the queue; a stuck render fails instead of freezing every thumbnail after it. */
 export const THUMB_TIMEOUT_MS = 10_000;
 
-function next(): Job | undefined {
-  return lanes.now.shift() ?? lanes.visible.shift() ?? lanes.background.shift();
-}
-
 function pump() {
   if (running) return;
-  const job = next();
+  const job = queue.shift();
   if (!job) return;
-  queued.delete(job.key);
   running = true;
   idle(() => {
     void job.run().finally(() => {
@@ -41,17 +29,10 @@ function pump() {
   });
 }
 
-const RANK: Record<Lane, number> = { now: 0, visible: 1, background: 2 };
-
-/** Move a queued job to a more urgent lane (a background card scrolled into view). */
-function promote(key: string, lane: Lane) {
-  const job = queued.get(key);
-  if (!job || RANK[lane] >= RANK[job.lane]) return;
-  const from = lanes[job.lane];
-  from.splice(from.indexOf(job), 1);
-  job.lane = lane;
-  if (lane === 'now') lanes.now.unshift(job);
-  else lanes[lane].push(job);
+/** Move a queued job to the front (an eager preview asked for a thumbnail a card already queued). */
+function promote(key: string) {
+  const i = queue.findIndex((j) => j.key === key);
+  if (i > 0) queue.unshift(...queue.splice(i, 1));
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -63,29 +44,19 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 
 const inflight = new Map<string, Promise<RenderedLabel>>();
 
-/**
- * Render (or reuse) a thumbnail. Shared by every hook instance with the same key. `priority`: true = render next,
- * false = with the visible cards, 'background' = after everything visible.
- */
-export function requestThumbnail(
-  template: Template,
-  values: FieldValues,
-  scale: number,
-  priority: boolean | 'background' = false,
-): Promise<RenderedLabel> {
-  const lane: Lane = priority === true ? 'now' : priority === 'background' ? 'background' : 'visible';
+/** Render (or reuse) a thumbnail. Shared by every hook instance with the same key. `priority` renders it next. */
+export function requestThumbnail(template: Template, values: FieldValues, scale: number, priority = false): Promise<RenderedLabel> {
   const key = thumbKey(template, values, scale);
   const hit = thumbCache.get(key);
   if (hit) return Promise.resolve(hit);
   const pending = inflight.get(key);
   if (pending) {
-    promote(key, lane);
+    if (priority) promote(key);
     return pending;
   }
   const p = new Promise<RenderedLabel>((resolve, reject) => {
     const job: Job = {
       key,
-      lane,
       run: () =>
         withTimeout(renderLabel(template, values, { scale }), THUMB_TIMEOUT_MS)
           .then((r) => {
@@ -94,9 +65,8 @@ export function requestThumbnail(
           }, reject)
           .finally(() => inflight.delete(key)),
     };
-    queued.set(key, job);
-    if (lane === 'now') lanes.now.unshift(job);
-    else lanes[lane].push(job);
+    if (priority) queue.unshift(job);
+    else queue.push(job);
     pump();
   });
   inflight.set(key, p);
@@ -137,6 +107,8 @@ export function useThumbnail(template: Template | undefined, values?: FieldValue
       if (el) setVisible(true);
       return;
     }
+    // Observe against the nearest scroller (a horizontal shelf, the page's scroll area): the viewport would never see
+    // cards clipped by a scroller, so cards past the fold or later in a shelf would wait for a scroll to load.
     observer.current = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
@@ -144,7 +116,7 @@ export function useThumbnail(template: Template | undefined, values?: FieldValue
           observer.current?.disconnect();
         }
       },
-      { rootMargin: '300px' },
+      { root: scrollerOf(el), rootMargin: '900px' },
     );
     observer.current.observe(el);
   }, []);
@@ -152,23 +124,32 @@ export function useThumbnail(template: Template | undefined, values?: FieldValue
   useEffect(() => () => observer.current?.disconnect(), []);
 
   useEffect(() => {
-    if (!template) return;
+    if (!template || !visible) return;
     const cached = thumbCache.get(key);
     if (cached) {
       setState({ key, label: cached, error: null });
       return;
     }
     let live = true;
-    requestThumbnail(template, vals ?? {}, scale, opts.eager ? true : visible ? false : 'background').then(
+    requestThumbnail(template, vals ?? {}, scale, opts.eager).then(
       (label) => live && setState({ key, label, error: null }),
       (error: unknown) => live && setState({ key, label: null, error: error instanceof Error ? error : new Error(String(error)) }),
     );
     return () => {
       live = false;
     };
-    // `key` covers template, values and scale; becoming visible promotes the queued render.
+    // `key` covers template, values and scale.
   }, [key, visible]);
 
   const current = state.key === key ? state : { label: thumbCache.get(key) ?? null, error: null };
   return { ref, label: current.label, error: current.error };
+}
+
+/** The nearest ancestor that scrolls (overflow auto/scroll on either axis); null = the viewport. */
+function scrollerOf(el: Element): Element | null {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const st = getComputedStyle(p);
+    if (/(auto|scroll)/.test(st.overflowX + st.overflowY)) return p;
+  }
+  return null;
 }

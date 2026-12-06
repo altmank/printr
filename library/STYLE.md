@@ -15,9 +15,10 @@ Every template, component and layout in `library/` follows this file. Reasons ar
 - Base unit **8** (1 mm). Half step 4 is allowed for fine adjustment. Every x, y, w and h is a multiple of 4.
 - **Safe area**: inset **12** on all sides → `x 12–372, y 12–228` (360 × 216). Text, icons and codes stay inside.
 - **Gutter** between zones and columns: **8**. Padding inside a frame or band: **8** (12 for a band's left text edge).
-- **Bleed**: black bands may run to the label edge across (x 0–384), because the head can't print past it anyway.
-  Along the feed (y), keep black **≥ 8 from the top and bottom edges**: feed registration drifts about ±0.5 mm, and
-  bleed would leave a sliver or print on the liner.
+- **No edge-to-edge black.** Black bands and inverse boxes stay inside the 12-dot inset on **both sides**
+  (x 12–372). Solid black that runs to both side edges makes the label stock stick at the head (user-tested;
+  partial-width bars print fine). Along the feed (y), keep black **≥ 8 from the top and bottom edges**: feed
+  registration drifts about ±0.5 mm, and bleed would leave a sliver or print on the liner.
 - Standard zone splits (these are the layouts in `layouts/`):
 
   | Split | Zones (x, y, w, h) |
@@ -151,7 +152,7 @@ The print form is what users see most. Make it effortless.
 
 ## 11. Review checklist (run on every preview at 1:1 and 4×)
 - [ ] The hero reads first, at arm's length on a phone screen at 1:1.
-- [ ] Nothing is outside the safe area (except allowed x-bleed bands). No black within 8 of the top or bottom edge.
+- [ ] Nothing is outside the safe area, bands included (no edge-to-edge black). No black within 8 of the top or bottom edge.
 - [ ] No text below `meta`, and nothing thinner than 2 dots. No broken strokes or closed counters at 4×.
 - [ ] Edges align (left edges, baselines, centres). Spacing comes from the 8 / 12 tokens.
 - [ ] Black coverage ≤ 35 %.
@@ -165,8 +166,8 @@ the head, 80 mm along the feed). Use `media: { "size": "50x80" }`. An earlier dr
 
 **What changes**
 - **Orientation**: portrait. Design top to bottom, like a small sign or card, not a strip.
-- **Safe area**: inset 12 across (x 12–372) and 12 along the feed (y 12–612): 360 × 600. The bleed rule is the same:
-  x-bleed is allowed, and black stays ≥ 8 from the top and bottom edges.
+- **Safe area**: inset 12 across (x 12–372) and 12 along the feed (y 12–612): 360 × 600. Bands stay inside the inset across,
+  and black stays ≥ 8 from the top and bottom edges.
 - **Vertical rhythm**: stack sections with a gap of **16** between major blocks (8 inside a block). Separate them with
   `rule` (3) dividers or space, not boxes.
 - **Scale**: the same tokens, plus `poster` (fit, 160–240; cap ≈ 115–175) for a sign's hero. The hero still takes
@@ -183,7 +184,7 @@ the head, 80 mm along the feed). Use `media: { "size": "50x80" }`. An earlier dr
 | Layout | Zones (x, y, w, h) |
 |---|---|
 | `tall-header-body-footer` | header `12,12,360,64`; body `12,84,360,456`; footer `12,548,360,64` |
-| `tall-sign` | band `0,8,384,88` (x-bleed); icon `12,108,360,232`; message `12,348,360,192`; footer `12,548,360,64` |
+| `tall-sign` | band `12,8,360,88`; icon `12,108,360,232`; message `12,348,360,192`; footer `12,548,360,64` |
 | `tall-qr-card` | top `12,12,360,232`; qr `12,252,360,288`; footer `12,548,360,64` |
 
 ## 13. Custom sizes: writing templates that adapt
@@ -205,7 +206,7 @@ says nothing, the template is for its native size only. Don't claim a size you h
 - **Stacks over coordinates.** Several lines in a zone are a `group` with `stack` and `grow`, not hand-placed y's.
 - **QR and barcodes** use an integer `module` only when the label is about the code (asset cards). Otherwise leave
   `module` out so the largest module that fits is chosen, and keep the 3-dot minimum in mind.
-- **Bands** that bleed use the full canvas width from the zone, not a hard-coded 384.
+- **Bands** take their width from the zone (x 12, right 12), not a hard-coded 360 or 384.
 - **Size bands.** 30×50-class (240–320 dots tall): one hero, at most 3 text rows. Tall (≥ 480): head/body/foot, §12.
   A template supports the sizes in its own band; it is not expected to turn a strip into a sign.
 - **Check**: preview at the native size and at the smallest and largest sizes it claims, each with the "Long

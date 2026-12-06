@@ -6,6 +6,7 @@ import type { Bitmap1 } from '../bitmap.ts';
 import { encodeJob, parseStatus } from '../encode/encode.ts';
 import type { DeviceInfo, Transport } from '../transport/types.ts';
 import type { PrinterApi, PrinterErrorCode, PrinterStatus, PrintOptions, PrintProgress } from './types.ts';
+import { DEFAULT_PACE, planJob, type Pace } from './pacing.ts';
 
 export class PrinterError extends Error {
   readonly code: PrinterErrorCode;
@@ -36,6 +37,14 @@ export interface PrinterOptions {
    * the last write, after the printer has gone quiet.
    */
   releaseAfterMs?: number;
+  /**
+   * Hand whole jobs to `transport.writeJob` when it has one, with a send schedule from `planJob` (`pace`). Default
+   * false until the native transports honour `WriteJobOptions.at`: unpaced native writes overran the printer's buffer
+   * (blank labels fed) on jobs over ~1.5 KB.
+   */
+  nativeJobs?: boolean;
+  /** Send schedule model for native jobs. Default DEFAULT_PACE (one chunk per 23 ms, 2.5 KB buffer ceiling). */
+  pace?: Pace;
 }
 
 interface Job {
@@ -48,6 +57,8 @@ export class Printer implements PrinterApi {
   readonly transport: Transport;
   readonly #noStatusGapMs: number;
   readonly #statusSilenceMs: number;
+  readonly #nativeJobs: boolean;
+  readonly #pace: Pace;
   readonly #timeoutMs: number;
   readonly #releaseAfterMs: number | undefined;
   #releaseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -65,6 +76,8 @@ export class Printer implements PrinterApi {
     this.transport = transport;
     this.#noStatusGapMs = options.noStatusGapMs ?? 1500;
     this.#statusSilenceMs = options.statusSilenceMs ?? 1500;
+    this.#nativeJobs = options.nativeJobs ?? false;
+    this.#pace = options.pace ?? DEFAULT_PACE;
     this.#timeoutMs = options.timeoutMs ?? 20000;
     this.#releaseAfterMs = options.releaseAfterMs;
     transport.onNotify((data) => this.#onNotify(data));
@@ -195,6 +208,19 @@ export class Printer implements PrinterApi {
     const delayMs = this.transport.chunkDelayMs;
     let sent = 0;
     progress({ phase: 'sending', sent, total: job.total });
+    if (this.#nativeJobs && this.transport.writeJob) {
+      signal.throwIfAborted();
+      if (!this.transport.connected) throw new PrinterError('disconnected', 'printer disconnected during the print');
+      try {
+        // Not abortable midway: a half-sent image would leave the printer waiting for rows.
+        const at = planJob(job.packets, chunk, this.#pace).map((c) => c.at);
+        await this.transport.writeJob(job.packets, { maxChunk: chunk, gapMs: delayMs, at });
+      } catch (err) {
+        throw new PrinterError('transport', `write failed: ${errorMessage(err)}`, { cause: err });
+      }
+      progress({ phase: 'sending', sent: job.total, total: job.total });
+      return;
+    }
     for (const packet of job.packets) {
       for (let i = 0; i < packet.length; i += chunk) {
         if (sent > 0) await delay(delayMs, signal);

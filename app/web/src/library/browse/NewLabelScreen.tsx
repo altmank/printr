@@ -22,8 +22,8 @@ import s from './NewLabelScreen.module.css';
 const BLANK_SIZES = ['30x50', '50x80'] as const;
 type SizeFilter = 'all' | (typeof BLANK_SIZES)[number];
 
-/** REEKON names its rolls by key ("30x50"); shown as "30×50". */
-const keyName = (key: string) => key.replace('x', '×');
+/** A preset as the user measures it on the roll, width × length ("30x50" stock → "50 × 30"), without the unit. */
+const keyName = (key: string) => labelDims(key).label.replace(/\s*mm$/, '');
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 

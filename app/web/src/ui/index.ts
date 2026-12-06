@@ -19,4 +19,5 @@ export { FILL_LABELS, fillBackground, SwatchPicker, type FillValue } from './Swa
 export { toast, Toaster } from './Toast';
 export { Tooltip, TooltipProvider } from './Tooltip';
 export { PHONE_QUERY, useIsPhone, useMediaQuery } from './useMediaQuery';
+export { STICK_HINT_TEXT, StickBands, StickHint, stickBands, type StickBand } from './StickHint';
 export { useTheme, type ThemePref } from './useTheme';

@@ -15,6 +15,20 @@ export const HANDLES: readonly { id: Handle; u: number; v: number }[] = [
   { id: 'w', u: 0, v: 0.5 },
 ];
 
+/**
+ * The handles worth showing for a box of `w` × `h` screen px when each handle's touch area is `hit` px wide. Edge
+ * handles go first on a short side (they would overlap the corners), then everything but the bottom-right corner on
+ * a box smaller than one touch area, so the body stays draggable.
+ */
+export function visibleHandles(w: number, h: number, hit: number): readonly Handle[] {
+  if (w < hit && h < hit) return ['se'];
+  return HANDLES.filter(({ id }) => {
+    if ((id === 'n' || id === 's') && w < hit * 2) return false;
+    if ((id === 'e' || id === 'w') && h < hit * 2) return false;
+    return true;
+  }).map((x) => x.id);
+}
+
 const UV: Record<Handle, { u: number; v: number }> = Object.fromEntries(HANDLES.map((h) => [h.id, { u: h.u, v: h.v }])) as Record<Handle, { u: number; v: number }>;
 
 export const handleUV = (h: Handle): { u: number; v: number } => UV[h];

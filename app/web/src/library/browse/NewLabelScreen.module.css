@@ -55,7 +55,7 @@
   .search {
     max-width: none;
   }
-  /* Blank 30×50, 50×80 and Custom side by side: three small choices, not a long scroll. */
+  /* The blank presets and Custom side by side: three small choices, not a long scroll. */
   .blanks {
     --stage-pad: var(--sp-2);
     grid-template-columns: repeat(3, minmax(0, 1fr));

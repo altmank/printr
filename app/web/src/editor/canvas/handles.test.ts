@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  boxFromPoints, handleCursor, nextRotation, pointerAngle, resizeBox, resizeRotated, rotatePoint, visualAngle,
+  boxFromPoints, handleCursor, nextRotation, pointerAngle, resizeBox, resizeRotated, rotatePoint, visibleHandles, visualAngle,
 } from './handles';
 import { roundBox } from '../model/geometry';
 
@@ -83,5 +83,18 @@ describe('boxes', () => {
   it('builds and rounds boxes', () => {
     expect(boxFromPoints(10, 10, 0, 4)).toEqual({ x: 0, y: 4, w: 10, h: 6 });
     expect(roundBox({ x: 0.4, y: 0.6, w: 10.2, h: 0.1 })).toEqual({ x: 0, y: 1, w: 11, h: 1 });
+  });
+});
+
+describe('visibleHandles', () => {
+  it('shows all 8 on a roomy box', () => {
+    expect(visibleHandles(200, 120, 44)).toHaveLength(8);
+  });
+  it('drops edge handles on short sides', () => {
+    expect(visibleHandles(200, 40, 44)).toEqual(['nw', 'n', 'ne', 'se', 's', 'sw']);
+    expect(visibleHandles(60, 120, 44)).toEqual(['nw', 'ne', 'e', 'se', 'sw', 'w']);
+  });
+  it('keeps one corner on a box smaller than a touch target', () => {
+    expect(visibleHandles(30, 20, 44)).toEqual(['se']);
   });
 });

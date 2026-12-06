@@ -9,8 +9,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import { boxOf, cornersOf, layoutDoc, laidOut, lineEnds, mm, rotationOf, safeBox, selectionBounds, labelSize } from '../model/geometry';
 import type { Guide } from '../model/snap';
 import type { View } from '../model/types';
-import { isZoneSel, zoneSel } from '../model/types';
-import { HANDLES, handleCursor, visualAngle } from './handles';
+import { findElement } from '../model/tree';
+import { isZoneSel, zoneIdOf, zoneSel } from '../model/types';
+import { HANDLES, handleCursor, visibleHandles, visualAngle } from './handles';
 import { crisp as crispPx } from './transform';
 import s from './EditorCanvas.module.css';
 
@@ -107,9 +108,12 @@ function Outline({ doc, view, id, className }: { doc: Template; view: SV; id: st
   return <polygon className={className} points={sp.map((q) => `${pt(q.x)},${pt(q.y)}`).join(' ')} />;
 }
 
+/** Touch area of one handle, CSS px: 44 for touch (the minimum target), 16 for a mouse. */
+const handleHit = (coarse: boolean): number => (coarse ? 44 : 16);
+
 function HandleSquare({ id, cx, cy, coarse, cursor, dpr }: { id: string; cx: number; cy: number; coarse: boolean; cursor: string; dpr: number }) {
   const size = coarse ? 12 : 8;
-  const hit = coarse ? 44 : 16;
+  const hit = handleHit(coarse);
   return (
     <g data-handle={id} data-testid={`handle-${id}`} style={{ cursor }} className={s.handle}>
       <rect className={s.hit} x={cx - hit / 2} y={cy - hit / 2} width={hit} height={hit} />
@@ -139,6 +143,7 @@ function Handles({ doc, view, id, coarse }: { doc: Template; view: SV; id: strin
   const rotatable = !isZoneSel(id);
   const top = sb.y;
   const midX = sb.x + sb.w / 2;
+  const shown = visibleHandles(sb.w, sb.h, handleHit(coarse));
   return (
     <g transform={rotateAbout(sb, angle)}>
       {rotatable && (
@@ -150,7 +155,7 @@ function Handles({ doc, view, id, coarse }: { doc: Template; view: SV; id: strin
           </g>
         </>
       )}
-      {HANDLES.map((h) => (
+      {HANDLES.filter((h) => shown.includes(h.id)).map((h) => (
         <HandleSquare key={h.id} id={h.id} cx={sb.x + h.u * sb.w} cy={sb.y + h.v * sb.h} coarse={coarse} cursor={handleCursor(h.id, angle)} dpr={view.dpr} />
       ))}
     </g>
@@ -200,6 +205,10 @@ export function Overlay(p: OverlayProps) {
   const bounds = sel.length > 1 ? selectionBounds(doc, sel) : undefined;
   const sizeBox = p.ghost ?? (p.showSize && single ? boxOf(doc, single) : undefined);
   const hover = p.hoverId && !selection.includes(p.hoverId) && p.hoverId !== p.editingTextId ? p.hoverId : null;
+  // Zone name tags only where they help (they would cover label content): the selected or hovered zone, and the zone
+  // the selected element sits in.
+  const zoneOf = (id: string) => (isZoneSel(id) ? zoneIdOf(id) : findElement(doc, id)?.zone);
+  const named = new Set([...selection, ...(p.hoverId ? [p.hoverId] : [])].map(zoneOf).filter((z) => z !== undefined));
   return (
     <div className={s.overlay} data-testid="canvas-overlay">
       <svg className={s.svg}>
@@ -230,7 +239,7 @@ export function Overlay(p: OverlayProps) {
           return <rect className={s.ghost} x={sb.x} y={sb.y} width={sb.w} height={sb.h} />;
         })()}
       </svg>
-      {lay.zones.map((z) => {
+      {lay.zones.filter((z) => named.has(z.id)).map((z) => {
         const own = p.handles && (doc.zones ?? []).some((dz) => dz.id === z.id);
         const active = selection.includes(zoneSel(z.id));
         return (

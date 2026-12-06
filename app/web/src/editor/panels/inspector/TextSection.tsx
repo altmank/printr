@@ -8,9 +8,10 @@ import { IconButton, InspectorSection, NumberField, Segmented, Select, Switch } 
 import { useEditor } from '../../model/context';
 import { Caption, MmField, Row } from '../controls';
 import { usePatch } from '../hooks';
+import { fitGroupsIn, newFitGroup } from './fitGroups';
 import { shared } from '../mixed';
 import s from '../panels.module.css';
-import { toMm } from '../units';
+import { insetNumber, toMm } from '../units';
 import { RadiusControl } from './RadiusControl';
 import { TokenField } from './TokenField';
 import { scaleOf, scalePatch, TYPE_SCALE, type ScaleKey } from './typeScale';
@@ -30,6 +31,9 @@ export function sizeCaption(size: number, drawn: number | undefined): string {
   if (drawn === undefined || Math.abs(drawn - size) < 0.5) return base;
   return `${base} · drawn at ${Math.round(drawn)} dots (${Math.round(toMm(drawn) * PT_PER_MM)} pt)`;
 }
+
+/** Inset given to text when it is switched to white-on-black, so the letters don't touch the band edges (dots, 0.5 mm). */
+export const INVERT_PADDING = 4;
 
 /** Text: content with field tokens, font, type-scale presets, size (mm, 0.5 steps), weight, style, alignment, fit, spacing, case, invert. */
 export function TextSection({ els }: { els: TextElement[] }) {
@@ -141,6 +145,7 @@ export function TextSection({ els }: { els: TextElement[] }) {
           ]}
         />
       </Row>
+      <MatchSize els={els} patch={(v) => patch({ fitGroup: v }, 'fitGroup', 'Match size')} />
       {overflowing && (
         <Caption tone="danger" testId="inspector-text-overflow">
           {els.length > 1 ? 'Some text is cut off.' : 'The text is cut off.'} Enlarge the box, use a smaller size, or set Fit to Shrink.
@@ -191,10 +196,58 @@ export function TextSection({ els }: { els: TextElement[] }) {
       </Row>
       <Row testId="inspector-text-invert" label="Invert">
         <span data-fixed>
-          <Switch aria-label="White text on a black box" checked={invert} onChange={(on) => patch({ invert: on || undefined }, 'invert', 'Invert text')} />
+          <Switch
+            aria-label="White text on a black box"
+            checked={invert}
+            onChange={(on) => patch(on ? { invert: true, ...(els.every((e) => e.padding === undefined) ? { padding: INVERT_PADDING } : {}) } : { invert: undefined }, 'invert', 'Invert text')}
+          />
         </span>
         <RadiusControl values={els.map((e) => e.radius)} disabled={!invert} label="Box corner radius" onChange={(r) => patch({ radius: r }, 'radius', 'Corner radius')} />
       </Row>
+      <Row testId="inspector-text-padding" label="Padding">
+        <MmField
+          label="Text padding"
+          dots={shared(els, (e) => insetNumber(e.padding))}
+          min={0}
+          step={0.5}
+          onDots={(v) => patch({ padding: v === 0 ? undefined : v }, 'padding', 'Text padding')}
+        />
+      </Row>
     </InspectorSection>
+  );
+}
+
+const NEW_GROUP = '(new group)';
+const MIXED = '(mixed)';
+
+/** Match size: texts in one fit group print at the smallest size any of them fits at (core `fitGroup`). */
+function MatchSize({ els, patch }: { els: TextElement[]; patch: (group: string | undefined) => void }) {
+  const doc = useEditor((st) => st.doc);
+  const inUse = useMemo(() => fitGroupsIn(doc), [doc]);
+  const current = shared(els, (e) => e.fitGroup ?? '');
+  const options = [
+    ...(current === null ? [{ value: MIXED, label: 'Mixed' }] : []),
+    { value: '', label: 'Own size' },
+    ...[...inUse].map(([name, n]) => ({ value: name, label: `${name} (${n} ${n === 1 ? 'text' : 'texts'})` })),
+    { value: NEW_GROUP, label: els.length > 1 ? 'These texts, new group' : 'New group' },
+  ];
+  return (
+    <>
+      <Row testId="inspector-text-match" label="Match size">
+        <Select
+          aria-label="Match size with other texts"
+          value={current ?? MIXED}
+          options={options}
+          onChange={(e) => {
+            const v = e.target.value;
+            if (v === MIXED) return;
+            patch(v === NEW_GROUP ? newFitGroup(inUse) : v || undefined);
+          }}
+        />
+      </Row>
+      {current && (
+        <Caption>Every text in “{current}” prints at the smallest size any of them fits at. Works best with Fit set to Shrink or Fill.</Caption>
+      )}
+    </>
   );
 }
