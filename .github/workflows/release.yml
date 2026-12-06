@@ -192,6 +192,10 @@ jobs:
           tag="v$v"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist-release/* --clobber
+            # A draft has no tag yet: publishing tags its target, so point it at the commit these assets were built from.
+            if [ "$(gh release view "$tag" --json isDraft -q .isDraft)" = "true" ]; then
+              gh release edit "$tag" --target "$GITHUB_SHA"
+            fi
           else
             cat > notes.md <<NOTES
           PrintR $v: label designer and printer app for the REEKON P1L thermal label printer.
