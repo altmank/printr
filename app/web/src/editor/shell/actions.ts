@@ -49,7 +49,7 @@ import {
   ZoomOut,
   type LucideIcon,
 } from 'lucide-react';
-import { copySelection, pasteText } from '../model/clipboard';
+import { copySelection, pasteFromClipboard } from '../model/clipboard';
 import * as cmd from '../model/commands';
 import type { EditorStore } from '../model/store';
 import { findElement, locate } from '../model/tree';
@@ -208,7 +208,7 @@ export const ACTIONS: readonly Action[] = [
   {
     id: 'paste', group: 'Edit', label: 'Paste', icon: ClipboardPaste, shortcut: ['mod+v'], nativeShortcut: true,
     run: ({ store }) => {
-      void navigator.clipboard.readText().then((text) => pasteText(store, text));
+      void pasteFromClipboard(store);
     },
   },
   {

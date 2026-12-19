@@ -1,8 +1,9 @@
 /**
  * Screen typography for the inline text editor: CSS that matches how the label draws a text element (family, weight,
- * size after `fit`, line height, alignment), plus `{field}` segmentation for the placeholder chips.
+ * size after `fit`, line height, alignment), plus `{field}` / `{=expr}` segmentation for the placeholder chips.
  */
 import { FONT_WEIGHT_NAMES, fontInfo, insets, type Defaults, type TextElement } from '@p1l/core';
+import { placeholderSpans } from '../model/placeholderSpans';
 
 /** CSS stacks per font category, the same faces the preview renderer uses. */
 const FAMILY: Record<string, string> = {
@@ -65,18 +66,21 @@ export function innerBox(el: TextElement, box: { w: number; h: number }): { t: n
 
 export interface Segment {
   text: string;
+  /** A placeholder, shown as a chip: `{field}` or `{=expr}`. */
   field: boolean;
+  /** For `{=expr}`: the expression (text after `=`, trimmed), shown as the chip's tooltip. */
+  expr?: string;
 }
 
-/** Split text into plain runs and `{field}` placeholders (shown as chips). */
+/** Split text into plain runs and placeholders (`{field}`, `{=expr}`; shown as chips), by core's placeholder rules. */
 export function segments(text: string): Segment[] {
   const out: Segment[] = [];
-  const re = /\{[A-Za-z][A-Za-z0-9_-]*(?:\|[^{}\n]*)?\}/g;
   let last = 0;
-  for (let m = re.exec(text); m; m = re.exec(text)) {
-    if (m.index > last) out.push({ text: text.slice(last, m.index), field: false });
-    out.push({ text: m[0], field: true });
-    last = m.index + m[0].length;
+  for (const sp of placeholderSpans(text)) {
+    if (sp.start > last) out.push({ text: text.slice(last, sp.start), field: false });
+    const raw = text.slice(sp.start, sp.end);
+    out.push(sp.kind === 'expr' ? { text: raw, field: true, expr: sp.head.trim() } : { text: raw, field: true });
+    last = sp.end;
   }
   if (last < text.length) out.push({ text: text.slice(last), field: false });
   return out;

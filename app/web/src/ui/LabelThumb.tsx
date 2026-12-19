@@ -25,10 +25,13 @@ export function LabelThumb({ widthDots, heightDots, src, smooth, alt, className,
     c.height = src.height;
     c.getContext('2d')?.drawImage(src, 0, 0);
   }, [src]);
+  // The paper takes the drawn bitmap's own aspect once there is one, so a stale or mismatched size never stretches it.
+  const w = src && typeof src !== 'string' && src.width > 0 ? src.width : widthDots;
+  const h = src && typeof src !== 'string' && src.height > 0 ? src.height : heightDots;
   return (
     <div
       className={cx(s.thumb, smooth && s.thumbSmooth, !src && s.thumbLoading, className)}
-      style={{ ...style, '--aspect': `${widthDots} / ${heightDots}` } as CSSProperties}
+      style={{ ...style, '--aspect': `${w} / ${h}` } as CSSProperties}
       role="img"
       aria-label={alt}
       aria-busy={!src || undefined}

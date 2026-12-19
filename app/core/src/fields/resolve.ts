@@ -4,7 +4,8 @@
 import { parseVisibleIf, testTerm, type VisibleTerm } from './visible.ts';
 import type { Field, FieldValue, FieldValues } from '../schema/fields.ts';
 import { addToDate, formatDate, looksLikeDateFormat, parseDate } from './dates.ts';
-import { parsePlaceholders, type Formatter } from './placeholders.ts';
+import { parsePlaceholders, type Formatter, type Segment } from './placeholders.ts';
+import { evalExpr, formatExprNumber, parseExpr, toExprNumber } from './expr.ts';
 
 /** A resolved value as formatters see it. Dates carry whether they include a time. */
 export type Value = string | number | boolean | { readonly date: Date; readonly time: boolean } | undefined;
@@ -29,7 +30,11 @@ export interface ResolvedFields {
   readonly values: Readonly<Record<string, Value>>;
   /** Required fields with an empty value. */
   readonly missing: readonly string[];
-  /** Fill `{placeholders}` in a string. Unknown names stay literal (e.g. `{typo}`) so mistakes show. */
+  /**
+   * Fill `{placeholders}` in a string. Unknown names stay literal (e.g. `{typo}`) so mistakes show; so does an `{=…}`
+   * with a syntax error or an unknown id. An `{=…}` whose fields are empty or not numbers, or that divides by zero,
+   * is empty (formatters such as `or:` then see an empty value).
+   */
   interpolate(text: string): string;
   /** Whether a `visibleIf` expression (`field` or `!field`) is true. */
   isVisible(expr: string | undefined): boolean;
@@ -110,6 +115,24 @@ export function resolveFields(
     if (f.required && isEmpty(v)) missing.push(f.id);
   }
 
+  /** An `{=…}` placeholder: evaluate, then run its formatters on the number (or on '' when there is none). */
+  const computed = (seg: Segment & { kind: 'expr' }): string => {
+    const parsed = parseExpr(seg.expr);
+    if (!parsed.ok) { issues.push({ field: seg.raw, message: `${seg.raw}: ${parsed.error}` }); return seg.raw; }
+    const lookup = (name: string): Value | null =>
+      name in values ? values[name] : parent && name in parent.values ? parent.values[name] : null;
+    if (parsed.refs.some((name) => lookup(name) === null)) return seg.raw;
+    const n = evalExpr(parsed.expr, (name) => toExprNumber(lookup(name) ?? undefined));
+    let v: Value = n ?? '';
+    for (const fm of seg.formatters) {
+      // Number-aware formatters see the exact result; the rest see its default text (at most 2 decimals).
+      if (typeof v === 'number' && !NUMERIC_FORMATTERS.has(fm.name)) v = formatExprNumber(v);
+      const f = fm.arg?.includes('{') ? { ...fm, arg: resolved.interpolate(fm.arg) } : fm;
+      v = applyFormatter(v, f, now, (m) => issues.push({ field: seg.raw, message: m }));
+    }
+    return typeof v === 'number' ? formatExprNumber(v) : toText(v);
+  };
+
   const resolved: ResolvedFields = {
     values,
     missing,
@@ -119,6 +142,7 @@ export function resolveFields(
       let out = '';
       for (const seg of parsePlaceholders(text)) {
         if (seg.kind === 'text') { out += seg.text; continue; }
+        if (seg.kind === 'expr') { out += computed(seg); continue; }
         if (!(seg.name in values)) {
           if (parent && seg.name in parent.values) { out += parent.interpolate(seg.raw); continue; }
           out += seg.raw;
@@ -185,6 +209,9 @@ function asDate(v: Value, now: Date): { date: Date; time: boolean } | null {
   }
   return null;
 }
+
+/** Formatters that read a computed `{=…}` result as an exact number. */
+const NUMERIC_FORMATTERS: ReadonlySet<string> = new Set(['fixed', 'money', 'pct', 'if']);
 
 export const FORMATTERS = [
   'upper', 'lower', 'title', 'trim', 'pad', 'fixed', 'money', 'pct', 'date', 'add', 'or', 'pre', 'suf', 'if', 'truncate',

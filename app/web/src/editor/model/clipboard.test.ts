@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { copySelection, parse, pasteText, serialize } from './clipboard';
+import { copySelection, parse, pasteFromClipboard, pasteText, serialize } from './clipboard';
 import { boxOf } from './geometry';
 import { createEditorStore } from './store';
 import { fixtureDoc } from './testing';
@@ -68,5 +68,17 @@ describe('clipboard', () => {
     s.setUi({ selection: ['b'] });
     await copySelection(s);
     expect(writeText).toHaveBeenCalledWith(serialize(s.getState().doc, ['b']));
+  });
+
+  it('paste falls back to the last copy when the clipboard cannot be read (Android WebView)', async () => {
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: async () => {}, readText: async () => Promise.reject(new Error('Read permission denied.')) },
+    });
+    const s = createEditorStore(fixtureDoc());
+    s.setUi({ selection: ['b'] });
+    await copySelection(s);
+    const before = s.getState().doc.elements.length;
+    expect(await pasteFromClipboard(s)).toBe(true);
+    expect(s.getState().doc.elements.length).toBe(before + 1);
   });
 });

@@ -14,7 +14,8 @@
 
 ## OEM and media (2026-12-05, see `docs/labels.md`)
 - The P1L is a rebadged **PUQU Q00/AQ00**. PUQU is named on the battery in the FCC internal photos. OEM spec: max roll OD 50 mm.
-- The FCC report also lists BT Classic (BR/EDR), but our unit shows BLE only.
+- The FCC report also lists BT Classic (BR/EDR). Windows' BLE scan shows BLE only, but Linux/BlueZ (2026-12-16) also lists the Classic radio: `P1L-<serial>` without "(BLE)", public address (same `CD:AC:B0` prefix, different from the BLE one), Class 0x000680 (printer), Serial Port + `fe010000-1234-5678-abcd-00805f9b34fb`. It is not the print path. The desktop app lists only names ending in "(BLE)" or advertising `af30`, and skips devices with a Class of Device (before 2026-12-19 only the class check existed, so the Classic radio could be listed and remembered before BlueZ learned its class).
+- Linux/BlueZ connects (2026-12-19): reconnects use BlueZ's cached device object, which can be stale (only "forget + re-add", i.e. a fresh scan, helped). Measured: the cached connect timed out after ~20 s, then a connect right after a fresh advertisement worked in 5.8 s. So on Linux `ble_connect` always connects from a fresh sighting (unless BlueZ still holds a live link), and makes up to 3 attempts; each retry also cancels any pending/stale BlueZ connection first. Every attempt and dropped link goes to `<app data>/logs/ble.log` (Linux: `~/.local/share/tools.printr.app/logs/ble.log`).
 - REEKON support: any direct-thermal label up to 50 mm wide works. There is no RFID chip or label handshake.
 
 ## Printable area, 30x50 (2026-12-05, user measurement of print P5)

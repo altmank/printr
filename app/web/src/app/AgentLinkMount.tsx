@@ -1,21 +1,22 @@
 /**
  * Wires the Agent link (p1-agent, src/agent) to the real app: library store, open designer, hash router, printer.
- * Mounted once in App on desktop. Owns the two pieces of agent UI that live outside Settings:
- * the print-confirm sheet and the "Agent connected" pill.
+ * Mounted once in App on desktop. Owns the print-confirm sheet and publishes the connection to AgentStatus, the
+ * "Agent connected" item in the top bars.
  */
-import { Bot, Printer as PrinterIcon } from 'lucide-react';
+import { Printer as PrinterIcon } from 'lucide-react';
 import { getSources } from '@/app/registry/sources';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { stickRisk, type Bitmap1, type FieldValue, type Template } from '@p1l/core';
-import { disconnectAgent, startAgentLink, useAgentLinkState, type AgentHost } from '@/agent';
+import { startAgentLink, useAgentLinkState, type AgentHost } from '@/agent';
 import type { PrintJob } from '@/agent/host';
 import type { Screen } from '@/agent/protocol';
 import { createAgentHost, type AgentHostDeps } from '@/app/agent-host';
+import { setAgentPeer } from '@/app/agent-status';
 import { getOpenDesigner, onOpenDesignerChange } from '@/app/open-designer';
 import { routes } from '@/app/routes';
 import { getSettings } from '@/app/settings';
 import { catalog } from '@/library/catalog';
-import { labelStore } from '@/library/store/instance';
+import { labelStore, presetStore, printHistory } from '@/library/store/instance';
 import { newLabelId } from '@/library/store';
 import { getPlatform } from '@/platform';
 import { printerStore } from '@/printer';
@@ -110,9 +111,20 @@ function createAppAgentHost(): AgentHost {
           ...(p.battery !== null ? { battery: p.battery } : {}),
         };
       },
-      print: async (bitmaps, template) => {
+      print: async (bitmaps, template, job) => {
         const media = labelDims(template.media, rollSizes()).info;
         const status = await printerStore.print(bitmaps, { media }).done;
+        if (status === 'done' && job) {
+          const fromLibrary = !!labelStore.resolveTemplate(template.id);
+          void printHistory.record({
+            ...(fromLibrary ? { labelId: template.id } : {}),
+            name: job.title || template.name,
+            template,
+            values: { ...job.values },
+            copies: bitmaps.length,
+            via: 'agent',
+          });
+        }
         return status === 'done' ? 'done' : status === 'cancelled' ? 'cancelled' : 'failed';
       },
       onChange: (cb) => printerStore.subscribe(cb),
@@ -120,6 +132,7 @@ function createAppAgentHost(): AgentHost {
     registries: () => getSources().map((x) => ({ id: x.id, url: x.url, name: x.name, enabled: x.enabled, ...(x.mine ? { mine: true } : {}) })),
     render: renderCopies,
     confirmPrint,
+    presets: presetStore,
     notifyOverwrite: (name, restore) =>
       toast(`Agent updated “${name}”`, { action: { label: 'Undo', onClick: restore } }),
   };
@@ -138,32 +151,21 @@ export function AgentLinkMount() {
   useEffect(() => startAgentLink(host), [host]);
   return (
     <>
-      <AgentPill />
+      <AgentPeerBridge />
       <PrintConfirmSheet />
     </>
   );
 }
 
-/** Small status pill while an agent is connected; tap to disconnect. */
-function AgentPill() {
+/** Publishes the connected agent to the chrome's AgentStatus (top bars), which lives outside this lazy module. */
+function AgentPeerBridge() {
   const st = useAgentLinkState();
-  if (st.phase !== 'connected') return null;
-  return (
-    <button
-      type="button"
-      className={s.pill}
-      aria-label={`Agent connected${st.peer ? `: ${st.peer.name}` : ''}. Disconnect`}
-      title="Disconnect the agent"
-      onClick={() => {
-        disconnectAgent();
-        toast('Agent disconnected');
-      }}
-    >
-      <Bot aria-hidden />
-      <span>Agent connected</span>
-      <span className={s.dot} aria-hidden />
-    </button>
-  );
+  const name = st.phase === 'connected' ? (st.peer?.name ?? 'Agent') : null;
+  useEffect(() => {
+    setAgentPeer(name ? { name } : null);
+    return () => setAgentPeer(null);
+  }, [name]);
+  return null;
 }
 
 /** First copy of the job, as it will print, for the confirm sheet (plus core's "may stick" bands). */
@@ -219,7 +221,7 @@ function PrintConfirmSheet() {
     >
       {preview && (
         <div className={s.preview}>
-          <div className={s.previewLabel} style={{ aspectRatio: `${preview.width} / ${preview.height}` }}>
+          <div className={s.previewLabel} style={{ aspectRatio: `${preview.width} / ${preview.height}`, '--ar': preview.width / preview.height } as CSSProperties}>
             <LabelThumb widthDots={preview.width} heightDots={preview.height} src={preview.canvas} alt={job?.title ?? 'Label'} />
             <StickBands bands={preview.bands} heightDots={preview.height} />
           </div>

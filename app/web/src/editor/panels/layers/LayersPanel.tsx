@@ -177,7 +177,8 @@ export function LayersPanel() {
               onPointerCancel={() => setDrag(null)}
               onKeyDown={(e) => onKeyDown(row, e)}
             >
-              <span className={s.handle} data-handle aria-hidden>
+              {/* data-vaul-no-drag: in a phone sheet, the grip reorders the row instead of dragging the sheet. */}
+              <span className={s.handle} data-handle data-vaul-no-drag aria-hidden>
                 <GripVertical />
               </span>
               {isGroup ? (

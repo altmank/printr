@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import type { Component } from '@p1l/core';
 import { catalog } from '@/library/catalog';
 import { TemplateThumb } from '@/render';
-import { Badge, Button, cx, EmptyState, IconButton, Kbd, Sheet, useIsPhone } from '@/ui';
+import { Badge, Button, cx, EmptyState, IconButton, Kbd, Sheet, useBackHandler, useIsPhone } from '@/ui';
 import type { ComponentBrowserProps } from '../types';
 import s from './ComponentBrowser.module.css';
 import {
@@ -203,6 +203,16 @@ export function ComponentBrowserPanel({ onPick, source = catalog.components, cla
     }
   };
 
+  const closeDetail = () => {
+    if (selected) restoreFocus.current = selected.id;
+    setDetailOpen(false);
+  };
+  // Android back steps from the detail to the list (registered after the sheet's own handler, so it runs first).
+  useBackHandler(phone && detailOpen, () => {
+    closeDetail();
+    return true;
+  });
+
   if (all.length === 0) {
     return (
       <div className={cx(s.panel, s.panelEmpty, className)}>
@@ -219,10 +229,7 @@ export function ComponentBrowserPanel({ onPick, source = catalog.components, cla
         <Detail
           c={selected}
           onPick={() => onPick(selected.id)}
-          onBack={() => {
-            restoreFocus.current = selected.id;
-            setDetailOpen(false);
-          }}
+          onBack={closeDetail}
         />
       </div>
     );

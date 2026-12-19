@@ -503,6 +503,29 @@ export const TOOLS: readonly ToolDef[] = [
     },
   },
   {
+    name: 'save_preset',
+    title: 'Save a preset for a label',
+    description:
+      'Save named field values for one of the user\'s labels (saved or bundled): a preset chip in Quick print, also listed ' +
+      'in the label\'s menu as "Print a preset". A preset of the same label with the same name (any case) is updated. ' +
+      'values must use the label\'s field ids (list_templates / get_template show them). Does not print.',
+    input: {
+      id: z.string().describe('Label id (from list_templates or save_template).'),
+      name: z.string().min(1).max(60).describe('Preset name shown on the chip, e.g. "Zofran 8 mg".'),
+      values: ValuesInput,
+    },
+    sideEffects: true,
+    async run(args, ctx) {
+      const app = ctx.bridge.pick();
+      const r = await app.call('savePreset', {
+        labelId: args.id as string,
+        name: args.name as string,
+        values: args.values as Record<string, string | number | boolean>,
+      });
+      return [text(`${r.created ? 'Saved new preset' : 'Updated preset'} "${args.name as string}" (${r.id}) for ${args.id as string} in ${app.app.name}.`)];
+    },
+  },
+  {
     name: 'open_in_app',
     title: 'Open a label in PrintR',
     description: 'Show a label in the app: the designer (screen "edit", default) or the quick-print form ("print"). Saved labels open directly; bundled templates open as a new copy.',

@@ -19,7 +19,8 @@ pwsh tools/release/release.ps1 -Version 0.1.0     # -SkipWindows / -SkipAndroid 
      before uploading; a failure stops the release.
 4. Prints the `gh release create v<ver> --repo altmank/printr --target main …` command. **It publishes nothing.**
 
-CI builds the same artifacts: `.github/workflows/release.yml` runs on a `v*` tag push or by hand, and uses `tools/release/set-version.mjs`.
+CI builds the same artifacts plus Linux (`PrintR-<ver>-linux-amd64.deb` and `PrintR-<ver>-linux-x86_64.AppImage`, each with an
+updater `.sig`; latest.json keys `linux-x86_64-deb` and `linux-x86_64`), which `release.ps1` does not build: `.github/workflows/release.yml` runs on a `v*` tag push or by hand, and uses `tools/release/set-version.mjs`.
 
 ## Android signing key
 - `%USERPROFILE%\.printr\release.jks` (PKCS12, alias `printr`, RSA 4096, valid 10000 days) is generated on first use.

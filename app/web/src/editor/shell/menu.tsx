@@ -24,10 +24,14 @@ export function actionItem(id: string, env: ActionEnv, state: EditorState, opts:
 
 /** Action ids for the canvas context menu, by what was hit. */
 export function contextMenuIds(state: EditorState, target: string | null, phone: boolean): (string | 'separator')[] {
-  if (!target || state.selection.length === 0) return phone ? ['paste', 'selectAll'] : ['paste', 'selectAll', 'separator', 'zoomFit'];
+  if (!target || state.selection.length === 0) return ['paste', 'selectAll', 'separator', 'zoomFit'];
   const text = state.selection.length === 1 && isEnabled(action('editText'), state);
   const head = text ? ['editText', 'separator'] : [];
-  if (phone) return [...head, 'duplicate', 'forward', 'backward', 'lock', 'separator', 'delete'];
+  if (phone) {
+    // Short enough for a thumb: stacking order lives in Style › Arrange; group only when it applies.
+    const grouping = ['group', 'ungroup'].filter((id) => isEnabled(action(id), state));
+    return [...head, 'duplicate', 'copy', 'paste', 'separator', ...grouping, 'lock', 'hide', 'separator', 'delete'];
+  }
   return [...head, 'cut', 'copy', 'paste', 'duplicate', 'separator', 'forward', 'backward', 'front', 'back', 'separator', 'group', 'ungroup', 'lock', 'hide', 'separator', 'delete'];
 }
 

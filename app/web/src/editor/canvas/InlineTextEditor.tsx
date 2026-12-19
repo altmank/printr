@@ -2,9 +2,10 @@
  * Inline text editing on the canvas. The text itself stays drawn by core underneath (fit, wrap, clipping exactly as
  * printed); over it lies a textarea with invisible glyphs, laid out like the element (position, size, rotation, font,
  * alignment, the size core really used) so the caret and selection land on the drawn text. A mirror layer marks
- * `{field}` placeholders as chips. Typing is one coalesced undo step; Esc, ⌘/Ctrl+Enter or blur commits.
+ * `{field}` placeholders as chips and `{=expr}` computed values as "ƒ" chips. Typing is one coalesced undo step;
+ * Esc, ⌘/Ctrl+Enter or blur commits.
  */
-import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { update } from '../model/commands';
 import { useEditor, useEditorStore } from '../model/context';
 import { laidOut } from '../model/geometry';
@@ -30,6 +31,7 @@ export function InlineTextEditor({ id }: { id: string }) {
   const dpr = useDevicePixelRatio();
   const view = screenView(useEditor((st) => st.view), dpr);
   const areaRef = useRef<HTMLTextAreaElement>(null);
+  const mirrorRef = useRef<HTMLDivElement>(null);
   const drawn = useEditor((st) => st.render.text.get(id));
   const le = laidOut(doc, id);
   const el = le?.element.type === 'text' ? le.element : undefined;
@@ -105,10 +107,22 @@ export function InlineTextEditor({ id }: { id: string }) {
     }
   };
 
+  // The textarea lies over the mirror, so a computed chip's tooltip is set on the textarea while the pointer is on it.
+  const onHover = (e: PointerEvent<HTMLTextAreaElement>) => {
+    const chip = [...(mirrorRef.current?.querySelectorAll<HTMLElement>('[data-expr]') ?? [])].find((c) =>
+      [...c.getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom),
+    );
+    e.currentTarget.title = chip ? `Computed: = ${chip.dataset.expr}` : '';
+  };
+
   return (
     <div className={s.textEditor} style={wrapStyle} data-ink={white ? 'white' : 'black'} onPointerDown={(e) => e.stopPropagation()}>
-      <div className={s.textMirror} style={textStyle} aria-hidden>
-        {segments(el.text).map((seg, i) => (seg.field ? <span key={i} className={s.chip}>{seg.text}</span> : seg.text))}
+      <div ref={mirrorRef} className={s.textMirror} style={textStyle} aria-hidden>
+        {segments(el.text).map((seg, i) =>
+          !seg.field ? seg.text : seg.expr === undefined ? <span key={i} className={s.chip}>{seg.text}</span> : (
+            <span key={i} className={`${s.chip} ${s.exprChip}`} data-expr={seg.expr}>{seg.text}</span>
+          ),
+        )}
       </div>
       <textarea
         ref={areaRef}
@@ -120,6 +134,7 @@ export function InlineTextEditor({ id }: { id: string }) {
         value={el.text}
         onChange={(e) => update(store, [id], { text: e.target.value }, { coalesce: `type:${id}`, label: 'Edit text' })}
         onKeyDown={onKey}
+        onPointerMove={onHover}
         onBlur={finish}
       />
     </div>

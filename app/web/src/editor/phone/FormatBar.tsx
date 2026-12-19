@@ -1,6 +1,6 @@
 import { AlignCenter, AlignLeft, AlignRight, Bold, Minus, Plus } from 'lucide-react';
 import type { PointerEvent } from 'react';
-import { Button, IconButton } from '@/ui';
+import { Button, cx, IconButton } from '@/ui';
 import { update } from '../model/commands';
 import { useEditor, useEditorStore } from '../model/context';
 import { findElement } from '../model/tree';
@@ -17,8 +17,11 @@ const ALIGNS = [
 /** Keep focus in the text being edited: buttons act on pointer-down without blurring it. */
 const keepFocus = (e: PointerEvent) => e.preventDefault();
 
-/** Slim format bar docked above the soft keyboard while a text is edited inline. */
-export function FormatBar({ id }: { id: string }) {
+/**
+ * Slim format bar docked above the soft keyboard while a text is edited inline. With the keyboard down (Android back
+ * hides it but editing goes on) it takes the panel toolbar's place, at the toolbar's full height.
+ */
+export function FormatBar({ id, keyboard = true }: { id: string; keyboard?: boolean }) {
   const store = useEditorStore();
   const el = useEditor((st) => findElement(st.doc, id));
   const vp = useVisualViewport(true);
@@ -31,7 +34,7 @@ export function FormatBar({ id }: { id: string }) {
     update(store, [id], patch, { label, ...(coalesce ? { coalesce } : {}) });
 
   return (
-    <div className={s.formatBar} style={{ bottom: vp.occluded }} role="toolbar" aria-label="Text format" onPointerDown={keepFocus}>
+    <div className={cx(s.formatBar, !keyboard && s.formatBarDocked)} style={{ bottom: vp.occluded }} role="toolbar" aria-label="Text format" onPointerDown={keepFocus}>
       <IconButton label="Bold" icon={<Bold />} pressed={bold} noTooltip onClick={() => set({ weight: bold ? 'regular' : 'bold' }, 'Bold')} />
       <span className={s.formatSep} aria-hidden />
       {ALIGNS.map((a) => {

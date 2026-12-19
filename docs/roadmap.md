@@ -23,6 +23,9 @@ template.json + field values ─► app/core render ─► 1-bit bitmap ─► e
 ## Known issue
 - On vinyl stock, the paper can stall right after printed rows that are more than about half black (full-width bars, even a thin full-width line). The built-in templates avoid such rows. See `docs/hardware.md`.
 
+## Open gaps
+- **Phone designer in portrait**: parts of the designer UI are cut off or unreachable when the phone is held upright. It only partly works in landscape. The designer needs a real portrait phone layout.
+
 ## Next
 - Print-test 50×80 and 40×60 stock and confirm their dot mapping.
 - Android self-update: test end to end on a device.

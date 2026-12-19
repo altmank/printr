@@ -67,6 +67,12 @@ export interface AgentHost {
    */
   confirmAndPrint(job: PrintJob): Promise<PrintResult>;
 
+  /**
+   * Optional: save a named preset (field values) for a label; same name (any case) updates it. The dispatcher has
+   * already checked that the label exists and the values use its field ids. Without it: Unsupported.
+   */
+  savePreset?(labelId: string, name: string, values: Readonly<Record<string, FieldValue>>): Promise<{ readonly id: string; readonly created: boolean }>;
+
   /** Optional: a screenshot of the app's screen. Without it, the agent gets an Unsupported error. */
   captureScreen?(): Promise<Capture>;
 

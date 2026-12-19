@@ -36,16 +36,40 @@
   margin-left: var(--sp-1);
 }
 
+/* Keyboard up: the panel tabs step aside so a docked sheet keeps the room above the keyboard. */
+.keyboard {
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr) 0;
+}
+.keyboard .toolbar {
+  visibility: hidden;
+}
+
 /* Canvas */
 .canvas {
+  grid-row: 2;
+  grid-column: 1;
   position: relative;
   min-width: 0;
   min-height: 0;
   background: var(--bg-sunken);
 }
 
+/* Panel sheets dock here, over the canvas: the top bar and the tabs stay visible and usable while one is open. */
+.sheetHost {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  z-index: 3;
+  min-height: 0;
+  overflow: hidden;
+  /* Not even focus may scroll it: a scrolled host leaves the sheet off its detents. */
+  overflow: clip;
+  pointer-events: none;
+}
+
 /* Bottom toolbar */
 .toolbar {
+  grid-row: 3;
   position: relative;
   z-index: 1;
   display: grid;
@@ -80,8 +104,10 @@
   box-sizing: content-box;
   transition: background-color var(--dur-1) var(--ease-out);
 }
-.tab:hover {
-  color: var(--ink);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--ink);
+  }
 }
 .tab:active svg {
   background: var(--surface-3);
@@ -144,6 +170,11 @@
   overflow-x: auto;
   animation: barIn var(--dur-2) var(--ease-out);
 }
+/* Keyboard down while editing: cover the panel toolbar exactly instead of leaving a strip of it showing. */
+.formatBarDocked {
+  min-height: calc(64px + var(--safe-bottom));
+  padding-bottom: calc(var(--sp-1) + var(--safe-bottom));
+}
 @keyframes barIn {
   from {
     opacity: 0;
@@ -196,6 +227,13 @@
 }
 .undoPill > button {
   border-radius: 999px;
+}
+.pillDivider {
+  align-self: center;
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+  background: var(--line);
 }
 @media (prefers-reduced-motion: reduce) {
   .undoPill {

@@ -1,5 +1,5 @@
 import { useMemo, type CSSProperties } from 'react';
-import type { FieldValues, Template } from '@p1l/core';
+import type { FieldValues, MediaSpec, Template } from '@p1l/core';
 import { LabelThumb } from '@/ui';
 import { labelDims } from './media';
 import { useThumbnail } from './useThumbnail';
@@ -14,14 +14,20 @@ export interface TemplateThumbProps {
   eager?: boolean;
   /** Draw dot-exact (pixelated) even when downscaled. Use for big previews at an integer zoom. */
   crisp?: boolean;
+  /** Lay out on other stock than the template's own (History: the roll it was printed on). */
+  media?: MediaSpec | undefined;
   className?: string;
   style?: CSSProperties;
 }
 
 /** A template rendered on paper (lazy, cached). The label's true aspect sets the height for a given width. */
-export function TemplateThumb({ template, values, scale, eager, crisp, className, style }: TemplateThumbProps) {
-  const { ref, label, error } = useThumbnail(template, values, { ...(scale ? { scale } : {}), ...(eager ? { eager } : {}) });
-  const m = labelDims(template.media);
+export function TemplateThumb({ template, values, scale, eager, crisp, media, className, style }: TemplateThumbProps) {
+  const { ref, label, error } = useThumbnail(template, values, {
+    ...(scale ? { scale } : {}),
+    ...(eager ? { eager } : {}),
+    ...(media ? { media } : {}),
+  });
+  const m = labelDims(media ?? template.media);
   const fallback = useMemo(() => (error ? unavailable(m.width, m.height) : null), [error, m.width, m.height]);
   return (
     <div ref={ref} className={className} style={style} title={error ? `Preview unavailable: ${error.message}` : undefined}>

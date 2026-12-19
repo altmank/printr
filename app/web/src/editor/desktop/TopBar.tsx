@@ -3,6 +3,7 @@ import { canPublish, openPublish } from '@/app/publish/PublishDialog';
 import { useMemo, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { routes } from '@/app/routes';
+import { AgentStatus } from '@/app/AgentStatus';
 import { PrinterChip } from '@/printer';
 import { Badge, Button, IconButton, Menu, type MenuEntry } from '@/ui';
 import { zoomTo } from '../canvas/view';
@@ -128,6 +129,7 @@ export function TopBar({ env, status }: { env: ActionEnv; status?: ReactNode }) 
           />
         )}
         <span className={s.divider} aria-hidden />
+        <AgentStatus />
         <PrinterChip />
         <Button variant="primary" icon={<Printer />} onClick={env.print} data-testid="topbar-print">
           Print

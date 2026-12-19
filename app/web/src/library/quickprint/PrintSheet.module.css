@@ -1,0 +1,49 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.stage {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-5) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
+}
+/* Contain-fit: at most 300 px wide and 260 px (or a third of a short window) tall, aspect kept. `--ar` = width / height. */
+.paper {
+  width: min(100%, 300px, calc(min(260px, 34dvh) * var(--ar, 1.6)));
+}
+.paper > * {
+  width: 100%;
+  height: 100%;
+}
+.values {
+  color: var(--ink);
+  font-size: var(--text-md);
+  line-height: var(--lh-md);
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.stock {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.reason {
+  color: var(--warning);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  text-align: center;
+}
+.copies {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.copiesLabel {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}

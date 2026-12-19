@@ -1,9 +1,10 @@
-import { Download, Trash2 } from 'lucide-react';
+import { Bookmark, Download, Trash2 } from 'lucide-react';
 import { useLocation } from 'wouter';
 import { routes } from '@/app/routes';
 import {
-  deleteLabel, duplicateTemplate, exportLabelsToFile, setFavorite, useFavorites, usePrints,
+  deleteLabel, duplicateTemplate, exportLabelsToFile, setFavorite, useFavorites, usePresets, usePrints,
 } from '@/library/store';
+import { usePrintPreset } from '@/library/quickprint/presetActions';
 import { labelDims } from '@/render';
 import { toast, type MenuEntry } from '@/ui';
 import type { LibraryItem } from './filter';
@@ -57,6 +58,8 @@ export function LibraryCard({ item, context = 'library' }: LibraryCardProps) {
   const actions = useCardActions();
   const favorite = useFavorites().includes(item.id);
   const printedAt = usePrints().get(item.id)?.lastPrintedAt;
+  const presets = usePresets(item.id);
+  const printPreset = usePrintPreset();
 
   const size = compactSize(labelDims(item.template.media).label);
   const { categoryNames } = useLibraryView();
@@ -67,19 +70,25 @@ export function LibraryCard({ item, context = 'library' }: LibraryCardProps) {
       : item.saved
         ? [printedAt ? `Printed ${ago(printedAt)}` : item.updatedAt ? `Edited ${ago(item.updatedAt)}` : undefined, size].filter(Boolean).join(' · ')
         : [size, item.source ? `from ${item.source}` : category].filter(Boolean).join(' · ');
+  const presetsMeta = presets.length ? `${presets.length} preset${presets.length === 1 ? '' : 's'}` : '';
 
-  const menu: MenuEntry[] = item.saved
+  // Presets print in one tap (through the print sheet, which also offers "Edit first").
+  const presetEntries: MenuEntry[] = presets.length
+    ? [{ heading: 'Print a preset' }, ...presets.map((p) => ({ label: p.name, icon: <Bookmark />, onSelect: () => printPreset(p) }))]
+    : [];
+  const own: MenuEntry[] = item.saved
     ? [
         { label: 'Export…', icon: <Download />, onSelect: () => void actions.exportOne(item) },
         { label: 'Delete', icon: <Trash2 />, danger: true, onSelect: () => void deleteLabel(item.id) },
       ]
     : [];
+  const menu: MenuEntry[] = [...presetEntries, ...(presetEntries.length && own.length ? (['separator'] as const) : []), ...own];
 
   return (
     <TemplateCard
       id={item.id}
       template={item.template}
-      meta={meta}
+      meta={[meta, presetsMeta].filter(Boolean).join(' · ')}
       favorite={favorite}
       onToggleFavorite={() => void setFavorite(item.id, !favorite)}
       onPrint={() => actions.print(item.id)}

@@ -153,6 +153,14 @@ describe('app tools over the Agent link', () => {
     expect((await call('list_templates')).text).toMatch(/Saved in the app \(1\):\n- lbl-1: My tag \[30x50\] \(agent\)/);
   });
 
+  it('saves a preset through the app', async () => {
+    const sent: unknown[] = [];
+    await fakeApp({ savePreset: (p: unknown) => { sent.push(p); return { id: 'p/1', created: true }; } });
+    const r = await call('save_preset', { id: 'lbl-1', name: 'Zofran', values: { med: 'Zofran' } });
+    expect(r.text).toBe('Saved new preset "Zofran" (p/1) for lbl-1 in Fake PrintR.');
+    expect(sent).toEqual([{ labelId: 'lbl-1', name: 'Zofran', values: { med: 'Zofran' } }]);
+  });
+
   it('prints through the app, never with both id and template', async () => {
     await fakeApp({ print: (p: { copies?: number }) => ({ printed: p.copies ?? 1 }) });
     expect((await call('print_label', { id: 'lbl-1', copies: 2 })).text).toBe('Printed 2 label(s).');

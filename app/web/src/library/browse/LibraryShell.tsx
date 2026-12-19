@@ -1,15 +1,16 @@
-import { House, LayoutGrid, Plus, Settings, Shapes, SquarePen, Tag } from 'lucide-react';
+import { History, House, LayoutGrid, Plus, Settings, Shapes, SquarePen, Tag } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { routes } from '@/app/routes';
 import { useLabels } from '@/library/store';
+import { AgentStatus } from '@/app/AgentStatus';
 import { PrinterChip } from '@/printer';
 import { Button, cx, useIsPhone } from '@/ui';
 import { setHomeView, useHomeView, type HomeSection } from './homeView';
 import s from './LibraryShell.module.css';
 import { useLibraryView } from './useLibrarySearch';
 
-export type ShellPlace = HomeSection | 'new';
+export type ShellPlace = HomeSection | 'new' | 'history';
 
 export interface LibraryShellProps {
   /** Highlighted place in the sidebar / bottom nav. */
@@ -46,6 +47,7 @@ export function LibraryShell({ place, topbar, children }: LibraryShellProps) {
           {tab('library', 'Home', <House />, () => go('library'))}
           {tab('templates', 'Templates', <Shapes />, () => go('templates'))}
           {tab('new', 'New', <Plus />, () => navigate(routes.newLabel))}
+          {tab('history', 'History', <History />, () => navigate(routes.history))}
           {tab('settings', 'Settings', <Settings />, () => navigate(routes.settings))}
         </nav>
       </div>
@@ -74,6 +76,7 @@ export function LibraryShell({ place, topbar, children }: LibraryShellProps) {
           {item(place === 'library', 'Library', <LayoutGrid />, () => go('library'))}
           {item(place === 'mine', 'My labels', <Tag />, () => go('mine'), myCount)}
           {item(place === 'templates' && !category, 'Templates', <Shapes />, () => go('templates'), catalog.templates.length)}
+          {item(place === 'history', 'History', <History />, () => navigate(routes.history))}
         </nav>
         {catalog.categories.length > 0 && (
           <nav className={s.nav} aria-label="Categories">
@@ -97,6 +100,7 @@ export function LibraryShell({ place, topbar, children }: LibraryShellProps) {
       <div className={s.main}>
         <header className={s.topbar}>
           <div className={s.topbarContent}>{topbar}</div>
+          <AgentStatus />
           <PrinterChip />
         </header>
         <div className={s.scroll}>{children}</div>

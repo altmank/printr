@@ -36,8 +36,11 @@ export interface AgentHostDeps {
   };
   readonly printer: {
     info(): { connected: boolean; name?: string; battery?: number; busy?: boolean };
-    /** Print rendered labels for `template`'s media (the printer applies toHeadBitmap + the user's offset). */
-    print(bitmaps: readonly Bitmap1[], template: Template): Promise<'done' | 'failed' | 'cancelled'>;
+    /**
+     * Print rendered labels for `template`'s media (the printer applies toHeadBitmap + the user's offset). `job` is the
+     * request they came from (for print history).
+     */
+    print(bitmaps: readonly Bitmap1[], template: Template, job?: PrintJob): Promise<'done' | 'failed' | 'cancelled'>;
     onChange(cb: () => void): () => void;
   };
   /** Render one label per value set (counter fields advance per copy inside the renderer). */
@@ -46,6 +49,11 @@ export interface AgentHostDeps {
   readonly confirmPrint: (job: PrintJob) => Promise<{ ok: boolean; allowSession: boolean }>;
   /** Offer to restore an overwritten label (undo toast). */
   readonly notifyOverwrite: (name: string, restore: () => void) => void;
+  /** Quick print's presets (named field values per label id). Without it, savePreset is unsupported. */
+  readonly presets?: {
+    forTemplate(templateId: string): readonly { readonly name: string }[];
+    save(templateId: string, name: string, values: Readonly<Record<string, FieldValue>>): Promise<{ readonly id: string }>;
+  };
   readonly now?: () => number;
 }
 
@@ -187,6 +195,17 @@ export function createAgentHost(deps: AgentHostDeps): AgentHost {
       return { id: newId, created: true };
     },
 
+    ...(deps.presets
+      ? {
+          async savePreset(labelId: string, name: string, values: Readonly<Record<string, FieldValue>>) {
+            const presets = deps.presets!;
+            const existed = presets.forTemplate(labelId).some((p) => p.name.toLowerCase() === name.toLowerCase());
+            const saved = await presets.save(labelId, name, values);
+            return { id: saved.id, created: !existed };
+          },
+        }
+      : {}),
+
     async openLabel(id, screen) {
       if (!(await findTemplate(id))) throw new AgentError(ErrorCode.NotFound, `No label with id "${id}"`);
       deps.router.go(screen, id);
@@ -234,7 +253,7 @@ export function createAgentHost(deps: AgentHostDeps): AgentHost {
         if (answer.allowSession) printingAllowed = true;
       }
       const bitmaps = await deps.render(job.template, job.values, job.copies);
-      const result = await deps.printer.print(bitmaps, job.template);
+      const result = await deps.printer.print(bitmaps, job.template, job);
       if (result === 'cancelled') throw new AgentError(ErrorCode.Declined, 'The user cancelled the print.');
       if (result !== 'done') throw new AgentError(ErrorCode.PrinterUnavailable, 'The print failed. See the app for details.');
       return { printed: bitmaps.length };

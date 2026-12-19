@@ -43,10 +43,10 @@ export function stockMedia(template: Template, value: string, rolls: readonly Cu
   return undefined;
 }
 
-export function useStock(template: Template): StockChoice {
+export function useStock(template: Template, initial: string = NATIVE): StockChoice {
   const { rolls } = useSettings();
   // Keyed by id: callers may hand a fresh template object on each render.
-  const [picked, setPicked] = useState<{ id: string; value: string }>({ id: template.id, value: NATIVE });
+  const [picked, setPicked] = useState<{ id: string; value: string }>({ id: template.id, value: initial });
   const value = picked.id === template.id ? picked.value : NATIVE;
   const options = useMemo(() => stockOptions(template, rolls), [template, rolls]);
   const media = useMemo(() => stockMedia(template, value, rolls), [template, value, rolls]);

@@ -33,3 +33,5 @@ docs/open-questions.md
 
 # Local-only label pricing and vendor analysis
 docs/labels-pricing.md
+app/web/distbuild-info.json
+app/web/tsconfig.tsbuildinfo

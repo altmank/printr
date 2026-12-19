@@ -19,6 +19,8 @@ export interface FieldInputProps {
   /** Counter: step override (else the field's step). */
   step?: number | undefined;
   onStepChange?: ((step: number) => void) | undefined;
+  /** Empty on purpose (just cleared): don't flag a required field as an error yet. */
+  quiet?: boolean | undefined;
 }
 
 function Note({ children, tone }: { children: ReactNode; tone?: 'warning' | undefined }) {
@@ -43,9 +45,9 @@ function isEmptyRequired(field: Field, value: FieldValue | undefined): boolean {
   return Boolean(field.required) && (value === undefined || value === '' || value === false);
 }
 
-export function FieldInput({ field, value, onChange, warning, range, step, onStepChange }: FieldInputProps) {
+export function FieldInput({ field, value, onChange, warning, range, step, onStepChange, quiet }: FieldInputProps) {
   const listId = useId();
-  const error = isEmptyRequired(field, value) ? `${field.label} is required` : undefined;
+  const error = !quiet && isEmptyRequired(field, value) ? `${field.label} is required` : undefined;
   const str = typeof value === 'string' ? value : value === undefined ? '' : String(value);
   const label = field.label;
 
@@ -234,10 +236,12 @@ export interface FieldFormProps {
   ranges: ReadonlyMap<string, string>;
   steps: Readonly<Record<string, number>>;
   onStepChange: (id: string, step: number) => void;
+  /** Required fields just cleared: shown empty, not as errors (see FieldInputProps.quiet). */
+  quiet?: ReadonlySet<string> | undefined;
 }
 
 /** All fields, grouped under headings and sorted by `order`. */
-export function FieldForm({ fields, values, onChange, warnings, ranges, steps, onStepChange }: FieldFormProps) {
+export function FieldForm({ fields, values, onChange, warnings, ranges, steps, onStepChange, quiet }: FieldFormProps) {
   return (
     <>
       {groupFields(fields).map((g) => (
@@ -253,6 +257,7 @@ export function FieldForm({ fields, values, onChange, warnings, ranges, steps, o
               range={ranges.get(f.id)}
               step={steps[f.id]}
               onStepChange={(n) => onStepChange(f.id, n)}
+              quiet={quiet?.has(f.id)}
             />
           ))}
         </section>

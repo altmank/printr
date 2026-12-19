@@ -27,7 +27,10 @@ export interface LayoutOptions {
   getLayout?: (id: string) => Layout | undefined;
   getComponent?: (id: string) => Component | undefined;
   measureText?: TextMeasurer;
-  /** Include hidden/collapsed elements (with `visible: false`) — the editor wants them for the layers panel. */
+  /**
+   * Include hidden/collapsed elements (with `visible: false`) — the editor wants them for the layers panel and the
+   * selection. Each sits where it prints when shown: in a stack, where the stack puts it with every sibling shown.
+   */
   includeHidden?: boolean;
   /**
    * Lay out at another size than the template's own (e.g. a 30x50 design on 40x60 stock). Without an explicit
@@ -61,7 +64,10 @@ export interface LaidOutElement {
   readonly owner?: string;
   /** Resolved text (text), data (qr/barcode) or src (image), with placeholders filled. */
   readonly content?: string;
-  /** False when hidden, `visibleIf` is false, or collapsed (empty text in a stack). Only with includeHidden. */
+  /**
+   * False when hidden, `visibleIf` is false, or collapsed (empty text in a stack), or inside such an element. Only
+   * with includeHidden.
+   */
   readonly visible: boolean;
   /** Template/component defaults that apply to this element. */
   readonly defaults?: Defaults;
@@ -145,7 +151,14 @@ interface Ctx {
   /** Template path to report for component internals. */
   ownerPath: string | undefined;
   depth: number;
+  /**
+   * Placing what is not shown (includeHidden): everything counts as shown, so it lands where it prints when shown,
+   * and is emitted with `visible: false`. Its issues are not reported.
+   */
+  ghost: boolean;
 }
+
+const ghostOf = (ctx: Ctx): Ctx => (ctx.ghost ? ctx : { ...ctx, ghost: true, issues: [] });
 
 /** Lay out a template for the given field values. Pure; never throws for content problems (see `issues`). */
 export function layout(template: Template, values: Record<string, string | number | boolean | undefined> = {}, opts: LayoutOptions = {}): LayoutResult {
@@ -166,7 +179,7 @@ export function layout(template: Template, values: Record<string, string | numbe
   });
   const ctx: Ctx = {
     fields, defaults: template.defaults, zones: zoneMap, opts, out: [], issues,
-    idPrefix: '', owner: undefined, ownerPath: undefined, depth: 0,
+    idPrefix: '', owner: undefined, ownerPath: undefined, depth: 0, ghost: false,
   };
   placeList(template.elements, 'elements', { x: 0, y: 0, w: media.width, h: media.height }, null, [], ctx);
   const safe = shrink({ x: 0, y: 0, w: media.width, h: media.height }, template.media.margin ?? DEFAULT_MARGIN_DOTS);
@@ -174,7 +187,7 @@ export function layout(template: Template, values: Record<string, string | numbe
 }
 
 function isVisible(el: Element, ctx: Ctx): boolean {
-  return !el.hidden && ctx.fields.isVisible(el.visibleIf);
+  return ctx.ghost || (!el.hidden && ctx.fields.isVisible(el.visibleIf));
 }
 
 function contentOf(el: Element, fields: ResolvedFields): string | undefined {
@@ -195,8 +208,9 @@ function contentOf(el: Element, fields: ResolvedFields): string | undefined {
   }
 }
 
-/** Collapses in a stack: invisible, or text that resolves to empty (unless hideIfEmpty: false). */
+/** Collapses in a stack: invisible, or text that resolves to empty (unless hideIfEmpty: false). Never in a ghost. */
 function collapses(el: Element, ctx: Ctx): boolean {
+  if (ctx.ghost) return false;
   if (!isVisible(el, ctx)) return true;
   if (el.type === 'text' && el.hideIfEmpty !== false) return (contentOf(el, ctx.fields) ?? '').trim() === '';
   return false;
@@ -304,14 +318,25 @@ export function applyTransform(s: string, t: TextElement['transform']): string {
 }
 
 function flow(items: { el: Element; path: string }[], stack: Stack, area: Box, ancestors: string[], ctx: Ctx): void {
-  const col = stack.direction === 'column';
-  const gap = stack.gap ?? 0;
-  const live = items.filter(({ el }) => el.type !== 'line' && !collapses(el, ctx));
-  if (ctx.opts.includeHidden) {
-    for (const it of items) if (!live.includes(it) && it.el.type !== 'line') emitHidden(it.el, it.path, area, ancestors, ctx);
+  const flowed = items.filter(({ el }) => el.type !== 'line');
+  const live = flowed.filter(({ el }) => !collapses(el, ctx));
+  if (ctx.opts.includeHidden && live.length < flowed.length) {
+    // The collapsed ones go where the stack puts them with every sibling shown (the full design), live ones unmoved.
+    const ghost = ghostOf(ctx);
+    const boxes = stackBoxes(flowed, stack, area, ghost);
+    flowed.forEach((it, i) => {
+      if (!live.includes(it)) placeOne(it.el, it.path, boxes[i]!, ancestors, ghost);
+    });
   }
   for (const it of items) if (it.el.type === 'line') placeOne(it.el, it.path, boxFor(it.el, area, false, ctx), ancestors, ctx);
+  const boxes = stackBoxes(live, stack, area, ctx);
+  live.forEach(({ el, path }, i) => placeOne(el, path, boxes[i]!, ancestors, ctx));
+}
 
+/** Boxes of stacked (non-line) elements flowed in order through `area`. */
+function stackBoxes(live: readonly { el: Element; path: string }[], stack: Stack, area: Box, ctx: Ctx): Box[] {
+  const col = stack.direction === 'column';
+  const gap = stack.gap ?? 0;
   const mainOf = (b: { w: number; h: number }) => (col ? b.h : b.w);
   const crossAvail = col ? area.w : area.h;
   const sizes = live.map(({ el }) => {
@@ -344,18 +369,19 @@ function flow(items: { el: Element; path: string }[], stack: Stack, area: Box, a
     case 'space-evenly': pos = free / (n + 1); between = gap + free / (n + 1); break;
     default: break;
   }
-  live.forEach(({ el, path }, i) => {
-    if (el.type === 'line') return;
+  return live.map(({ el }, i) => {
     const main = sizes[i]!.main;
-    const explicitCross = col ? el.w : el.h;
+    const explicitCross = el.type === 'line' ? undefined : col ? el.w : el.h;
     const align = stack.align ?? 'stretch';
     const cross = explicitCross ?? (align === 'stretch' ? crossAvail : mainOfCross(el, ctx, col, crossAvail));
     const off = align === 'end' ? crossAvail - cross : align === 'center' || (align === 'stretch' && explicitCross !== undefined) ? (crossAvail - cross) / 2 : 0;
+    const x = el.type === 'line' ? 0 : (el.x ?? 0);
+    const y = el.type === 'line' ? 0 : (el.y ?? 0);
     const b: Box = col
-      ? { x: area.x + off + (el.x ?? 0), y: area.y + pos + (el.y ?? 0), w: cross, h: main }
-      : { x: area.x + pos + (el.x ?? 0), y: area.y + off + (el.y ?? 0), w: main, h: cross };
-    placeOne(el, path, b, ancestors, ctx);
+      ? { x: area.x + off + x, y: area.y + pos + y, w: cross, h: main }
+      : { x: area.x + pos + x, y: area.y + off + y, w: main, h: cross };
     pos += main + between;
+    return b;
   });
 }
 
@@ -364,19 +390,12 @@ function mainOfCross(el: Element, ctx: Ctx, col: boolean, avail: number): number
   return nat ? Math.min(avail, col ? nat.w : nat.h) : avail;
 }
 
-function emitHidden(el: Element, path: string, box: Box, ancestors: string[], ctx: Ctx): void {
-  ctx.out.push({
-    id: ctx.idPrefix + el.id, type: el.type, element: el, path: ctx.ownerPath ?? path, box: { ...box, w: 0, h: 0 },
-    rotation: el.type === 'line' ? 0 : (el.rotation ?? 0), ancestors, visible: false, defaults: ctx.defaults,
-    ...(ctx.owner ? { owner: ctx.owner } : {}),
-  });
-}
-
 function placeOne(el: Element, path: string, area: Box, ancestors: string[], ctx: Ctx): void {
   const side = Math.min(area.w, area.h);
   const box = el.type === 'ellipse' && el.fit === 'contain' ? anchorBox(area, side, side, el.anchor) : area;
-  const visible = isVisible(el, ctx);
-  if (!visible && !ctx.opts.includeHidden) return;
+  const shown = isVisible(el, ctx); // always true in a ghost
+  if (!shown && !ctx.opts.includeHidden) return;
+  const visible = shown && !ctx.ghost;
   const id = ctx.idPrefix + el.id;
   const content = contentOf(el, ctx.fields);
   ctx.out.push({
@@ -385,9 +404,10 @@ function placeOne(el: Element, path: string, area: Box, ancestors: string[], ctx
     ...(content !== undefined ? { content } : {}),
     ...(ctx.owner ? { owner: ctx.owner } : {}),
   });
-  if (!visible) return;
-  if (el.type === 'group') placeGroup(el, path, box, [...ancestors, id], ctx);
-  else if (el.type === 'component') placeComponent(el, path, box, [...ancestors, id], ctx);
+  // What a hidden element holds is placed too (not shown), where it prints when the element is shown.
+  const inner = shown ? ctx : ghostOf(ctx);
+  if (el.type === 'group') placeGroup(el, path, box, [...ancestors, id], inner);
+  else if (el.type === 'component') placeComponent(el, path, box, [...ancestors, id], inner);
 }
 
 function placeGroup(g: GroupElement, path: string, box: Box, ancestors: string[], ctx: Ctx): void {

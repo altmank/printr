@@ -47,9 +47,11 @@
   fill: currentColor;
 }
 
+/* The content pane under the fixed header. Wide Quick print fits it exactly; stacked layouts scroll here. */
 .main {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
 }
 .panel {
   height: 100%;
@@ -92,4 +94,17 @@
   font-size: var(--text-xs);
   color: var(--ink-3);
   white-space: nowrap;
+}
+.stats {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .stats {
+    display: none;
+  }
 }

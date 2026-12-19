@@ -300,6 +300,14 @@ export interface HostMethods {
   captureScreen: { params: Record<string, never>; result: Capture };
   /** Print through the app's own printer connection. The app asks the user first unless agent printing is allowed. */
   print: { params: PrintParams; result: PrintResult };
+  /**
+   * Save named field values for a saved or bundled label (Quick print's preset chips). A preset of that label with the
+   * same name (any case) is updated instead. Values must use the label's field ids.
+   */
+  savePreset: {
+    params: { readonly labelId: string; readonly name: string; readonly values: Readonly<Record<string, FieldValue>> };
+    result: { readonly id: string; readonly created: boolean };
+  };
 }
 
 
@@ -308,7 +316,7 @@ export type HostParams<M extends HostMethod> = HostMethods[M]['params'];
 export type HostResult<M extends HostMethod> = HostMethods[M]['result'];
 export const HOST_METHODS: readonly HostMethod[] = [
   'status', 'listLabels', 'getLabel', 'saveLabel', 'openLabel', 'getOpenDocument', 'applyEdits', 'navigate',
-  'captureScreen', 'print',
+  'captureScreen', 'print', 'savePreset',
 ];
 
 /** How the bridge (or an in-app MCP endpoint) calls the app. Implemented over WebSocket, or directly in-process. */

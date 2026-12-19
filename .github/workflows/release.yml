@@ -1,4 +1,5 @@
-# Builds PrintR releases: Windows NSIS installer + signed Android APK + SHA256SUMS, attached to a GitHub release.
+# Builds PrintR releases: Windows NSIS installer + Linux .deb/AppImage + signed Android APK + SHA256SUMS, attached to a
+# GitHub release.
 # Trigger: push a tag vX.Y.Z, or run it by hand (Actions → release → Run workflow) with a version.
 # Local equivalent: tools/release/release.ps1.
 #
@@ -88,6 +89,57 @@ jobs:
           path: dist-release/*
           if-no-files-found: error
 
+  linux:
+    needs: version
+    # The AppImage and .deb run on distros with this runner's glibc or newer.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: System libraries (Tauri WebKitGTK + BlueZ D-Bus)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev
+      - uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            app/core/pnpm-lock.yaml
+            app/web/pnpm-lock.yaml
+            app/desktop/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/desktop/src-tauri -> target
+      - name: Set version
+        run: node tools/release/set-version.mjs ${{ needs.version.outputs.version }}
+      - name: Install
+        run: for d in app/core app/web app/desktop; do pnpm -C "$d" install --frozen-lockfile; done
+      - name: Build .deb + AppImage
+        # Same signing key as Windows: the updater installs a .sig-verified .deb or AppImage.
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm -C app/desktop tauri build --bundles deb,appimage
+      - name: Collect
+        run: |
+          v=${{ needs.version.outputs.version }}
+          b=app/desktop/src-tauri/target/release/bundle
+          mkdir -p dist-release
+          cp $b/appimage/*_${v}_amd64.AppImage "dist-release/PrintR-${v}-linux-x86_64.AppImage"
+          cp $b/appimage/*_${v}_amd64.AppImage.sig "dist-release/PrintR-${v}-linux-x86_64.AppImage.sig"
+          cp $b/deb/*_${v}_amd64.deb "dist-release/PrintR-${v}-linux-amd64.deb"
+          if [ -f $b/deb/*_${v}_amd64.deb.sig ]; then cp $b/deb/*_${v}_amd64.deb.sig "dist-release/PrintR-${v}-linux-amd64.deb.sig"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist-release/*
+          if-no-files-found: error
+
   android:
     needs: version
     runs-on: ubuntu-latest
@@ -161,7 +213,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, windows, android]
+    needs: [version, windows, linux, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -201,6 +253,7 @@ jobs:
           PrintR $v: label designer and printer app for the REEKON P1L thermal label printer.
 
           - **Windows**: run \`PrintR-$v-windows-x64-setup.exe\`. It installs per user and adds Start-menu and desktop shortcuts. It prints over Bluetooth LE directly; no pairing needed.
+          - **Linux** (x86_64): \`sudo apt install ./PrintR-$v-linux-amd64.deb\` on Debian/Ubuntu, or run \`PrintR-$v-linux-x86_64.AppImage\` (make it executable first). It needs BlueZ (the standard Bluetooth stack); no pairing needed.
           - **Android** (7.0+): install \`PrintR-$v-android.apk\`. Allow "install unknown apps" for your browser or file manager the first time.
           - Checksums are in \`SHA256SUMS\`.
           NOTES

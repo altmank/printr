@@ -39,6 +39,48 @@ export function initialValues(fields: readonly Field[] | undefined, last: FieldV
   return out;
 }
 
+/**
+ * Quick print "Clear": every field emptied so the user can type fresh values. Text, numbers, dates and choices become
+ * "" (prints nothing, not the default), switches turn off. Counters keep their current value: a serial can't be blank
+ * and restarting it would print numbers twice.
+ */
+export function clearedValues(fields: readonly Field[] | undefined, current: FieldValues): Record<string, FieldValue> {
+  const out: Record<string, FieldValue> = {};
+  for (const f of fields ?? []) {
+    if (f.type === 'counter') {
+      const v = current[f.id];
+      if (v !== undefined) out[f.id] = v;
+    } else out[f.id] = f.type === 'boolean' ? false : '';
+  }
+  return out;
+}
+
+/**
+ * Quick print "Reset": the template's own defaults, ignoring the last printed values. Counters keep their current
+ * value (see `clearedValues`).
+ */
+export function defaultValues(fields: readonly Field[] | undefined, current: FieldValues, now: Date): Record<string, FieldValue> {
+  const out = initialValues(fields, undefined, now);
+  for (const f of fields ?? []) {
+    if (f.type !== 'counter') continue;
+    const v = current[f.id];
+    if (v !== undefined) out[f.id] = v;
+  }
+  return out;
+}
+
+/** The two value sets agree on every field of the form (a missing value equals a missing value only). */
+export function sameValues(fields: readonly Field[] | undefined, a: FieldValues, b: FieldValues): boolean {
+  return (fields ?? []).every((f) => a[f.id] === b[f.id]);
+}
+
+/** Required fields that are empty in `values`: the ones a Clear left blank. */
+export function emptyRequired(fields: readonly Field[] | undefined, values: FieldValues): Set<string> {
+  return new Set(
+    (fields ?? []).filter((f) => f.required && f.type !== 'counter' && (values[f.id] === undefined || values[f.id] === '' || values[f.id] === false)).map((f) => f.id),
+  );
+}
+
 function expectedType(f: Field): 'string' | 'number' | 'boolean' {
   if (f.type === 'number' || f.type === 'counter') return 'number';
   if (f.type === 'boolean') return 'boolean';

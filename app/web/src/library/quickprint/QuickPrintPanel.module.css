@@ -99,6 +99,27 @@
   gap: var(--sp-4);
   min-width: 0;
 }
+/* Presets, then the Values row (Clear, Reset): stays above the scrolling field list. */
+.formHead {
+  display: grid;
+  gap: var(--sp-3);
+}
+.valueTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-right: calc(-1 * var(--sp-2));
+}
+.valueTitle {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.valueActions {
+  display: flex;
+  gap: var(--sp-1);
+}
 .fields {
   display: grid;
   gap: var(--sp-4);
@@ -152,14 +173,19 @@
 }
 
 /* Wide: preview left, form column right. */
+/* Both columns are exactly the panel's height: the preview fits inside it (never sizes the row), the field list
+   scrolls on its own, and Copies + Print stay pinned at the bottom. An `auto` row here let the rendered canvas push
+   the panel (and the window) taller than the screen. */
 @container qp (min-width: 760px) {
   .panel {
     grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-rows: minmax(0, 1fr);
     gap: 0;
     height: 100%;
   }
   .previewCol {
     grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
     padding: var(--sp-6);
     background: var(--bg-sunken);
   }
@@ -178,6 +204,16 @@
   .side {
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 0;
+    min-height: 0;
+  }
+  .side:has(> .formHead) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .formHead {
+    padding: var(--sp-4) var(--sp-5) var(--sp-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .side {
     background: var(--surface);
     border-left: 1px solid var(--line);
   }
@@ -207,7 +243,8 @@
 .phone .meta:empty {
   display: none;
 }
-.phone .fields {
+.phone .fields,
+.phone .formHead {
   padding: 0 var(--sp-4);
 }
 .phone .side {

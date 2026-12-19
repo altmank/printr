@@ -30,6 +30,7 @@ function setup(opts: { connected?: boolean; confirm?: { ok: boolean; allowSessio
   const confirmPrint = vi.fn(async () => opts.confirm ?? { ok: true, allowSession: false });
   const notifyOverwrite = vi.fn();
   let n = 0;
+  const presets: { id: string; templateId: string; name: string; values: Record<string, FieldValue> }[] = [];
   const deps: AgentHostDeps = {
     app: { kind: 'desktop', name: 'P1L Labels', version: '0.0.0', instanceId: 'test' },
     labels: {
@@ -53,6 +54,16 @@ function setup(opts: { connected?: boolean; confirm?: { ok: boolean; allowSessio
     render: async (_t, _v, copies) => Array.from({ length: copies }, () => ({}) as Bitmap1),
     confirmPrint,
     notifyOverwrite,
+    presets: {
+      forTemplate: (id) => presets.filter((p) => p.templateId === id),
+      save: async (templateId, name, v) => {
+        const same = presets.find((p) => p.templateId === templateId && p.name.toLowerCase() === name.toLowerCase());
+        if (same) return same;
+        const p = { id: `p/${presets.length + 1}`, templateId, name, values: { ...v } };
+        presets.push(p);
+        return p;
+      },
+    },
     now: () => 1000,
   };
   const openDesigner = (doc: Template, labelId: string | null = doc.id) => {
@@ -60,10 +71,17 @@ function setup(opts: { connected?: boolean; confirm?: { ok: boolean; allowSessio
     designer = { labelId, store, getValues: () => values, setValues: (v) => void (values = { ...v }), isDirty: () => false };
     return store;
   };
-  return { host: createAgentHost(deps), saved, route: () => route, openDesigner, printed, confirmPrint, notifyOverwrite, values: () => values };
+  return { host: createAgentHost(deps), presets, saved, route: () => route, openDesigner, printed, confirmPrint, notifyOverwrite, values: () => values };
 }
 
 describe('AgentHost', () => {
+  it('saves presets into the preset store and reports updates by name', async () => {
+    const { host, presets } = setup();
+    expect(await host.savePreset!('my/a', 'Rice', { code: 'R1' })).toEqual({ id: 'p/1', created: true });
+    expect(await host.savePreset!('my/a', 'RICE', { code: 'R2' })).toEqual({ id: 'p/1', created: false });
+    expect(presets).toEqual([{ id: 'p/1', templateId: 'my/a', name: 'Rice', values: { code: 'R1' } }]);
+  });
+
   it('lists saved and bundled labels with query and collection filters', async () => {
     const { host } = setup();
     expect((await host.listLabels({ source: 'all' })).map((l) => l.id)).toEqual(['my/a', 'pipes/flow']);

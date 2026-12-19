@@ -25,6 +25,13 @@ const DRAG_PX = 4;
 const DRAG_PX_TOUCH = 8;
 export const SNAP_PX = 6;
 const LONG_PRESS_MS = 500;
+
+/**
+ * The inline text editor lives inside the canvas. Touches on it place the caret and bring the soft keyboard back; they
+ * must not focus the canvas, end the edit or open the element menu. (Its React stopPropagation runs after these
+ * native listeners.)
+ */
+const inField = (t: EventTarget | null): boolean => t instanceof Element && t.closest('textarea, input, [contenteditable="true"]') !== null;
 const DOUBLE_TAP_MS = 350;
 /** Drags smaller than this many dots count as a click for drawing tools. */
 const MIN_DRAW = 3;
@@ -181,6 +188,7 @@ export function useCanvasGestures({ store, wellRef, interactive, editable, onCon
     };
 
     const onDown = (e: PointerEvent) => {
+      if (inField(e.target)) return;
       const p = local(e);
       pointers.set(e.pointerId, p);
       if (e.pointerType === 'touch' && pointers.size === 2) {
@@ -422,6 +430,8 @@ export function useCanvasGestures({ store, wellRef, interactive, editable, onCon
     };
 
     const onMenu = (e: MouseEvent) => {
+      // Android fires contextmenu on a plain tap in a focused field (its paste bubble): leave the text editor alone.
+      if (inField(e.target)) return;
       const fn = ctxMenu.current;
       if (!fn) return;
       e.preventDefault();

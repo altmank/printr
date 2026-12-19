@@ -49,10 +49,24 @@ export function parse(text: string): Element[] | null {
   return out;
 }
 
+/** The last copy made in this app: Android's WebView refuses clipboard reads, so paste falls back to it. */
+let lastCopy: string | null = null;
+
 export async function copySelection(store: EditorStore): Promise<void> {
   const { doc, selection } = store.getState();
   if (!selection.some((id) => !isZoneSel(id))) return;
-  await navigator.clipboard.writeText(serialize(doc, selection));
+  lastCopy = serialize(doc, selection);
+  await navigator.clipboard.writeText(lastCopy).catch(() => undefined);
+}
+
+/**
+ * Paste from the system clipboard, or from this app's last copy when the clipboard can't be read (Android WebView
+ * denies reads) or holds no elements. False if there was nothing to paste.
+ */
+export async function pasteFromClipboard(store: EditorStore): Promise<boolean> {
+  const text = await navigator.clipboard.readText().catch(() => null);
+  if (text !== null && pasteText(store, text)) return true;
+  return lastCopy !== null && pasteText(store, lastCopy);
 }
 
 const boxKey = (type: string, b: Box): string => `${type}:${b.x},${b.y},${b.w},${b.h}`;

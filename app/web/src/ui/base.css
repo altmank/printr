@@ -7,11 +7,22 @@
   box-sizing: border-box;
 }
 
+/* The app is a fixed viewport, never a scrolling document: screens pin their own chrome (top bar, sidebar, bottom
+   nav, screen headers) and scroll only their content panes. Anything that overflows is clipped, not scrolled. */
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
+  overflow: hidden;
+}
+#root {
+  height: 100dvh;
+}
+/* Dev pages (/ui, /dev/…) are long documents: they scroll inside the root instead. */
+.dev-scroll {
+  height: 100%;
+  overflow: auto;
 }
 
 /* Android runs edge-to-edge: keep content clear of the status bar. Bottom bars add var(--safe-bottom) themselves. */

@@ -9,9 +9,16 @@ WinRT, the same stack as python/p1l's bleak, which is the path proven to feed la
 | Build the exe | `pnpm build:exe` → `src-tauri/target/release/printr.exe` (~3 min the first time) |
 | Build the installer | `pnpm build` → `src-tauri/target/release/bundle/nsis/` |
 | Build + start the exe | `pwsh tools/desktop/start-app.ps1` (installer: `tools/release/release.ps1`) |
+| Build on Linux | `pnpm tauri build --bundles deb,appimage --config '{"bundle":{"createUpdaterArtifacts":false}}'` → `src-tauri/target/release/bundle/{deb,appimage}/` (the flag skips update signing, which needs the release key) |
 | QA gate | `node tools/desktop/qa-tauri.mjs` → `design/qa/tauri/<stamp>/` |
 
 Toolchain: Rust (tested with rustc 1.100), MSVC Build Tools 2022, and WebView2 (part of Windows 11).
+Linux (tested on Ubuntu 26.04): Rust, and `sudo apt install libwebkit2gtk-4.1-dev build-essential file libxdo-dev libssl-dev
+libayatana-appindicator3-dev librsvg2-dev libdbus-1-dev`. BLE goes through btleplug → BlueZ over D-Bus. BlueZ also lists
+the printer's Classic radio (`P1L-<serial>` without "(BLE)"); `ble.rs` skips it. Don't share `node_modules`/`target` with a
+Windows checkout on the same disk: build Linux from a separate copy.
+NVIDIA driver: WebKitGTK's DMA-BUF renderer segfaults `WebKitWebProcess` in `libnvidia-eglcore` on every exit (Ubuntu
+then shows a crash report). `main.rs` sets `WEBKIT_DISABLE_DMABUF_RENDERER=1` on Linux unless already set.
 `pnpm install` here gets the Tauri CLI. The web build goes to `app/desktop/web-dist`, never the shared `app/web/dist`.
 
 ## How the pieces fit

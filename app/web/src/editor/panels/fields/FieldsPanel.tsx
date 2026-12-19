@@ -332,7 +332,7 @@ function DefaultRow({ field, set, testId }: { field: Field; set: (p: Record<stri
               }}
             />
           </Row>
-          <Row testId={`${testId}-affix`} label="Text around">
+          <Row testId={`${testId}-affix`} label="Around">
             <CommitText aria-label="Prefix" placeholder="WS-" value={field.prefix ?? ''} onCommit={(v) => set({ prefix: v || undefined })} />
             <CommitText aria-label="Suffix" placeholder="-A" value={field.suffix ?? ''} onCommit={(v) => set({ suffix: v || undefined })} />
           </Row>

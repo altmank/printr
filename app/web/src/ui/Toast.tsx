@@ -7,7 +7,8 @@ export function Toaster({ theme }: { theme: 'light' | 'dark' }) {
   return (
     <Sonner
       theme={theme}
-      position={phone ? 'bottom-center' : 'bottom-right'}
+      // Bottom centre on desktop too: bottom right sat on Quick print's Copies and Print buttons.
+      position="bottom-center"
       offset={phone ? 80 : 16}
       gap={8}
       toastOptions={{

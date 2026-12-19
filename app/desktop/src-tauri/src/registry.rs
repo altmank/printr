@@ -221,7 +221,11 @@ fn ensure_clone(dir: &Path, repo: &str) -> Result<(), String> {
 /// Repo-relative, forward slashes, no "..", no absolute paths, nothing inside .git.
 fn safe_rel(path: &str) -> Result<PathBuf, String> {
     let p = Path::new(path);
+    // Registry paths are shared between Windows and Linux clones, so reject what only one OS treats as special:
+    // drive letters ("C:/x" is two Normal components on Linux) and backslashes.
     let ok = !path.is_empty()
+        && !path.contains(':')
+        && !path.contains('\\')
         && p.components().all(|c| matches!(c, Component::Normal(_)))
         && !p.components().next().is_some_and(|c| c.as_os_str().eq_ignore_ascii_case(".git"));
     if ok { Ok(p.to_path_buf()) } else { Err(err("invalid-path", path)) }
@@ -354,7 +358,7 @@ mod tests {
     }
     #[test]
     fn rejects_unsafe_paths() {
-        for p in ["", "../x", "/abs", "C:/x", ".git/config", "a/../../b"] {
+        for p in ["", "../x", "/abs", "C:/x", "c:x", "a\\b", ".git/config", "a/../../b"] {
             assert!(safe_rel(p).is_err(), "{p}");
         }
         assert!(safe_rel("templates/a/b.json").is_ok());

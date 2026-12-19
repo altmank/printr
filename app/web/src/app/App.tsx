@@ -4,16 +4,22 @@ import { Route, Router, Switch } from 'wouter';
 import { useHashLocation } from 'wouter/use-hash-location';
 import { DevLab } from '@/app/DevLab';
 import { getPlatform } from '@/platform';
-import { Button, EmptyState, Toaster, TooltipProvider, useTheme } from '@/ui';
+import { Button, EmptyState, setBackRegistrar, Toaster, TooltipProvider, useTheme } from '@/ui';
 
 // Screens load lazily: smaller first paint, and one stream's broken module can't blank the other screens.
 const HomeScreen = lazy(() => import('@/library').then((m) => ({ default: m.HomeScreen })));
 const NewLabelScreen = lazy(() => import('@/library').then((m) => ({ default: m.NewLabelScreen })));
 const QuickPrintScreen = lazy(() => import('@/library').then((m) => ({ default: m.QuickPrintScreen })));
+const HistoryScreen = lazy(() => import('@/library').then((m) => ({ default: m.HistoryScreen })));
+const ReprintScreen = lazy(() => import('@/library').then((m) => ({ default: m.ReprintScreen })));
+const PrintSheetHost = lazy(() => import('@/library').then((m) => ({ default: m.PrintSheetHost })));
 const DesignerScreen = lazy(() => import('@/editor').then((m) => ({ default: m.DesignerScreen })));
 const SettingsScreen = lazy(() => import('@/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
 const AgentLinkMount = lazy(() => import('@/app/AgentLinkMount').then((m) => ({ default: m.AgentLinkMount })));
 const PublishHost = lazy(() => import('@/app/publish/PublishDialog').then((m) => ({ default: m.PublishHost })));
+// Android back closes open sheets and editors before it leaves a screen (ui/useBackHandler).
+setBackRegistrar((handler) => getPlatform().app.onBack(handler));
+
 const Gallery = lazy(() => import('@/dev/Gallery').then((m) => ({ default: m.Gallery })));
 
 /** App root: providers + routes (see ./routes.ts). Hash routing works in the PWA and Capacitor's WebView alike. */
@@ -45,17 +51,33 @@ export function App() {
                 <NewLabelScreen />
               </Route>
               <Route path="/print/:id">{(p) => <QuickPrintScreen id={decodeURIComponent(p.id)} />}</Route>
+              <Route path="/history">
+                <HistoryScreen />
+              </Route>
+              <Route path="/history/:id">{(p) => <ReprintScreen id={decodeURIComponent(p.id)} />}</Route>
               <Route path="/edit/:id">{(p) => <DesignerScreen docId={decodeURIComponent(p.id)} />}</Route>
               <Route path="/settings">
                 <SettingsScreen />
               </Route>
-              <Route path="/dev/:stream/:scene?">{(p) => <DevLab stream={p.stream} scene={p.scene} />}</Route>
+              <Route path="/dev/:stream/:scene?">
+                {(p) => (
+                  <div className="dev-scroll">
+                    <DevLab stream={p.stream} scene={p.scene} />
+                  </div>
+                )}
+              </Route>
               <Route path="/ui">
-                <Gallery themePref={pref} setThemePref={setPref} />
+                <div className="dev-scroll">
+                  <Gallery themePref={pref} setThemePref={setPref} />
+                </div>
               </Route>
             </Switch>
           </Suspense>
         </ScreenBoundary>
+        {/* One-tap prints (presets, History) confirm here; inside the Router for "Edit first". */}
+        <Suspense fallback={null}>
+          <PrintSheetHost />
+        </Suspense>
       </Router>
       {/* Agent link is desktop-only (orch 56d6300); it stays idle until the user turns it on in Settings. */}
       {getPlatform().kind !== 'android' && (

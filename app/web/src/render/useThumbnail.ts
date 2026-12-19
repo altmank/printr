@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FieldValues, Template } from '@p1l/core';
+import type { FieldValues, MediaSpec, Template } from '@p1l/core';
 import { thumbCache, thumbKey } from './cache';
 import { renderLabel, thumbnailValues, type RenderedLabel } from './renderLabel';
 
@@ -45,8 +45,14 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 const inflight = new Map<string, Promise<RenderedLabel>>();
 
 /** Render (or reuse) a thumbnail. Shared by every hook instance with the same key. `priority` renders it next. */
-export function requestThumbnail(template: Template, values: FieldValues, scale: number, priority = false): Promise<RenderedLabel> {
-  const key = thumbKey(template, values, scale);
+export function requestThumbnail(
+  template: Template,
+  values: FieldValues,
+  scale: number,
+  priority = false,
+  media?: MediaSpec,
+): Promise<RenderedLabel> {
+  const key = mediaKey(thumbKey(template, values, scale), media);
   const hit = thumbCache.get(key);
   if (hit) return Promise.resolve(hit);
   const pending = inflight.get(key);
@@ -58,7 +64,7 @@ export function requestThumbnail(template: Template, values: FieldValues, scale:
     const job: Job = {
       key,
       run: () =>
-        withTimeout(renderLabel(template, values, { scale }), THUMB_TIMEOUT_MS)
+        withTimeout(renderLabel(template, values, { scale, ...(media ? { media } : {}) }), THUMB_TIMEOUT_MS)
           .then((r) => {
             thumbCache.set(key, r);
             resolve(r);
@@ -86,13 +92,21 @@ export interface UseThumbnailOptions {
   scale?: number;
   /** Render now instead of when visible (above-the-fold heroes). */
   eager?: boolean;
+  /** Lay out on other stock than the template's own (History: the roll it was printed on). */
+  media?: MediaSpec | undefined;
+}
+
+/** Cache key for a render on other stock (the template's own media adds nothing). */
+function mediaKey(key: string, media: MediaSpec | undefined): string {
+  return media ? `${key}:${JSON.stringify(media)}` : key;
 }
 
 /** A cached, lazily rendered label preview. `values` default to the template's first sample. */
 export function useThumbnail(template: Template | undefined, values?: FieldValues, opts: UseThumbnailOptions = {}): ThumbnailState {
   const scale = opts.scale ?? 2;
   const vals = values ?? (template ? thumbnailValues(template) : undefined);
-  const key = template ? thumbKey(template, vals, scale) : '';
+  const media = opts.media;
+  const key = template ? mediaKey(thumbKey(template, vals, scale), media) : '';
   const [state, setState] = useState<{ key: string; label: RenderedLabel | null; error: Error | null }>(() => ({
     key,
     label: key ? (thumbCache.get(key) ?? null) : null,
@@ -131,14 +145,14 @@ export function useThumbnail(template: Template | undefined, values?: FieldValue
       return;
     }
     let live = true;
-    requestThumbnail(template, vals ?? {}, scale, opts.eager).then(
+    requestThumbnail(template, vals ?? {}, scale, opts.eager, media).then(
       (label) => live && setState({ key, label, error: null }),
       (error: unknown) => live && setState({ key, label: null, error: error instanceof Error ? error : new Error(String(error)) }),
     );
     return () => {
       live = false;
     };
-    // `key` covers template, values and scale.
+    // `key` covers template, values, scale and media.
   }, [key, visible]);
 
   const current = state.key === key ? state : { label: thumbCache.get(key) ?? null, error: null };

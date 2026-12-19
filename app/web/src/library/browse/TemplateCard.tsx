@@ -1,4 +1,4 @@
-import type { Template } from '@p1l/core';
+import type { FieldValues, Template } from '@p1l/core';
 import { Copy, MoreHorizontal, PencilLine, Printer, Star } from 'lucide-react';
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { labelDims, TemplateThumb } from '@/render';
@@ -18,7 +18,14 @@ export interface TemplateCardProps {
   onToggleFavorite?: () => void;
   onPrint: () => void;
   onEdit: () => void;
-  onDuplicate: () => void;
+  /** Without it, Duplicate is hidden (preset tiles). */
+  onDuplicate?: (() => void) | undefined;
+  /** Edit action label (default "Edit"; preset tiles: "Edit first"). */
+  editLabel?: string;
+  /** Values to draw the thumbnail with (preset tiles). */
+  values?: FieldValues | undefined;
+  /** Name shown under the card (default the template's). */
+  name?: string;
   /** Extra menu entries after Favorite (Export, Delete for saved labels). */
   menu?: MenuEntry[];
 }
@@ -28,7 +35,9 @@ export interface TemplateCardProps {
  * Click/Enter = print (opens quick print). Desktop: hover or focus reveals Print, Edit, Duplicate and ⋯; right-click
  * opens the same menu. Phone: tap prints, long-press (500 ms) opens the actions in a sheet.
  */
-export function TemplateCard({ id, template, meta, badge, favorite, onToggleFavorite, onPrint, onEdit, onDuplicate, menu = [] }: TemplateCardProps) {
+export function TemplateCard({
+  id, template, meta, badge, favorite, onToggleFavorite, onPrint, onEdit, onDuplicate, menu = [], editLabel = 'Edit', values, name = template.name,
+}: TemplateCardProps) {
   const phone = useIsPhone();
   const [sheet, setSheet] = useState(false);
   const longPress = useLongPress(() => setSheet(true));
@@ -40,8 +49,8 @@ export function TemplateCard({ id, template, meta, badge, favorite, onToggleFavo
   const extra: MenuEntry[] = [...favoriteEntry, ...(favoriteEntry.length && menu.length ? (['separator'] as const) : []), ...menu];
   const all: MenuEntry[] = [
     { label: 'Print…', icon: <Printer />, shortcut: '↵', onSelect: onPrint },
-    { label: 'Edit', icon: <PencilLine />, onSelect: onEdit },
-    { label: 'Duplicate', icon: <Copy />, onSelect: onDuplicate },
+    { label: editLabel, icon: <PencilLine />, onSelect: onEdit },
+    ...(onDuplicate ? [{ label: 'Duplicate', icon: <Copy />, onSelect: onDuplicate }] : []),
     ...(extra.length ? (['separator'] as const) : []),
     ...extra,
   ];
@@ -61,7 +70,7 @@ export function TemplateCard({ id, template, meta, badge, favorite, onToggleFavo
     <article
       className={s.card}
       tabIndex={0}
-      aria-label={`${template.name}${favorite ? ', favorite' : ''}. Enter to print.`}
+      aria-label={`${name}${favorite ? ', favorite' : ''}. Enter to print.`}
       data-id={id}
       onClick={onPrint}
       onKeyDown={onKeyDown}
@@ -70,7 +79,7 @@ export function TemplateCard({ id, template, meta, badge, favorite, onToggleFavo
       <div className={s.stage}>
         <div className={s.fit}>
           <div className={s.paper} style={{ '--ar': dims.width / dims.height } as CSSProperties}>
-            <TemplateThumb template={template} />
+            <TemplateThumb template={template} values={values} />
           </div>
         </div>
         {badge && <span className={s.badge}>{badge}</span>}
@@ -92,15 +101,15 @@ export function TemplateCard({ id, template, meta, badge, favorite, onToggleFavo
               <Button variant="primary" size="sm" icon={<Printer />} onClick={onPrint}>
                 Print
               </Button>
-              <IconButton size="sm" label="Edit" icon={<PencilLine />} onClick={onEdit} />
-              <IconButton size="sm" label="Duplicate" icon={<Copy />} onClick={onDuplicate} />
+              <IconButton size="sm" label={editLabel} icon={<PencilLine />} onClick={onEdit} />
+              {onDuplicate && <IconButton size="sm" label="Duplicate" icon={<Copy />} onClick={onDuplicate} />}
               {extra.length > 0 && <Menu trigger={<IconButton size="sm" label="More" icon={<MoreHorizontal />} />} items={extra} />}
             </div>
           </div>
         )}
       </div>
       <div className={s.info}>
-        <span className={s.name}>{template.name}</span>
+        <span className={s.name}>{name}</span>
         {meta && <span className={s.meta}>{meta}</span>}
       </div>
     </article>
@@ -109,7 +118,7 @@ export function TemplateCard({ id, template, meta, badge, favorite, onToggleFavo
   return (
     <>
       {phone ? card : <ContextMenu items={all}>{card}</ContextMenu>}
-      <Sheet open={sheet} onOpenChange={setSheet} title={template.name} description={meta}>
+      <Sheet open={sheet} onOpenChange={setSheet} title={name} description={meta}>
         <ActionList entries={all} onDone={() => setSheet(false)} />
       </Sheet>
     </>
@@ -122,7 +131,12 @@ function ActionList({ entries, onDone }: { entries: MenuEntry[]; onDone: () => v
     <div className={s.sheetList} role="menu">
       {entries.map((it, i) => {
         if (it === 'separator') return <hr key={i} className={s.sheetSep} />;
-        if ('heading' in it) return null;
+        if ('heading' in it)
+          return (
+            <div key={i} className={s.sheetHeading} role="presentation">
+              {it.heading}
+            </div>
+          );
         return (
           <button
             key={i}

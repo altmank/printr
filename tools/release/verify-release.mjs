@@ -3,7 +3,8 @@
 //   node tools/release/verify-release.mjs <release-dir> <version> [tauri.conf.json]
 // - The Windows setup .sig is a valid minisign (Tauri updater) signature of the setup exe, made by the key whose
 //   pubkey is in tauri.conf.json (key id, file signature, trusted comment), and it fails against another file.
-// - latest.json: version matches; windows signature is the .sig file; android sha256/size match the APK.
+// - Same for the Linux AppImage and .deb when they are present.
+// - latest.json: version matches; windows/linux signatures are the .sig files; android sha256/size match the APK.
 // Exits 1 with the reasons on any failure.
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -59,11 +60,31 @@ check(v.trusted, `setup .sig trusted comment verifies (${v.comment.replace(/\t/g
 check(v.comment.includes(`version:${version}`), `trusted comment names version ${version}`);
 check(!minisign(Buffer.concat([exeBytes, Buffer.from([0])]), sigFile, pub).file, 'setup .sig rejects a modified exe');
 
+const linux = [
+  ['linux-x86_64', `PrintR-${version}-linux-x86_64.AppImage`],
+  ['linux-x86_64-deb', `PrintR-${version}-linux-amd64.deb`],
+];
+for (const [, name] of linux) {
+  let bytes;
+  try { bytes = readFileSync(join(dir, name)); } catch { continue; }
+  let sig;
+  try { sig = readFileSync(join(dir, `${name}.sig`), 'utf8'); } catch { check(name.endsWith('.deb'), `${name}.sig exists`); continue; }
+  const l = minisign(bytes, sig, pub);
+  check(l.keyId && l.file && l.trusted, `${name} .sig verifies with the tauri.conf.json pubkey`);
+  check(l.comment.includes(`version:${version}`), `${name} .sig trusted comment names version ${version}`);
+}
+
 const latest = JSON.parse(readFileSync(join(dir, 'latest.json'), 'utf8'));
 check(latest.version === version, `latest.json version is ${version}`);
 const win = latest.platforms?.['windows-x86_64'];
 check(win?.signature?.trim() === sigFile.trim(), 'latest.json windows signature equals the .sig file');
 check(win?.url?.endsWith(`/v${version}/PrintR-${version}-windows-x64-setup.exe`), 'latest.json windows url points at this setup exe');
+for (const [key, name] of linux) {
+  let sig;
+  try { sig = readFileSync(join(dir, `${name}.sig`), 'utf8'); } catch { check(!latest.platforms?.[key], `latest.json has no ${key} without its .sig`); continue; }
+  check(latest.platforms?.[key]?.signature?.trim() === sig.trim(), `latest.json ${key} signature equals the .sig file`);
+  check(latest.platforms?.[key]?.url?.endsWith(`/v${version}/${name}`), `latest.json ${key} url points at ${name}`);
+}
 const a = latest.android;
 const apkSha = crypto.createHash('sha256').update(readFileSync(apk)).digest('hex');
 check(a?.version === version, `latest.json android version is ${version}`);

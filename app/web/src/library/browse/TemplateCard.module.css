@@ -199,6 +199,14 @@
 .sheetDanger svg {
   color: var(--danger);
 }
+.sheetHeading {
+  padding: var(--sp-2) var(--sp-2) var(--sp-1);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
 .sheetSep {
   height: 1px;
   margin: var(--sp-1) 0;

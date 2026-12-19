@@ -88,6 +88,7 @@ The field ids `today`, `now`, `time`, `copy` and `copies` are reserved (they are
 These work in any `text`, a `qr`/`barcode` `data`, an `image` `src`, and component `params`.
 
 - `{name}`: the field's value. Unknown names are left as written and the validator warns.
+- `{=dose * 2}`: a number computed from fields (see [Computed values](#computed-values)).
 - `{{` and `}}`: literal braces.
 - Formatters are chained with `|`. Their argument comes after the first `:`. Write `\|` for a literal pipe in an argument.
 - An argument may contain `{field}` refs (no formatters inside), filled in before the formatter runs: `{packed|add:{months}m|D MMM YY}`.
@@ -112,6 +113,21 @@ These work in any `text`, a `qr`/`barcode` `data`, an `image` `src`, and compone
 Built-ins: `{today}` (date), `{now}` (date+time), `{time}` (`HH:mm`), `{copy}` (1-based copy number), `{copies}`.
 
 Date patterns use Day.js tokens: `YYYY YY MMMM MMM MM M DD D Do dddd ddd HH H hh h mm ss A a`. Put literal text in brackets: `[Best before] D MMM`.
+
+### Computed values
+
+`{=EXPR}` computes a number from fields and works anywhere `{field}` does, formatters included:
+`{=dose / 100 / bac * mg1 * 1000|fixed:0|suf: mcg}`.
+
+- `EXPR` uses numbers (`2`, `0.5`), field ids, `+ - * /`, parentheses and unary minus. `*` and `/` bind tighter than `+` and `-`.
+  Ids may contain `-`, so write `a - b` with spaces to subtract.
+- Field values count by their leading number: `5`, `2.5`, `5 mg` and `1,5` (decimal comma) all work. `{copy}` and `{copies}` work too.
+- Without a formatter the result has at most 2 decimals, trailing zeros trimmed (`0.25`, `250`). `fixed`, `money`, `pct` and `if` see the exact number; other formatters see that text.
+- If a field it uses is empty or not a number, or it divides by zero, the value is **empty**: `or:` gives its fallback, `pre:`/`suf:` add nothing, and a text element with `hideIfEmpty` collapses.
+- A syntax error or an unknown id is a validation error (path such as `elements[2].text`) and prints the placeholder as written. Date and yes/no fields are not numbers (a warning).
+
+Example: a vial of 5 mg in 2 mL of water, dose 10 units on a U-100 syringe (100 units = 1 mL):
+`{=dose / 100 / bac * mg1 * 1000|fixed:0|suf: mcg}` → `250 mcg`.
 
 ## Zones
 

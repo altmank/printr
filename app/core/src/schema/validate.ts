@@ -6,6 +6,7 @@ import { parseVisibleIf } from '../fields/visible.ts';
 import { z } from 'zod';
 import { BUILTIN_NAMES, FORMATTERS } from '../fields/resolve.ts';
 import { parsePlaceholders } from '../fields/placeholders.ts';
+import { parseExpr } from '../fields/expr.ts';
 import { looksLikeDateFormat } from '../fields/dates.ts';
 import { bindParamRefs } from '../layout/params.ts';
 import type { Element } from './elements.ts';
@@ -188,6 +189,9 @@ function uniqueIds(ids: readonly (readonly [string, string])[], what: string): I
   return out;
 }
 
+/** Built-ins that are dates or times, not numbers, inside `{=…}`. */
+const NON_NUMERIC_BUILTINS: readonly string[] = ['today', 'now', 'time'];
+
 function checkBody(
   elements: readonly Element[],
   fields: readonly Field[] | undefined,
@@ -213,10 +217,23 @@ function checkBody(
   const fonts = options.fonts;
   const allIds: [string, string][] = [];
 
+  const fieldTypes = new Map((fields ?? []).map((f) => [f.id, f.type] as const));
   const checkString = (s: string, path: string) => {
     for (const seg of parsePlaceholders(s)) {
-      if (seg.kind !== 'ref') continue;
-      if (!fieldIds.has(seg.name) && !(BUILTIN_NAMES as readonly string[]).includes(seg.name)) {
+      if (seg.kind === 'text') continue;
+      if (seg.kind === 'expr') {
+        const parsed = parseExpr(seg.expr);
+        if (!parsed.ok) issues.push({ path, message: `invalid expression in ${seg.raw}: ${parsed.error}`, severity: 'error' });
+        for (const name of parsed.ok ? parsed.refs : []) {
+          const type = fieldTypes.get(name);
+          if (type === 'date' || type === 'boolean' || NON_NUMERIC_BUILTINS.includes(name)) {
+            issues.push({ path, message: `"${name}" in ${seg.raw} is not a number, so the result is always empty`, severity: 'warning' });
+          } else if (!type && !(BUILTIN_NAMES as readonly string[]).includes(name)) {
+            // In components, the id may be a template field passed through; warn only (as for visibleIf).
+            issues.push({ path, message: `unknown ${what} "${name}" in ${seg.raw}`, severity: isComponent ? 'warning' : 'error' });
+          }
+        }
+      } else if (!fieldIds.has(seg.name) && !(BUILTIN_NAMES as readonly string[]).includes(seg.name)) {
         // In components, unknown names may be template fields passed through; warn only.
         issues.push({ path, message: `unknown ${what} "{${seg.name}}"`, severity: 'warning' });
       }

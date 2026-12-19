@@ -27,6 +27,7 @@ function fakeHost(opts: { open?: boolean; capture?: boolean } = {}) {
     navigated: [] as [Screen, string | undefined][],
     printed: [] as PrintJob[],
     edits: [] as string[],
+    presets: [] as [string, string, Record<string, unknown>][],
   };
   const host: AgentHost = {
     app: { kind: 'desktop', name: 'PrintR test', version: '0.0.0', instanceId: 'i-1' },
@@ -63,6 +64,10 @@ function fakeHost(opts: { open?: boolean; capture?: boolean } = {}) {
       return { printed: job.copies };
     },
     subscribe: () => () => {},
+    savePreset: async (labelId, name, values) => {
+      calls.presets.push([labelId, name, { ...values }]);
+      return { id: 'p/1', created: true };
+    },
     ...(opts.capture ? { captureScreen: async () => ({ png: 'iVBOR', width: 2, height: 1 }) } : {}),
   };
   return { host, calls, dispatch: createDispatcher(host), doc: () => doc };
@@ -149,6 +154,24 @@ describe('saveLabel', () => {
     expect(Array.isArray(e.data)).toBe(true);
     await rejects(dispatch('saveLabel', {}), ErrorCode.InvalidParams, '"template" is required');
     expect(calls.saved).toEqual([]);
+  });
+});
+
+describe('savePreset', () => {
+  it('saves values for a known label under a trimmed name', async () => {
+    const { dispatch, calls } = fakeHost();
+    expect(await dispatch('savePreset', { labelId: 'l1', name: '  Main   valve ', values: { tag: 'V-1' } })).toEqual({ id: 'p/1', created: true });
+    expect(calls.presets).toEqual([['l1', 'Main valve', { tag: 'V-1' }]]);
+  });
+
+  it('refuses unknown labels, unknown field ids and empty values', async () => {
+    const { dispatch, calls } = fakeHost();
+    await rejects(dispatch('savePreset', { labelId: 'nope', name: 'x', values: { tag: 'a' } }), ErrorCode.NotFound, 'no label "nope"');
+    await rejects(dispatch('savePreset', { labelId: 'l1', name: 'x', values: { bogus: 'a' } }), ErrorCode.InvalidParams, 'unknown field id(s) bogus');
+    await rejects(dispatch('savePreset', { labelId: 'l1', name: 'x', values: {} }), ErrorCode.InvalidParams, 'at least one field');
+    await rejects(dispatch('savePreset', { labelId: 'l1', name: '   ', values: { tag: 'a' } }), ErrorCode.InvalidParams, 'more than spaces');
+    await rejects(dispatch('savePreset', { name: 'x', values: { tag: 'a' } }), ErrorCode.InvalidParams, '"labelId" is required');
+    expect(calls.presets).toEqual([]);
   });
 });
 

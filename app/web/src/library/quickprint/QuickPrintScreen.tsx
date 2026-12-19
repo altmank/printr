@@ -6,11 +6,14 @@ import { ArrowLeft, FileQuestion, Pencil, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { routes } from '@/app/routes';
-import { isSavedId, labelStore, useLabels, usePrints, useStoreReady } from '@/library/store';
+import { isSavedId, labelStore, useLabels, usePrints, usePrintStats, useStoreReady } from '@/library/store';
+import { AgentStatus } from '@/app/AgentStatus';
 import { PrinterChip } from '@/printer';
 import { labelDims } from '@/render';
 import { getCatalogEntry, useCatalog } from '@/library/catalog';
 import { Badge, Button, EmptyState, IconButton, toast, useIsPhone } from '@/ui';
+import { ago } from '../browse/meta';
+import { usePrefill } from './handoff';
 import { QuickPrintPanel } from './QuickPrintPanel';
 import s from './QuickPrintScreen.module.css';
 
@@ -22,6 +25,8 @@ export function QuickPrintScreen({ id }: { id: string }) {
   usePrints(); // favorite state
   useCatalog(); // synced templates update quietly
   const [opening, setOpening] = useState(false);
+  const prefill = usePrefill(id);
+  const stats = usePrintStats(id);
 
   if (!ready) return <div className={s.screen} aria-busy="true" />;
 
@@ -78,6 +83,11 @@ export function QuickPrintScreen({ id }: { id: string }) {
             {dims.experimental && <Badge tone="warning">experimental</Badge>}
             {source && <span className={s.source}>from {source}</span>}
           </span>
+          {stats && (
+            <span className={s.stats} title={new Date(stats.lastAt).toLocaleString()}>
+              Printed {stats.count === 1 ? 'once' : `${stats.count} times`} · last {ago(stats.lastAt, Date.now())}
+            </span>
+          )}
         </div>
         <div className={s.actions}>
           <IconButton
@@ -93,11 +103,21 @@ export function QuickPrintScreen({ id }: { id: string }) {
               Edit in designer
             </Button>
           )}
+          <AgentStatus />
           <PrinterChip />
         </div>
       </header>
       <main className={s.main}>
-        <QuickPrintPanel key={id} template={template} templateId={id} phone={phone} className={s.panel} />
+        <QuickPrintPanel
+          key={`${id}:${prefill?.seq ?? 0}`}
+          template={template}
+          templateId={id}
+          phone={phone}
+          className={s.panel}
+          presets
+          initialValues={prefill?.values}
+          initialStock={prefill?.stockKey}
+        />
       </main>
     </div>
   );

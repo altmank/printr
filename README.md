@@ -64,6 +64,7 @@ Not affiliated with REEKON. Printer protocol: `docs/protocol.md`.
 ## Run
 
 - **Windows:** install PrintR with the setup `.exe` from the [latest release](https://github.com/altmank/printr/releases). Dev: `pnpm -C app/desktop dev` (needs Node 24, pnpm, Rust).
+- **Linux (x86_64):** from the [latest release](https://github.com/altmank/printr/releases), `sudo apt install ./PrintR-<ver>-linux-amd64.deb` (Debian/Ubuntu) or run the `.AppImage` after `chmod +x`. Uses BlueZ; no pairing. Uninstall: `sudo apt remove print-r`.
 - **Android:** install the `.apk` from the [latest release](https://github.com/altmank/printr/releases).
 - **UI dev in a browser:** `pnpm --dir app/web dev` (mock printer, cannot print). Tests: `pnpm --dir app/core test`.
 - **Python:** `cd python && python -m p1l --text "Hello"` (needs bleak).

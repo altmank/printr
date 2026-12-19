@@ -123,6 +123,20 @@ export function createDispatcher(host: AgentHost): Dispatcher {
       return host.captureScreen();
     },
 
+    savePreset: async (p) => {
+      if (!host.savePreset) throw new AgentError(ErrorCode.Unsupported, "this app can't save presets");
+      const labelId = reqString(p, 'labelId');
+      const name = reqString(p, 'name').replace(/\s+/g, ' ').trim();
+      if (!name) invalid('"name" must contain more than spaces');
+      const values = optValues(p);
+      const { template } = await loadLabel(host, labelId);
+      const ids = new Set((template.fields ?? []).map((f) => f.id));
+      const unknown = Object.keys(values).filter((k) => !ids.has(k));
+      if (unknown.length) invalid(`unknown field id(s) ${unknown.join(', ')}; this label's fields: ${[...ids].join(', ') || 'none'}`);
+      if (Object.keys(values).length === 0) invalid('"values" must set at least one field');
+      return host.savePreset(labelId, name, values);
+    },
+
     print: async (p) => {
       if ((p.id === undefined) === (p.template === undefined)) {
         invalid('give exactly one of "id" (a saved or bundled label) or "template"');

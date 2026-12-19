@@ -65,6 +65,7 @@ const rotateAbout = (b: ScreenBox, angle: number): string | undefined =>
 const fmtMm = (dots: number): string => mm(dots).toFixed(1);
 
 export const ROTATE_OFFSET = 24;
+export const ROTATE_OFFSET_TOUCH = 44;
 
 function Grid({ view, doc }: { view: SV; doc: Template }) {
   const step = 8 * view.zoom;
@@ -111,12 +112,17 @@ function Outline({ doc, view, id, className }: { doc: Template; view: SV; id: st
 /** Touch area of one handle, CSS px: 44 for touch (the minimum target), 16 for a mouse. */
 const handleHit = (coarse: boolean): number => (coarse ? 44 : 16);
 
-function HandleSquare({ id, cx, cy, coarse, cursor, dpr }: { id: string; cx: number; cy: number; coarse: boolean; cursor: string; dpr: number }) {
+/**
+ * One handle. `out` points away from the box (−0.5…0.5 per axis): on touch the hit area leans outward by a quarter of
+ * its size, so small boxes keep their middle free for dragging while every handle stays a full 44 px target.
+ */
+function HandleSquare({ id, cx, cy, coarse, cursor, dpr, out = { u: 0, v: 0 } }: { id: string; cx: number; cy: number; coarse: boolean; cursor: string; dpr: number; out?: { u: number; v: number } }) {
   const size = coarse ? 12 : 8;
   const hit = handleHit(coarse);
+  const lean = coarse ? hit / 2 : 0;
   return (
     <g data-handle={id} data-testid={`handle-${id}`} style={{ cursor }} className={s.handle}>
-      <rect className={s.hit} x={cx - hit / 2} y={cy - hit / 2} width={hit} height={hit} />
+      <rect className={s.hit} x={cx - hit / 2 + out.u * lean} y={cy - hit / 2 + out.v * lean} width={hit} height={hit} />
       <rect className={s.handleBox} x={crispPx(cx - size / 2, dpr)} y={crispPx(cy - size / 2, dpr)} width={size} height={size} rx={1.5} />
     </g>
   );
@@ -144,19 +150,30 @@ function Handles({ doc, view, id, coarse }: { doc: Template; view: SV; id: strin
   const top = sb.y;
   const midX = sb.x + sb.w / 2;
   const shown = visibleHandles(sb.w, sb.h, handleHit(coarse));
+  // Touch: the top handle's target reaches 33 px up, so the rotate knob sits higher to keep its own target clear.
+  const rotOff = coarse ? ROTATE_OFFSET_TOUCH : ROTATE_OFFSET;
   return (
     <g transform={rotateAbout(sb, angle)}>
       {rotatable && (
         <>
-          <line className={s.stem} x1={crispPx(midX, view.dpr)} x2={crispPx(midX, view.dpr)} y1={top} y2={top - ROTATE_OFFSET + 5} />
+          <line className={s.stem} x1={crispPx(midX, view.dpr)} x2={crispPx(midX, view.dpr)} y1={top} y2={top - rotOff + 5} />
           <g data-handle="rotate" data-testid="handle-rotate" className={s.handle} style={{ cursor: 'grab' }}>
-            <circle className={s.hit} cx={midX} cy={top - ROTATE_OFFSET} r={coarse ? 22 : 9} />
-            <circle className={s.handleBox} cx={crispPx(midX, view.dpr)} cy={crispPx(top - ROTATE_OFFSET, view.dpr)} r={coarse ? 6 : 4.5} />
+            <circle className={s.hit} cx={midX} cy={top - rotOff} r={coarse ? 22 : 9} />
+            <circle className={s.handleBox} cx={crispPx(midX, view.dpr)} cy={crispPx(top - rotOff, view.dpr)} r={coarse ? 6 : 4.5} />
           </g>
         </>
       )}
       {HANDLES.filter((h) => shown.includes(h.id)).map((h) => (
-        <HandleSquare key={h.id} id={h.id} cx={sb.x + h.u * sb.w} cy={sb.y + h.v * sb.h} coarse={coarse} cursor={handleCursor(h.id, angle)} dpr={view.dpr} />
+        <HandleSquare
+          key={h.id}
+          id={h.id}
+          cx={sb.x + h.u * sb.w}
+          cy={sb.y + h.v * sb.h}
+          out={{ u: h.u - 0.5, v: h.v - 0.5 }}
+          coarse={coarse}
+          cursor={handleCursor(h.id, angle)}
+          dpr={view.dpr}
+        />
       ))}
     </g>
   );

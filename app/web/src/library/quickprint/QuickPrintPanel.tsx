@@ -2,14 +2,15 @@
  * Quick print body: a crisp live preview, the auto-generated form, copies and the Print button.
  * Wide containers put the preview left and the form right; narrow ones (phone, a ~560 px showcase card) stack them.
  */
-import type { Template } from '@p1l/core';
-import { AlertTriangle, Printer } from 'lucide-react';
+import type { FieldValues, Template } from '@p1l/core';
+import { AlertTriangle, Eraser, Printer, RotateCcw } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { PrintProgress } from '@/printer';
 import { Button, Kbd, Segmented, Select, StickBands, StickHint, Stepper, Tooltip, cx } from '@/ui';
 import { FieldForm } from './FieldInput';
 import { MAX_COPIES, printButtonText } from './logic';
-import { useStock } from './stock';
+import { PresetBar } from './PresetBar';
+import { NATIVE, useStock } from './stock';
 import { useQuickPrint, type PreviewCopy, type QuickPrintPreview, type QuickPrintState } from './useQuickPrint';
 import s from './QuickPrintPanel.module.css';
 
@@ -24,6 +25,12 @@ export interface QuickPrintPanelProps {
   /** Phone screen: the preview sticks to the top and the Print bar is fixed to the bottom. */
   phone?: boolean;
   className?: string;
+  /** Start from these values instead of the label's last ones (reprint, preset "Edit first"). */
+  initialValues?: FieldValues | undefined;
+  /** Stock option to start on (`roll:<id>`, `size:50x80`). */
+  initialStock?: string | undefined;
+  /** Show the template's presets above the form (needs `templateId`). */
+  presets?: boolean;
 }
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
@@ -86,11 +93,17 @@ function PreviewCanvas({ preview, width, exact, label }: { preview: QuickPrintPr
   );
 }
 
-export function QuickPrintPanel({ template, templateId, dryRun = false, compact = false, phone = false, className }: QuickPrintPanelProps) {
-  const stock = useStock(template);
+export function QuickPrintPanel({
+  template, templateId, dryRun = false, compact = false, phone = false, className, initialValues, initialStock, presets = false,
+}: QuickPrintPanelProps) {
+  const stock = useStock(template, initialStock);
   const dims = stock.dims;
   const fit = usePreviewFit(dims.width, dims.height);
-  const qp = useQuickPrint({ template, templateId, dryRun, previewScale: fit.scale, media: stock.media });
+  const stockLabel = stock.value !== NATIVE ? stock.options.find((o) => o.value === stock.value)?.label : undefined;
+  const qp = useQuickPrint({
+    template, templateId, dryRun, previewScale: fit.scale, media: stock.media, initialValues,
+    stock: stockLabel ? { key: stock.value, label: stockLabel } : undefined,
+  });
   const printRef = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -101,6 +114,8 @@ export function QuickPrintPanel({ template, templateId, dryRun = false, compact 
   // Enter moves to the next input (the Print button after the last); Cmd/Ctrl+Enter prints from anywhere in the form.
   const onKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+    // Dialogs opened from inside the form (preset name) are portalled elsewhere in the DOM but still bubble here in React.
+    if (!formRef.current?.contains(e.target as Node)) return;
     const target = e.target as HTMLElement;
     if (e.metaKey || e.ctrlKey) {
       e.preventDefault();
@@ -157,10 +172,20 @@ export function QuickPrintPanel({ template, templateId, dryRun = false, compact 
           onKeyDown={onKeyDown}
           onSubmit={(e) => {
             e.preventDefault();
+            // A dialog's own form (e.g. "Save as preset") bubbles its submit here through the React portal: not a print.
+            if (e.target !== e.currentTarget) return;
             void qp.print();
           }}
           noValidate
         >
+          {qp.fields.length > 0 && (
+            <div className={s.formHead}>
+              {presets && templateId && (
+                <PresetBar templateId={templateId} template={template} values={qp.values} onApply={qp.applyValues} />
+              )}
+              <ValueTools qp={qp} />
+            </div>
+          )}
           <div className={s.fields}>
             {qp.fields.length > 0 ? (
               <FieldForm
@@ -171,6 +196,7 @@ export function QuickPrintPanel({ template, templateId, dryRun = false, compact 
                 ranges={qp.ranges}
                 steps={qp.steps}
                 onStepChange={qp.setStep}
+                quiet={qp.quietFields}
               />
             ) : (
               <p className={s.noFields}>This label has nothing to fill in. Choose how many to print.</p>
@@ -217,6 +243,27 @@ export function QuickPrintPanel({ template, templateId, dryRun = false, compact 
         </form>
       </div>
       {qp.handle && <PrintProgress handle={qp.handle} variant="sheet" onRetry={qp.retry} onClose={qp.closeProgress} />}
+    </div>
+  );
+}
+
+/** Clear (empty every field to type fresh values) and Reset (the template's defaults). Both undo from the toast. */
+function ValueTools({ qp }: { qp: QuickPrintState }) {
+  return (
+    <div className={s.valueTools}>
+      <span className={s.valueTitle}>Values</span>
+      <span className={s.valueActions}>
+        <Tooltip content="Empty every field to type new values">
+          <Button size="sm" variant="ghost" icon={<Eraser />} disabled={qp.isClear} onClick={qp.clearAll}>
+            Clear
+          </Button>
+        </Tooltip>
+        <Tooltip content="Back to the label's default values">
+          <Button size="sm" variant="ghost" icon={<RotateCcw />} disabled={qp.isDefault} onClick={qp.resetToDefaults}>
+            Reset
+          </Button>
+        </Tooltip>
+      </span>
     </div>
   );
 }

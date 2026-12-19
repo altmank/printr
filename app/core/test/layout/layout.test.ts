@@ -54,6 +54,57 @@ describe('layout', () => {
     expect(r3.elements.filter((e) => !e.visible).map((e) => e.id).sort()).toEqual(['b', 'c']);
   });
 
+  it('includeHidden places collapsed stack children where they print when shown, live ones unmoved', () => {
+    // A vertical label (landscape 30x50), a zone-placed group stack, visibleIf and empty-text children, a nested row.
+    const t = base([
+      { id: 'stack', type: 'group', zone: 'body', stack: { direction: 'column', gap: 4 }, children: [
+        { id: 'title', type: 'text', text: '{title}', h: 40 },
+        { id: 'rule', type: 'rect', h: 4 },
+        { id: 'row', type: 'group', h: 30, stack: { direction: 'row', gap: 6 }, children: [
+          { id: 'big', type: 'text', text: '{title}', grow: 1 },
+          { id: 'unit', type: 'text', text: 'mg', w: 50 },
+        ] },
+        { id: 'label', type: 'text', text: 'PER', h: 18, visibleIf: 'note' },
+        { id: 'note', type: 'text', text: '{note}', h: 60, visibleIf: 'note' },
+        { id: 'tail', type: 'rect', h: 10 },
+        { id: 'spacer', type: 'group', grow: 1, children: [] },
+      ] },
+    ], {
+      media: { size: '30x50', orientation: 'landscape' },
+      fields: [{ id: 'title', label: 'T', type: 'text' }, { id: 'note', label: 'N', type: 'text' }],
+      zones: [{ id: 'body', x: 12, y: 12, right: 12, bottom: 12 }],
+    });
+    const full = layout(t, { title: 'X', note: 'y' }, { resolve: { now } });
+    const empty = layout(t, {}, { resolve: { now }, includeHidden: true });
+    const shown = layout(t, {}, { resolve: { now } });
+    expect(empty.elements.filter((e) => !e.visible).map((e) => e.id).sort()).toEqual(['big', 'label', 'note', 'title']);
+    // Every hidden child has the box it prints in when its field is filled.
+    for (const id of ['title', 'label', 'note']) expect(byId(empty, id).box).toEqual(byId(full, id).box);
+    expect(byId(empty, 'note').box).toEqual({ x: 12, y: 12 + 40 + 4 + 4 + 4 + 30 + 4 + 18 + 4, w: 216, h: 60 });
+    // In the row: the collapsed `big` takes its grown width beside `unit`, inside the row.
+    const row = byId(empty, 'row').box;
+    expect(byId(empty, 'big').box).toMatchObject({ x: row.x, y: row.y, w: 216 - 50 - 6, h: 30 });
+    // Live elements sit exactly where the renderer's layout (no hidden ones) puts them.
+    for (const e of shown.elements) expect(byId(empty, e.id).box).toEqual(e.box);
+    expect(empty.issues).toEqual(shown.issues);
+  });
+
+  it('includeHidden places the content of hidden groups (not shown) inside them', () => {
+    const t = base([
+      { id: 'g', type: 'group', x: 10, y: 20, w: 100, h: 50, visibleIf: 'flag', stack: { direction: 'column', gap: 2 }, children: [
+        { id: 'a', type: 'rect', h: 10 },
+        { id: 'b', type: 'text', text: '{note}', h: 12 },
+      ] },
+    ], { fields: [{ id: 'flag', label: 'F', type: 'boolean' }, { id: 'note', label: 'N', type: 'text' }] });
+    const r = layout(t, {}, { resolve: { now }, includeHidden: true });
+    expect(r.elements.map((e) => [e.id, e.visible, e.box])).toEqual([
+      ['g', false, { x: 10, y: 20, w: 100, h: 50 }],
+      ['a', false, { x: 10, y: 20, w: 100, h: 10 }],
+      ['b', false, { x: 10, y: 32, w: 100, h: 12 }],
+    ]);
+    expect(layout(t, {}, { resolve: { now } }).elements).toEqual([]);
+  });
+
   it('justifies a row stack', () => {
     const r = layout(base([
       { id: 'g', type: 'group', x: 0, y: 0, w: 300, h: 50, stack: { direction: 'row', justify: 'space-between', align: 'center' },

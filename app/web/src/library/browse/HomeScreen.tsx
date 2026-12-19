@@ -3,7 +3,8 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { routes } from '@/app/routes';
 import type { Catalog } from '@/library/catalog';
-import { exportLabelsToFile, useFavorites, useRecents, useStoreReady } from '@/library/store';
+import { exportLabelsToFile, labelStore, useAllPresets, useFavorites, useRecents, useStoreReady } from '@/library/store';
+import { AgentStatus } from '@/app/AgentStatus';
 import { PrinterChip } from '@/printer';
 import { Button, EmptyState, IconButton, Menu, toast, useIsPhone } from '@/ui';
 import { CardCell, CardGrid } from './CardGrid';
@@ -13,6 +14,7 @@ import { setHomeView, useHomeView } from './homeView';
 import { dragHasFiles, importDropped, runImport } from './importFlow';
 import { LibraryCard } from './LibraryCard';
 import { LibraryShell } from './LibraryShell';
+import { PresetCard } from './PresetCard';
 import { SearchField, useSearchHotkeys } from './SearchField';
 import { Hint, Section } from './Section';
 import { StartPair } from './StartPair';
@@ -93,6 +95,8 @@ export function HomeScreen() {
   const saved = useSavedItems();
   const recentIds = useRecents(12);
   const favoriteIds = useFavorites();
+  const allPresets = useAllPresets();
+  const pinned = useMemo(() => allPresets.filter((p) => p.favorite && labelStore.resolveTemplate(p.templateId)), [allPresets]);
   const found = useLibrarySearch(query, category);
 
   const byId = useMemo(() => {
@@ -220,7 +224,7 @@ export function HomeScreen() {
     const favorites = pick(favoriteIds);
     const groups = groupByCategory(catalog, bundledItems);
     // First run (nothing printed or starred yet): one slim hint, then real labels above the fold.
-    const firstRun = ready && recents.length === 0 && favorites.length === 0;
+    const firstRun = ready && recents.length === 0 && favorites.length === 0 && pinned.length === 0;
     body = firstRun ? (
       <>
         {popular.length > 0 && (
@@ -244,9 +248,20 @@ export function HomeScreen() {
           </Section>
         )}
         {ready && (
-          <Section title="Favorites" count={favorites.length || undefined}>
-            {favorites.length ? (
-              <Grid items={favorites} label="Favorites" row />
+          <Section title="Favorites" count={favorites.length + pinned.length || undefined}>
+            {favorites.length || pinned.length ? (
+              <CardGrid variant="row" aria-label="Favorites">
+                {pinned.map((p) => (
+                  <CardCell key={p.id}>
+                    <PresetCard preset={p} />
+                  </CardCell>
+                ))}
+                {favorites.map((it) => (
+                  <CardCell key={it.id}>
+                    <LibraryCard item={it} />
+                  </CardCell>
+                ))}
+              </CardGrid>
             ) : (
               <Hint icon={<Star />}>
                 {phone ? 'Long-press a label and choose Favorite to keep it here.' : 'Star a label to keep it here.'}
@@ -303,7 +318,12 @@ export function HomeScreen() {
               <h1 className={s.title}>{title}</h1>
               {subtitle && !phone && <p className={s.subtitle}>{subtitle}</p>}
             </div>
-            {phone && <PrinterChip />}
+            {phone && (
+              <span className={s.heroChips}>
+                <AgentStatus />
+                <PrinterChip />
+              </span>
+            )}
           </div>
           {phone && search}
           {chips}

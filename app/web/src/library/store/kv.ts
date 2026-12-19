@@ -7,11 +7,13 @@ export interface KvStore<T> {
   get(key: string): Promise<T | undefined>;
   put(key: string, value: T): Promise<void>;
   delete(key: string): Promise<void>;
+  clear(): Promise<void>;
 }
 
 const DB_NAME = 'p1l';
-const DB_VERSION = 1;
-export const STORES = ['labels', 'prints'] as const;
+/** v2 added print history (`history` + its deduplicated template snapshots, `historyTemplates`) and `presets`. */
+const DB_VERSION = 2;
+export const STORES = ['labels', 'prints', 'history', 'historyTemplates', 'presets'] as const;
 export type StoreName = (typeof STORES)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -22,7 +24,11 @@ function openDb(): Promise<IDBDatabase> {
     req.onupgradeneeded = () => {
       for (const name of STORES) if (!req.result.objectStoreNames.contains(name)) req.result.createObjectStore(name);
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      // A newer version opened in another window: let it upgrade instead of blocking it.
+      req.result.onversionchange = () => req.result.close();
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error ?? new Error('IndexedDB open failed'));
     req.onblocked = () => reject(new Error('IndexedDB open blocked by another tab'));
   });
@@ -48,6 +54,7 @@ function idbStore<T>(name: StoreName): KvStore<T> {
     get: (key) => request(name, 'readonly', (s) => s.get(key) as IDBRequest<T | undefined>),
     put: (key, value) => request(name, 'readwrite', (s) => s.put(value, key)).then(() => undefined),
     delete: (key) => request(name, 'readwrite', (s) => s.delete(key)).then(() => undefined),
+    clear: () => request(name, 'readwrite', (s) => s.clear()).then(() => undefined),
   };
 }
 
@@ -58,6 +65,7 @@ export function memoryStore<T>(): KvStore<T> {
     get: async (k) => (m.has(k) ? structuredClone(m.get(k)) : undefined),
     put: async (k, v) => void m.set(k, structuredClone(v)),
     delete: async (k) => void m.delete(k),
+    clear: async () => m.clear(),
   };
 }
 

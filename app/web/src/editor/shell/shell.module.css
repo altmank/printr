@@ -17,8 +17,11 @@
     background-color var(--dur-1) var(--ease-out),
     border-color var(--dur-1) var(--ease-out);
 }
-.docName:hover {
-  background: var(--surface-3);
+/* Touch keeps :hover after a tap; only real pointers get the hover fill. */
+@media (hover: hover) {
+  .docName:hover {
+    background: var(--surface-3);
+  }
 }
 .docName:focus {
   border-color: var(--line-strong);

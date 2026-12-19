@@ -4,7 +4,7 @@ import { Button, Menu, TextArea, TextField, type MenuEntry } from '@/ui';
 import { addField } from '../../model/commands';
 import { useEditor, useEditorStore } from '../../model/context';
 import s from '../panels.module.css';
-import { insertAt, token } from '../tokens';
+import { insertField, token } from '../tokens';
 
 export interface TokenFieldProps {
   /** null = mixed. */
@@ -18,7 +18,7 @@ export interface TokenFieldProps {
   chips?: boolean;
 }
 
-/** Text with `{field}` placeholders: inserts a field token at the cursor (menu or chips). */
+/** Text with `{field}` placeholders: inserts a field token at the cursor (menu or chips), a bare id inside `{=…}`. */
 export function TokenField({ value, onChange, label, testId, placeholder, multiline, chips }: TokenFieldProps) {
   const store = useEditorStore();
   const fields = useEditor((st) => st.doc.fields);
@@ -29,7 +29,7 @@ export function TokenField({ value, onChange, label, testId, placeholder, multil
     const text = value ?? '';
     const start = el?.selectionStart ?? text.length;
     const end = el?.selectionEnd ?? text.length;
-    const next = insertAt(text, start, end, token(fieldId));
+    const next = insertField(text, start, end, fieldId);
     onChange(next.text);
     store.endBurst();
     requestAnimationFrame(() => {

@@ -9,15 +9,18 @@
 //! Errors are strings prefixed with a code the JS side maps to PlatformError:
 //! `bluetooth-unavailable:`, `device-not-found:`, `connect-failed:`, `disconnected:`, `write-failed:`.
 
+use std::io::Write as _;
+use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use btleplug::api::{
-    Central, CentralEvent, CentralState, Characteristic, Manager as _, Peripheral as _, ScanFilter, WriteType,
+    Central, CentralEvent, CentralState, Characteristic, Manager as _, Peripheral as _, ScanFilter, ValueNotification,
+    WriteType,
 };
 use btleplug::platform::{Adapter, Manager, Peripheral};
-use futures::StreamExt;
+use futures::{Stream, StreamExt};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager as _, State};
 use tokio::sync::Mutex;
@@ -27,6 +30,17 @@ use uuid::Uuid;
 const WRITE_CHAR: Uuid = Uuid::from_u128(0x0000ae01_0000_1000_8000_00805f9b34fb);
 const NOTIFY_CHAR: Uuid = Uuid::from_u128(0x0000ae02_0000_1000_8000_00805f9b34fb);
 const NAME_PREFIX: &str = "P1L";
+/// The service the P1L's BLE radio advertises (its Classic radio doesn't).
+const ADVERTISED_SERVICE: Uuid = Uuid::from_u128(0x0000af30_0000_1000_8000_00805f9b34fb);
+/// Linux: connect from a fresh sighting on the first attempt too. BlueZ's cached device object goes stale while the
+/// printer sleeps: the cached connect timed out (~20 s) and the fresh one worked in 5.8 s (ble.log, 2026-12-19).
+/// Windows connects straight from the address and works, so it keeps the cached path.
+const FRESH_FIRST: bool = cfg!(target_os = "linux");
+/// Connect attempts per `ble_connect`. Retries start from a fresh sighting (see `ble_connect`).
+const CONNECT_ATTEMPTS: u32 = 3;
+/// Per-attempt limits on a retry: how long to look for a fresh advertisement, and to connect.
+const RESCAN: Duration = Duration::from_secs(8);
+const RETRY_CONNECT: Duration = Duration::from_secs(10);
 
 /// `PRINTR_BLE_DRY=1`: no radio. Scan finds one fake printer, connect fakes MTU 248, writes take ~2 ms (WinRT's
 /// measured 1.5–3 ms) and are traced but never sent. For schedule checks against Python's trace without a label.
@@ -116,10 +130,18 @@ fn id_of(p: &Peripheral) -> String {
     p.id().to_string()
 }
 
+/// Whether a sighting is the P1L's BLE radio. BlueZ also lists its Classic (BR/EDR) radio as "P1L-<serial>"
+/// (public address, Serial Port), which can't print: only Classic devices carry a Class of Device, and the BLE
+/// radio's name ends in "(BLE)" and it advertises af30. Requiring one of those as well matters until BlueZ has
+/// learned the Classic radio's class; before that it could be listed and remembered as the printer.
+fn is_printer(name: &str, has_class: bool, services: &[Uuid]) -> bool {
+    !has_class && name.starts_with(NAME_PREFIX) && (name.ends_with("(BLE)") || services.contains(&ADVERTISED_SERVICE))
+}
+
 async fn found(p: &Peripheral) -> Option<Found> {
     let props = p.properties().await.ok().flatten()?;
     let name = props.local_name?;
-    name.starts_with(NAME_PREFIX).then(|| Found { id: id_of(p), name, rssi: props.rssi })
+    is_printer(&name, props.class.is_some(), &props.services).then(|| Found { id: id_of(p), name, rssi: props.rssi })
 }
 
 /// "ready" | "off" | "unsupported".
@@ -205,7 +227,8 @@ async fn find(adapter: &Adapter, id: &str, timeout: Duration) -> Result<Peripher
     if let Some(p) = known(adapter.peripherals().await.unwrap_or_default()) {
         return Ok(p);
     }
-    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    // Windows only: BlueZ's PeripheralId is a D-Bus device path, not a BDAddr; Linux finds it by scan.
+    #[cfg(target_os = "windows")]
     if let Ok(addr) = id.parse::<btleplug::api::BDAddr>() {
         if let Ok(p) = adapter.add_peripheral(&btleplug::platform::PeripheralId::from(addr)).await {
             return Ok(p);
@@ -224,6 +247,94 @@ async fn find(adapter: &Adapter, id: &str, timeout: Duration) -> Result<Peripher
     };
     let _ = adapter.stop_scan().await;
     result
+}
+
+/// The adapter's (BlueZ's cached) peripheral for `id`, if any.
+async fn cached(adapter: &Adapter, id: &str) -> Option<Peripheral> {
+    adapter.peripherals().await.unwrap_or_default().into_iter().find(|p| id_of(p).eq_ignore_ascii_case(id))
+}
+
+/// Scan until the printer advertises (a fresh sighting), even if BlueZ already has a device object for it. A cached
+/// object can be stale (printer power-cycled, link half torn down); connecting right after an advertisement is what
+/// a manual re-scan did, and it works.
+async fn sighted(adapter: &Adapter, id: &str, timeout: Duration) -> Result<Peripheral, String> {
+    let mut events = adapter.events().await.map_err(|e| format!("bluetooth-unavailable: {e}"))?;
+    adapter.start_scan(ScanFilter::default()).await.map_err(|e| format!("bluetooth-unavailable: {e}"))?;
+    let deadline = tokio::time::Instant::now() + timeout;
+    let result = loop {
+        let event = tokio::select! {
+            e = events.next() => e,
+            _ = tokio::time::sleep_until(deadline) => None,
+        };
+        let Some(event) = event else {
+            break Err(format!("device-not-found: {id} not seen in {} s", timeout.as_secs()));
+        };
+        let pid = match event {
+            CentralEvent::DeviceDiscovered(p) | CentralEvent::DeviceUpdated(p) => p,
+            CentralEvent::RssiUpdate { id: p, .. } => p,
+            _ => continue,
+        };
+        if pid.to_string().eq_ignore_ascii_case(id) {
+            break adapter.peripheral(&pid).await.map_err(|e| format!("device-not-found: {e}"));
+        }
+    };
+    let _ = adapter.stop_scan().await;
+    result
+}
+
+type Notifications = Pin<Box<dyn Stream<Item = ValueNotification> + Send>>;
+
+/// One connect attempt: find, connect, discover, subscribe to ae02. On failure the peripheral is disconnected.
+async fn open_link(
+    adapter: &Adapter,
+    id: &str,
+    timeout: Duration,
+    retry: bool,
+) -> Result<(Peripheral, Characteristic, Notifications), String> {
+    // A printer BlueZ is still connected to doesn't advertise, so waiting for a sighting would miss it.
+    let live = match cached(adapter, id).await {
+        Some(p) if !retry && p.is_connected().await.unwrap_or(false) => Some(p),
+        _ => None,
+    };
+    let fresh = live.is_none() && (retry || FRESH_FIRST);
+    let peripheral = match live {
+        Some(p) => p,
+        None if fresh => sighted(adapter, id, if retry { RESCAN } else { timeout }).await?,
+        None => find(adapter, id, timeout).await?,
+    };
+    let connect_timeout = if fresh { RETRY_CONNECT } else { timeout };
+    let fail = |stage: &str, e: btleplug::Error| format!("connect-failed: {stage}: {e}");
+    // BlueZ may still be connected (or connecting) from an attempt we gave up on, or think a dead link is alive.
+    // On a retry, start clean: a stale link is what made only "forget + re-add" work.
+    if retry && peripheral.is_connected().await.unwrap_or(false) {
+        let _ = peripheral.disconnect().await;
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+    if !peripheral.is_connected().await.unwrap_or(false) {
+        if let Err(e) = peripheral.connect_with_timeout(connect_timeout).await {
+            let _ = peripheral.disconnect().await; // cancels BlueZ's pending connect, else the next one is "InProgress"
+            return Err(fail("connect", e));
+        }
+    }
+    let setup = async {
+        peripheral.discover_services_with_timeout(connect_timeout).await.map_err(|e| fail("discover", e))?;
+        let chars = peripheral.characteristics();
+        let write = chars.iter().find(|c| c.uuid == WRITE_CHAR).cloned();
+        let notify = chars.iter().find(|c| c.uuid == NOTIFY_CHAR).cloned();
+        let (Some(write), Some(notify)) = (write, notify) else {
+            return Err("connect-failed: not a P1L (no ae01/ae02)".to_string());
+        };
+        let notifications = peripheral.notifications().await.map_err(|e| fail("notifications", e))?;
+        peripheral.subscribe(&notify).await.map_err(|e| fail("subscribe", e))?;
+        Ok((write, notifications))
+    };
+    match setup.await {
+        Ok((write, notifications)) => Ok((peripheral, write, notifications)),
+        Err(e) => {
+            let _ = peripheral.disconnect().await;
+            Err(e)
+        }
+    }
 }
 
 /// Connect, discover, subscribe to ae02 before any write (like python/p1l/ble.py). Replaces any current link.
@@ -249,29 +360,30 @@ pub async fn ble_connect(
     }
     let adapter = adapter(&mut inner).await?;
     let timeout = Duration::from_millis(timeout_ms.unwrap_or(15_000));
-    let peripheral = find(&adapter, &id, timeout).await?;
-
-    let fail = |stage: &str, e: btleplug::Error| format!("connect-failed: {stage}: {e}");
-    if !peripheral.is_connected().await.unwrap_or(false) {
-        peripheral.connect_with_timeout(timeout).await.map_err(|e| fail("connect", e))?;
-    }
-    let setup = async {
-        peripheral.discover_services_with_timeout(timeout).await.map_err(|e| fail("discover", e))?;
-        let chars = peripheral.characteristics();
-        let write = chars.iter().find(|c| c.uuid == WRITE_CHAR).cloned();
-        let notify = chars.iter().find(|c| c.uuid == NOTIFY_CHAR).cloned();
-        let (Some(write), Some(notify)) = (write, notify) else {
-            return Err("connect-failed: not a P1L (no ae01/ae02)".to_string());
-        };
-        let notifications = peripheral.notifications().await.map_err(|e| fail("notifications", e))?;
-        peripheral.subscribe(&notify).await.map_err(|e| fail("subscribe", e))?;
-        Ok((write, notifications))
-    };
-    let (write, mut notifications) = match setup.await {
-        Ok(v) => v,
-        Err(e) => {
-            let _ = peripheral.disconnect().await;
-            return Err(e);
+    // Retry transient failures (BlueZ: le-connection-abort-by-local, InProgress, a stale cached device, a dropped
+    // subscribe). Not found after a full scan means switched off or out of range: no point retrying here, the
+    // store's offline retry takes over. Every attempt goes to logs/ble.log.
+    let started = Instant::now();
+    let mut attempt = 1;
+    let (peripheral, write, mut notifications) = loop {
+        let t = Instant::now();
+        match open_link(&adapter, &id, timeout, attempt > 1).await {
+            Ok(v) => {
+                ble_log(&app, &format!("connect ok {id} attempt {attempt} in {} ms", t.elapsed().as_millis()));
+                break v;
+            }
+            Err(e) => {
+                ble_log(&app, &format!("connect fail {id} attempt {attempt} after {} ms: {e}", t.elapsed().as_millis()));
+                let fatal = e.starts_with("device-not-found") || e.starts_with("bluetooth-unavailable") || e.contains("not a P1L");
+                if fatal || attempt >= CONNECT_ATTEMPTS {
+                    if attempt > 1 {
+                        ble_log(&app, &format!("connect gave up {id} after {attempt} attempts, {} ms", started.elapsed().as_millis()));
+                    }
+                    return Err(e);
+                }
+                attempt += 1;
+                tokio::time::sleep(Duration::from_millis(400)).await;
+            }
         }
     };
 
@@ -318,6 +430,7 @@ pub async fn ble_connect(
                             let ms = t.ms(Instant::now());
                             t.push(serde_json::json!({ "kind": "disconnect", "t": ms, "by": "link" }));
                         }
+                        ble_log(&app, &format!("link dropped {id}"));
                         let _ = app.emit("ble://disconnected", id.clone());
                     }
                     break;
@@ -333,6 +446,23 @@ pub async fn ble_connect(
         tasks: vec![notify_task, watch_task],
     });
     Ok(ConnectInfo { id, name, mtu })
+}
+
+/// Append one line to `<app data>/logs/ble.log` (kept under ~256 KB, one old file `ble.log.1`). Connect failures
+/// never reach a job log, so this is the record of why "offline" showed up.
+fn ble_log(app: &AppHandle, line: &str) {
+    let Ok(dir) = app.path().app_data_dir().map(|d| d.join("logs")) else { return };
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    let path = dir.join("ble.log");
+    if std::fs::metadata(&path).is_ok_and(|m| m.len() > 256 * 1024) {
+        let _ = std::fs::rename(&path, dir.join("ble.log.1"));
+    }
+    let wall = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+        let _ = writeln!(f, "{wall} {line}");
+    }
 }
 
 async fn drop_link(link: Link, trace: &std::sync::Mutex<Trace>) {
@@ -554,6 +684,23 @@ pub fn ble_trace(ble: State<'_, Ble>, reset: Option<bool>) -> Vec<serde_json::Va
         *t = Trace::default();
     }
     events
+}
+
+#[cfg(test)]
+mod filter_tests {
+    use super::*;
+
+    #[test]
+    fn only_the_ble_radio_is_a_printer() {
+        assert!(is_printer("P1L-200352(BLE)", false, &[]));
+        assert!(is_printer("P1L-200352", false, &[ADVERTISED_SERVICE]));
+        // the Classic radio: with its class known, or before BlueZ has it (no "(BLE)", no af30)
+        assert!(!is_printer("P1L-200352", true, &[]));
+        assert!(!is_printer("P1L-200352", false, &[]));
+        assert!(!is_printer("P1L-200352(BLE)", true, &[ADVERTISED_SERVICE]));
+        // other devices, including the af30-less look-alike in docs/hardware.md
+        assert!(!is_printer("SimpleBLEPeripheral", false, &[ADVERTISED_SERVICE]));
+    }
 }
 
 #[cfg(test)]

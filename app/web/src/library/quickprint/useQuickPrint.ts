@@ -2,15 +2,16 @@
  * Quick print state: form values, copies, counter steps, the debounced live preview and the print run.
  * Pure rules live in `./logic.ts`; this hook wires them to the store, the renderer and the printer.
  */
-import type { Bitmap1, Field, FieldValue, FieldValues, MediaSpec, Template } from '@p1l/core';
+import type { Field, FieldValue, FieldValues, MediaSpec, Template } from '@p1l/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { labelStore } from '@/library/store';
+import { labelStore, type HistoryStock } from '@/library/store';
 import { usePrinter, type PrintHandle } from '@/printer';
 import { labelDims, renderLabel } from '@/render';
+import { recordPrinted, renderJob, type RenderedJob } from './job';
 import { stickBands, toast, type StickBand } from '@/ui';
 import {
-  MAX_COPIES, advanceCounters, counterRange, initialValues, invalidReason, labelCount, needsPerCopy, overflowWarnings,
-  drawProblems, usedCounters, withSteps, type OverflowWarning,
+  MAX_COPIES, clearedValues, counterRange, defaultValues, emptyRequired, initialValues, invalidReason, labelCount,
+  needsPerCopy, overflowWarnings, drawProblems, sameValues, usedCounters, withSteps, type OverflowWarning,
 } from './logic';
 
 const PREVIEW_DEBOUNCE_MS = 120;
@@ -36,48 +37,38 @@ export interface UseQuickPrintOptions {
   previewScale: number;
   /** Other stock than the template's own (see `./stock`). */
   media?: MediaSpec | undefined;
+  /** The chosen stock as History shows it (with `media`). */
+  stock?: Omit<HistoryStock, 'media'> | undefined;
+  /** Start from these values instead of the label's last ones (a reprint from History, a preset). */
+  initialValues?: FieldValues | undefined;
 }
 
 export type PreviewCopy = 'first' | 'last';
 
-interface Job {
-  readonly bitmaps: readonly Bitmap1[];
-  readonly copies: number;
-  readonly count: number;
+interface Job extends RenderedJob {
   readonly values: FieldValues;
 }
 
-/** One bitmap per copy when copies differ (counters, `{copy}`), else one bitmap printed `copies` times. */
-async function renderJob(template: Template, values: FieldValues, copies: number, media: MediaSpec | undefined): Promise<Omit<Job, 'values'>> {
-  if (!needsPerCopy(template) || copies === 1) {
-    const r = await renderLabel(template, values, { mode: 'print', copyIndex: 0, copies, media });
-    return { bitmaps: [r.bitmap], copies, count: copies };
-  }
-  const bitmaps: Bitmap1[] = [];
-  for (let i = 0; i < copies; i++) {
-    const r = await renderLabel(template, values, { mode: 'print', copyIndex: i, copies, media });
-    bitmaps.push(r.bitmap);
-  }
-  return { bitmaps, copies: 1, count: copies };
-}
-
-export function useQuickPrint({ template, templateId, dryRun, previewScale, media }: UseQuickPrintOptions) {
+export function useQuickPrint({ template, templateId, dryRun, previewScale, media, stock, initialValues: start }: UseQuickPrintOptions) {
   const printer = usePrinter();
   const [source, setSource] = useState({ template, templateId });
   const [values, setValues] = useState<Record<string, FieldValue>>(() =>
-    initialValues(template.fields, templateId ? labelStore.lastValues(templateId) : undefined, new Date()),
+    initialValues(template.fields, start ?? (templateId ? labelStore.lastValues(templateId) : undefined), new Date()),
   );
   const [copies, setCopiesState] = useState(1);
   const [steps, setSteps] = useState<Record<string, number>>({});
   const [previewCopy, setPreviewCopy] = useState<PreviewCopy>('first');
+  // Required fields a Clear left empty: shown as required, not as errors, until the user edits them.
+  const [quiet, setQuiet] = useState<ReadonlySet<string>>(() => new Set());
 
   // A different template (or id): start over with its own values.
   if (source.template !== template || source.templateId !== templateId) {
     setSource({ template, templateId });
-    setValues(initialValues(template.fields, templateId ? labelStore.lastValues(templateId) : undefined, new Date()));
+    setValues(initialValues(template.fields, start ?? (templateId ? labelStore.lastValues(templateId) : undefined), new Date()));
     setSteps({});
     setCopiesState(1);
     setPreviewCopy('first');
+    setQuiet(new Set());
   }
 
   const effective = useMemo(() => withSteps(template, steps), [template, steps]);
@@ -91,7 +82,46 @@ export function useQuickPrint({ template, templateId, dryRun, previewScale, medi
   }, [counters, effective, values, copies]);
   const reason = useMemo(() => invalidReason(effective, values), [effective, values]);
 
-  const setValue = useCallback((id: string, v: FieldValue) => setValues((cur) => ({ ...cur, [id]: v })), []);
+  const setValue = useCallback((id: string, v: FieldValue) => {
+    setValues((cur) => ({ ...cur, [id]: v }));
+    setQuiet((q) => (q.has(id) ? new Set([...q].filter((x) => x !== id)) : q));
+  }, []);
+  /** Replace the form with a value set (a preset): fields it lacks get their defaults. */
+  const applyValues = useCallback((vals: FieldValues) => {
+    setValues(initialValues(template.fields, vals, new Date()));
+    setQuiet(new Set());
+  }, [template.fields]);
+
+  // Clear and Reset replace every value at once, with Undo in the toast. Presets are never touched.
+  const replaceAll = useCallback(
+    (next: Record<string, FieldValue>, nextQuiet: ReadonlySet<string>, message: string) => {
+      const before = values;
+      const beforeQuiet = quiet;
+      setValues(next);
+      setQuiet(nextQuiet);
+      toast(message, {
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            setValues(before);
+            setQuiet(beforeQuiet);
+          },
+        },
+      });
+    },
+    [values, quiet],
+  );
+  const fieldList = template.fields;
+  const clearAll = useCallback(() => {
+    const next = clearedValues(fieldList, values);
+    replaceAll(next, emptyRequired(fieldList, next), 'Cleared');
+  }, [fieldList, values, replaceAll]);
+  const defaults = useMemo(() => defaultValues(fieldList, values, new Date()), [fieldList, values]);
+  const resetToDefaults = useCallback(() => replaceAll(defaults, new Set(), 'Reset to defaults'), [defaults, replaceAll]);
+  /** Every field already empty (counters aside): Clear has nothing to do. */
+  const isClear = useMemo(() => sameValues(fieldList, values, clearedValues(fieldList, values)), [fieldList, values]);
+  /** The form holds the template's defaults: Reset has nothing to do. */
+  const isDefault = useMemo(() => sameValues(fieldList, values, defaults), [fieldList, values, defaults]);
   const setCopies = useCallback((n: number) => setCopiesState(Math.min(MAX_COPIES, Math.max(1, Math.round(n)))), []);
   const setStep = useCallback((id: string, n: number) => setSteps((cur) => ({ ...cur, [id]: Math.round(n) })), []);
 
@@ -134,14 +164,20 @@ export function useQuickPrint({ template, templateId, dryRun, previewScale, medi
 
   const finish = useCallback(
     (job: Job) => {
-      const next = advanceCounters(effective, job.values, job.count);
-      if (templateId) void labelStore.recordPrint(templateId, next);
+      const next = recordPrinted({
+        labelId: templateId,
+        name: template.name,
+        template: effective,
+        values: job.values,
+        count: job.count,
+        stock: media && stock ? { ...stock, media } : undefined,
+      });
       const moved = counters.length > 0;
       if (moved) setValues((cur) => ({ ...cur, ...Object.fromEntries(counters.map((c) => [c.id, next[c.id] ?? cur[c.id] ?? 1])) }));
       const nextLabel = moved && counters[0] ? counterRange(effective, next, counters[0].id, 1) : undefined;
       toast.success(`Printed ${labelCount(job.count)}`, nextLabel ? { description: `Next starts at ${nextLabel}` } : undefined);
     },
-    [effective, templateId, counters],
+    [effective, templateId, counters, template.name, media, stock],
   );
 
   const send = useCallback(
@@ -187,6 +223,13 @@ export function useQuickPrint({ template, templateId, dryRun, previewScale, medi
     dims,
     values,
     setValue,
+    applyValues,
+    clearAll,
+    resetToDefaults,
+    isClear,
+    isDefault,
+    /** Required fields left empty by Clear: no error shown on them until edited (Print still explains). */
+    quietFields: quiet as ReadonlySet<string>,
     copies,
     setCopies,
     steps,

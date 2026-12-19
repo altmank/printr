@@ -30,6 +30,8 @@ export interface Settings {
   agentLink: boolean;
   /** Minutes the printer link stays open when idle (after a job or a connect); null = always. Applied live by the printer store. */
   keepConnectedMin: number | null;
+  /** Record every print in History (Settings › Print history). */
+  printHistory: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   printOffset: { x: 0, y: 0 },
   agentLink: false,
   keepConnectedMin: 5,
+  printHistory: true,
 };
 
 /** Presets for "Keep printer connected" (minutes); anything else is shown as Custom. */

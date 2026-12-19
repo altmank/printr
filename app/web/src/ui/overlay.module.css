@@ -4,6 +4,9 @@
   z-index: 50;
   min-width: 180px;
   max-width: min(360px, calc(100vw - 16px));
+  /* Long menus scroll instead of running off a short (phone) screen. */
+  max-height: var(--radix-dropdown-menu-content-available-height, var(--radix-popover-content-available-height, none));
+  overflow-y: auto;
   padding: var(--sp-1);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -189,10 +192,26 @@
   padding: var(--sp-1) var(--sp-3) var(--sp-2) var(--sp-5);
 }
 .sheet .body {
-  padding-bottom: calc(var(--sp-4) + var(--safe-bottom));
+  /* At a lower snap point the sheet is pushed down by --snap-point-height (set by vaul); pad by as much so the end of
+     the content can still scroll into view. */
+  padding-bottom: calc(var(--sp-4) + var(--safe-bottom) + var(--snap-point-height, 0px));
 }
 .sheet .footer {
   padding-bottom: calc(var(--sp-3) + var(--safe-bottom));
+}
+/* Docked in a container (phone designer): fills it, so snap fractions are of the container and chrome stays visible. */
+.sheetDocked {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  max-height: none;
+  box-shadow: var(--shadow-2);
+}
+.sheetDocked::after {
+  content: none;
+}
+.sheetDocked .body {
+  padding-bottom: calc(var(--sp-4) + var(--snap-point-height, 0px));
 }
 .sheetScrim {
   position: fixed;

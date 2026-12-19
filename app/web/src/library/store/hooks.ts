@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import type { HistoryEntry, PrintStats } from './history';
+import { labelStore, presetStore, printHistory } from './instance';
+import type { Preset } from './presets';
 import type { SavedLabel } from './types';
-import { labelStore } from './instance';
 
 const subscribe = (cb: () => void) => labelStore.subscribe(() => cb());
 
@@ -53,3 +55,30 @@ export function useStoreReady(): boolean {
   }, []);
   return ready;
 }
+
+const subscribeHistory = (cb: () => void) => printHistory.subscribe(cb);
+
+/** Every recorded print, newest first. */
+export function useHistory(): readonly HistoryEntry[] {
+  return useSyncExternalStore(subscribeHistory, printHistory.entries, printHistory.entries);
+}
+
+/** How often a label was printed (per the kept history); undefined when never. */
+export function usePrintStats(labelId: string): PrintStats | undefined {
+  useHistory();
+  return printHistory.statsFor(labelId);
+}
+
+const subscribePresets = (cb: () => void) => presetStore.subscribe(cb);
+
+/** Every preset, oldest first. */
+export function useAllPresets(): readonly Preset[] {
+  return useSyncExternalStore(subscribePresets, presetStore.all, presetStore.all);
+}
+
+/** One template's presets. */
+export function usePresets(templateId: string | undefined): readonly Preset[] {
+  useAllPresets();
+  return templateId ? presetStore.forTemplate(templateId) : NO_PRESETS;
+}
+const NO_PRESETS: readonly Preset[] = [];

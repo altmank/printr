@@ -1,5 +1,5 @@
 import {
-  ArrowLeft, Bot, Download, Info, Moon, Plus, Printer, Ruler, Sliders, Sun, SunMoon, Trash2, Upload,
+  ArrowLeft, Bot, Download, History, Info, Moon, Plus, Printer, Ruler, Sliders, Sun, SunMoon, Trash2, Upload,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'wouter';
@@ -7,6 +7,7 @@ import { routes } from '@/app/routes';
 import {
   addRoll, KEEP_CONNECTED_MAX_MIN, KEEP_CONNECTED_PRESETS, removeRoll, ROLL_SUGGESTIONS, setSettings, useSettings, type CustomRoll, type Settings,
 } from '@/app/settings';
+import { HISTORY_CAP, printHistory, useHistory } from '@/library/store';
 import { exportLabelsToFile, importLabelsFromFile } from '@/library/store/files';
 import { getPlatform } from '@/platform';
 import { PrinterChip, printerStore, usePrinter } from '@/printer';
@@ -147,6 +148,8 @@ export function SettingsScreen() {
           </Row>
         </Group>
 
+        <PrintHistoryGroup keep={settings.printHistory} />
+
         <Group icon={<Info />} title="About">
           <Row title="PrintR" hint="Labels for the REEKON P1L, made on your device. No account, no cloud.">
             <span className={s.muted}>{platform?.app.version ?? 'dev'}</span>
@@ -155,6 +158,56 @@ export function SettingsScreen() {
         </Group>
       </main>
     </div>
+  );
+}
+
+// ── Print history ─────────────────────────────────────────────────────────────────────────────────────────────
+
+function PrintHistoryGroup({ keep }: { keep: boolean }) {
+  const [, navigate] = useLocation();
+  const count = useHistory().length;
+  const [confirm, setConfirm] = useState(false);
+  const kept = count === 0 ? 'Nothing kept yet.' : `${count} print${count === 1 ? '' : 's'} kept.`;
+  return (
+    <Group icon={<History />} title="Print history">
+      <Row title="Keep print history" hint={`Every label you print, with its values, to print again (the last ${HISTORY_CAP}). ${kept}`}>
+        <Switch aria-label="Keep print history" checked={keep} onChange={(printHistory) => setSettings({ printHistory })} />
+      </Row>
+      <Row title="History" hint="Stays on this device. Your labels and presets are kept apart.">
+        <span className={s.inline}>
+          <Button disabled={count === 0} onClick={() => navigate(routes.history)}>
+            Open
+          </Button>
+          <Button icon={<Trash2 />} disabled={count === 0} onClick={() => setConfirm(true)}>
+            Clear…
+          </Button>
+        </span>
+      </Row>
+      <Dialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title="Clear print history?"
+        description={`Removes ${count === 1 ? 'the one print' : `all ${count} prints`} from this device. Your labels and presets stay.`}
+        width={420}
+        footer={
+          <>
+            <Button onClick={() => setConfirm(false)}>Cancel</Button>
+            <Button
+              variant="danger"
+              icon={<Trash2 />}
+              onClick={() => {
+                setConfirm(false);
+                void printHistory.clear().then(() => toast('Print history cleared'));
+              }}
+            >
+              Clear history
+            </Button>
+          </>
+        }
+      >
+        {null}
+      </Dialog>
+    </Group>
   );
 }
 
